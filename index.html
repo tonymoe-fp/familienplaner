@@ -45,8 +45,12 @@
     </section>
 
     <section class="karte karte-essen">
-      <h2>Wochenende</h2>
-      <p class="platzhalter">Kommt in Etappe 4</p>
+      <div class="karte-kopf">
+        <h2 id="essen-titel">Wochenende</h2>
+        <button id="luecken-fuellen" class="knopf-leise" type="button" hidden>Lücken füllen</button>
+      </div>
+      <p id="essen-karten-hinweis" class="hinweis"></p>
+      <ul id="essen-liste" class="liste"></ul>
     </section>
   </main>
 
@@ -58,6 +62,31 @@
       <button id="abmelden" class="knopf-link" type="button" hidden>Abmelden</button>
     </span>
   </footer>
+
+  <!-- Essen eintragen (öffnet sich beim Tippen auf eine Mahlzeit) -->
+  <div id="essen-editor" class="overlay" hidden>
+    <div class="editor-box">
+      <div class="karte-kopf">
+        <h2 id="essen-editor-titel">Mahlzeit</h2>
+        <button id="essen-schliessen" class="knopf-leise" type="button">Schließen</button>
+      </div>
+      <form id="essen-form" class="eingabe" autocomplete="off">
+        <input id="essen-eingabe" type="text" maxlength="60"
+               placeholder="Was gibt's?" enterkeyhint="done" aria-label="Gericht">
+        <button type="submit" class="knopf-plus" aria-label="Übernehmen">✓</button>
+      </form>
+      <p id="essen-hinweis" class="hinweis"></p>
+      <div class="editor-aktionen">
+        <button id="essen-vorschlag" class="knopf-zweit" type="button">Würfeln</button>
+        <button id="essen-leeren" class="knopf-zweit" type="button">Leeren</button>
+      </div>
+      <div class="karte-kopf">
+        <h3>Lieblingsgerichte</h3>
+        <button id="gerichte-bearbeiten" class="knopf-leise" type="button">Bearbeiten</button>
+      </div>
+      <div id="gerichte-liste" class="chips"></div>
+    </div>
+  </div>
 
   <!-- Anmeldung (wird nur angezeigt, solange das Gerät nicht angemeldet ist) -->
   <div id="login" class="login" hidden>
@@ -74,6 +103,7 @@
   <!-- Supabase-Bibliothek, danach unsere Dateien -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="config.js"></script>
+  <script src="essen.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

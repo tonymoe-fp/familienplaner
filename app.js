@@ -1,16 +1,17 @@
 // Familienplaner – App-Logik
 // Etappe 1: Uhr, Datum, Technik-Check
 // Etappe 2: Anmeldung + gemeinsame Einkaufsliste mit Live-Abgleich
+// Etappe 4: Essensplan fürs Wochenende (Logik in essen.js)
 // Etappe 3: Termine aus dem iCloud-Kalender (über die Supabase-Funktion "kalender")
 
-var APP_VERSION = '0.3.0';
+var APP_VERSION = '0.4.0';
 
 var db = null;               // Verbindung zu Supabase
 var einkaufListe = [];       // aktueller Stand der Einkaufsliste
 var liveAbgleichLaeuft = false;
 var speichertGerade = false;     // verhindert doppeltes Speichern bei Doppel-Tippen
 var letzterStand = '–';          // Uhrzeit des letzten erfolgreichen Ladens
-var hinweisTimer = null;
+var hinweisTimer = {};           // pro Hinweis-Feld ein eigener Timer
 var termine = [];                // Termine der nächsten Tage (aus der Funktion "kalender")
 var termineStand = null;         // Zeitpunkt des letzten erfolgreichen Abrufs
 var termineFehler = false;
@@ -31,6 +32,7 @@ function aktualisiereUhr() {
   if (jetzt.getMinutes() !== letzteMinute) {
     letzteMinute = jetzt.getMinutes();
     zeichneTermine();
+    zeichneEssen();                     // springt montags aufs nächste Wochenende
   }
 }
 
@@ -46,14 +48,16 @@ function setzeStatus(text) {
   el('status').textContent = text;
 }
 
-// Zeigt eine Meldung direkt unter dem Eingabefeld; verschwindet nach 5 Sekunden
-function zeigeHinweis(text, art) {
-  var hinweis = el('einkauf-hinweis');
+// Zeigt eine Meldung direkt dort, wo die Aktion passiert; verschwindet nach 5 Sekunden
+// ziel: id des Hinweis-Felds (Standard: Einkaufsliste)
+function zeigeHinweis(text, art, ziel) {
+  ziel = ziel || 'einkauf-hinweis';
+  var hinweis = el(ziel);
   hinweis.textContent = text;
   hinweis.className = 'hinweis ' + (art === 'fehler' ? 'hinweis-fehler' : '');
-  clearTimeout(hinweisTimer);
+  clearTimeout(hinweisTimer[ziel]);
   if (text && text !== 'Speichere …') {
-    hinweisTimer = setTimeout(function () { hinweis.textContent = ''; }, 5000);
+    hinweisTimer[ziel] = setTimeout(function () { hinweis.textContent = ''; }, 5000);
   }
 }
 
@@ -117,6 +121,7 @@ function nachAnmeldung() {
   el('abmelden').hidden = false;
   ladeTermine();
   ladeEinkauf();
+  ladeEssen();
   starteLiveAbgleich();
 }
 
@@ -401,20 +406,30 @@ function starteLiveAbgleich() {
   liveAbgleichLaeuft = true;
 
   // 1. Sofort-Benachrichtigung bei Änderungen (Realtime)
-  db.channel('einkauf-aenderungen')
+  db.channel('familienplaner-aenderungen')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'einkauf' }, function () {
       ladeEinkauf();
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'essensplan' }, function () {
+      ladeEssen();
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'gerichte' }, function () {
+      ladeEssen();
     })
     .subscribe();
 
   // 2. Sicherheitsnetz: jede Minute neu laden, falls eine Nachricht verloren ging
-  setInterval(ladeEinkauf, 60 * 1000);
+  setInterval(function () {
+    ladeEinkauf();
+    ladeEssen();
+  }, 60 * 1000);
 
   // 3. Beim Zurückkehren in die App (z. B. iPhone) sofort neu laden
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden) {
       ladeEinkauf();
       ladeTermine();
+      ladeEssen();
     }
   });
 
@@ -422,6 +437,7 @@ function starteLiveAbgleich() {
   window.addEventListener('online', function () {
     ladeEinkauf();
     ladeTermine();
+    ladeEssen();
   });
 
   // 5. Termine alle 10 Minuten neu abrufen
@@ -456,6 +472,7 @@ function start() {
   el('einkauf-form').addEventListener('submit', hinzufuegen);
   el('aufraeumen').addEventListener('click', aufraeumen);
   el('abmelden').addEventListener('click', abmelden);
+  richteEssenEin();
 
   pruefeAnmeldung();
 }
