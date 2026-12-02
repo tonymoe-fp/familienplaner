@@ -28,8 +28,16 @@
     </section>
 
     <section class="karte karte-einkauf">
-      <h2>Einkauf</h2>
-      <p class="platzhalter">Kommt in Etappe 2</p>
+      <div class="karte-kopf">
+        <h2>Einkauf</h2>
+        <button id="aufraeumen" class="knopf-leise" type="button" hidden>Abgehakte löschen</button>
+      </div>
+      <form id="einkauf-form" class="eingabe" autocomplete="off">
+        <input id="einkauf-eingabe" type="text" maxlength="100"
+               placeholder="Was fehlt?" enterkeyhint="done" aria-label="Neuer Eintrag">
+        <button type="submit" class="knopf-plus" aria-label="Hinzufügen">+</button>
+      </form>
+      <ul id="einkauf-liste" class="liste"></ul>
     </section>
 
     <section class="karte karte-essen">
@@ -40,11 +48,28 @@
 
   <footer class="fuss">
     <span id="version"></span>
-    <span id="technik-check"></span>
+    <span id="status"></span>
+    <span>
+      <span id="technik-check"></span>
+      <button id="abmelden" class="knopf-link" type="button" hidden>Abmelden</button>
+    </span>
   </footer>
 
-  <!-- Supabase-Bibliothek (wird erst ab Etappe 2 benutzt, hier nur Kompatibilitätstest) -->
+  <!-- Anmeldung (wird nur angezeigt, solange das Gerät nicht angemeldet ist) -->
+  <div id="login" class="login" hidden>
+    <form id="login-form" class="login-box">
+      <h2>Familienplaner</h2>
+      <p>Einmalige Anmeldung auf diesem Gerät</p>
+      <input id="login-email" type="email" placeholder="E-Mail" autocomplete="username" required>
+      <input id="login-passwort" type="password" placeholder="Passwort" autocomplete="current-password" required>
+      <button type="submit" class="knopf-haupt">Anmelden</button>
+      <p id="login-fehler" class="fehler"></p>
+    </form>
+  </div>
+
+  <!-- Supabase-Bibliothek, danach unsere Dateien -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

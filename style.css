@@ -106,7 +106,159 @@ body {
   color: var(--text-leise);
 }
 
-/* ---------- Fußzeile (Version + Technik-Check) ---------- */
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- Einkaufsliste ---------- */
+
+.karte-einkauf {
+  display: flex;
+  flex-direction: column;
+}
+
+.karte-kopf {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.eingabe {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--rand);
+  border-radius: 10px;
+  background: var(--hintergrund);
+  color: var(--text);
+  font: inherit;                    /* 20px – verhindert auch das Hineinzoomen auf dem iPhone */
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.knopf-plus {
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 10px;
+  background: var(--akzent);
+  color: #ffffff;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.knopf-leise {
+  border: none;
+  background: none;
+  padding: 8px 0;
+  font-size: 16px;
+  color: var(--akzent);
+}
+
+.knopf-link {
+  border: none;
+  background: none;
+  padding: 0 0 0 12px;
+  font-size: 13px;
+  color: var(--text-leise);
+  text-decoration: underline;
+}
+
+.liste {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.eintrag {
+  display: block;
+  width: 100%;
+  min-height: 44px;                 /* fingergroße Tippfläche */
+  padding: 8px 4px;
+  border: none;
+  border-bottom: 1px solid var(--rand);
+  background: none;
+  text-align: left;
+}
+
+.eintrag.erledigt {
+  color: var(--text-leise);
+  text-decoration: line-through;
+}
+
+.leer {
+  padding: 8px 4px;
+  color: var(--text-leise);
+}
+
+/* ---------- Anmeldung ---------- */
+
+.login {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--hintergrund);
+}
+
+.login-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 360px;
+  max-width: 90vw;
+  padding: 28px;
+  background: var(--karte);
+  border: 1px solid var(--rand);
+  border-radius: 16px;
+}
+
+.login-box h2,
+.login-box p {
+  margin: 0;
+}
+
+.login-box p {
+  color: var(--text-leise);
+  font-size: 16px;
+}
+
+.login-box input {
+  flex: none;
+}
+
+.knopf-haupt {
+  height: 48px;
+  border: none;
+  border-radius: 10px;
+  background: var(--akzent);
+  color: #ffffff;
+}
+
+.fehler {
+  color: #b3261e !important;
+  min-height: 1em;
+}
+
+/* ---------- Fußzeile (Version, Status, Technik-Check) ---------- */
 
 .fuss {
   display: flex;
@@ -136,6 +288,16 @@ body {
   .raster {
     display: flex;
     flex-direction: column;
+  }
+
+  .liste {
+    overflow: visible;              /* auf dem Handy scrollt die ganze Seite */
+  }
+
+  .fuss {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding-top: 16px;
   }
 
   /* Auf dem Handy steht die Einkaufsliste oben */
