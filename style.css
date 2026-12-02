@@ -390,6 +390,51 @@ button {
   color: #b3261e;
 }
 
+/* ---------- Einstellungen ---------- */
+
+.einstellung-info {
+  margin: 0 0 12px;
+  color: var(--text-leise);
+  font-size: 16px;
+}
+
+.einstellung {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.einstellung input[type="checkbox"] {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
+.einstellung input.zeit {
+  flex: none;
+  width: 160px;
+}
+
+/* ---------- Nachtansicht ---------- */
+
+.nacht {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000000;
+}
+
+.nacht-uhr {
+  font-size: 120px;
+  font-weight: 300;
+  color: #3a3a3a;                   /* bewusst sehr dunkel */
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---------- Anmeldung ---------- */
 
 .login {

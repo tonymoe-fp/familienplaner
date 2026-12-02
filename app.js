@@ -2,9 +2,10 @@
 // Etappe 1: Uhr, Datum, Technik-Check
 // Etappe 2: Anmeldung + gemeinsame Einkaufsliste mit Live-Abgleich
 // Etappe 4: Essensplan fürs Wochenende (Logik in essen.js)
+// Etappe 5: Nachtmodus und Geräte-Einstellungen (Logik in nacht.js)
 // Etappe 3: Termine aus dem iCloud-Kalender (über die Supabase-Funktion "kalender")
 
-var APP_VERSION = '0.4.0';
+var APP_VERSION = '0.5.0';
 
 var db = null;               // Verbindung zu Supabase
 var einkaufListe = [];       // aktueller Stand der Einkaufsliste
@@ -27,6 +28,8 @@ function aktualisiereUhr() {
     jetzt.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
   document.getElementById('datum').textContent =
     jetzt.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  pruefeNacht(jetzt);
 
   // Einmal pro Minute die Termine neu zeichnen (vergangene ausgrauen, Tageswechsel)
   if (jetzt.getMinutes() !== letzteMinute) {
@@ -449,6 +452,7 @@ function starteLiveAbgleich() {
 // =====================================================================
 
 function start() {
+  richteNachtEin();
   el('version').textContent = 'Version ' + APP_VERSION;
   aktualisiereUhr();
   setInterval(aktualisiereUhr, 1000);

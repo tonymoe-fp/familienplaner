@@ -59,6 +59,7 @@
     <span id="status"></span>
     <span>
       <span id="technik-check"></span>
+      <button id="einstellungen-oeffnen" class="knopf-link" type="button">Einstellungen</button>
       <button id="abmelden" class="knopf-link" type="button" hidden>Abmelden</button>
     </span>
   </footer>
@@ -88,6 +89,33 @@
     </div>
   </div>
 
+  <!-- Einstellungen für dieses Gerät -->
+  <div id="einstellungen" class="overlay" hidden>
+    <div class="editor-box">
+      <div class="karte-kopf">
+        <h2>Einstellungen</h2>
+        <button id="einstellungen-schliessen" class="knopf-leise" type="button">Schließen</button>
+      </div>
+      <p class="einstellung-info">Gilt nur für dieses Gerät.</p>
+      <label class="einstellung">
+        <input id="nacht-aktiv" type="checkbox">
+        <span>Nachtmodus auf diesem Gerät</span>
+      </label>
+      <div class="einstellung">
+        <span>Nachts von</span>
+        <input id="nacht-von" type="time" class="zeit">
+        <span>bis</span>
+        <input id="nacht-bis" type="time" class="zeit">
+      </div>
+      <button id="nacht-testen" class="knopf-zweit" type="button">Nachtmodus 10 Sekunden testen</button>
+    </div>
+  </div>
+
+  <!-- Nachtansicht: schwarz mit gedimmter Uhr; Antippen zeigt kurz die Übersicht -->
+  <div id="nacht" class="nacht" hidden>
+    <div id="nacht-uhr" class="nacht-uhr"></div>
+  </div>
+
   <!-- Anmeldung (wird nur angezeigt, solange das Gerät nicht angemeldet ist) -->
   <div id="login" class="login" hidden>
     <form id="login-form" class="login-box">
@@ -104,6 +132,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="config.js"></script>
   <script src="essen.js"></script>
+  <script src="nacht.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
