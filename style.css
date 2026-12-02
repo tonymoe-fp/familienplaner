@@ -177,6 +177,17 @@ button {
   text-decoration: underline;
 }
 
+.hinweis {
+  min-height: 22px;                 /* reserviert Platz, damit die Liste nicht springt */
+  margin: 0 0 4px;
+  font-size: 16px;
+  color: var(--akzent);
+}
+
+.hinweis-fehler {
+  color: #b3261e;
+}
+
 .liste {
   flex: 1;
   min-height: 0;

@@ -2,11 +2,14 @@
 // Etappe 1: Uhr, Datum, Technik-Check
 // Etappe 2: Anmeldung + gemeinsame Einkaufsliste mit Live-Abgleich
 
-var APP_VERSION = '0.2.0';
+var APP_VERSION = '0.2.1';
 
 var db = null;               // Verbindung zu Supabase
 var einkaufListe = [];       // aktueller Stand der Einkaufsliste
 var liveAbgleichLaeuft = false;
+var speichertGerade = false;     // verhindert doppeltes Speichern bei Doppel-Tippen
+var letzterStand = '–';          // Uhrzeit des letzten erfolgreichen Ladens
+var hinweisTimer = null;
 
 // =====================================================================
 // Uhr und Datum
@@ -30,6 +33,25 @@ function el(id) {
 
 function setzeStatus(text) {
   el('status').textContent = text;
+}
+
+// Zeigt eine Meldung direkt unter dem Eingabefeld; verschwindet nach 5 Sekunden
+function zeigeHinweis(text, art) {
+  var hinweis = el('einkauf-hinweis');
+  hinweis.textContent = text;
+  hinweis.className = 'hinweis ' + (art === 'fehler' ? 'hinweis-fehler' : '');
+  clearTimeout(hinweisTimer);
+  if (text && text !== 'Speichere …') {
+    hinweisTimer = setTimeout(function () { hinweis.textContent = ''; }, 5000);
+  }
+}
+
+// Bricht eine Anfrage ab, wenn sie länger als 8 Sekunden dauert (z. B. im Flugmodus)
+function mitZeitlimit(anfrage) {
+  var zeitlimit = new Promise(function (_, ablehnen) {
+    setTimeout(function () { ablehnen(new Error('Zeitüberschreitung')); }, 8000);
+  });
+  return Promise.race([anfrage, zeitlimit]);
 }
 
 function uhrzeitJetzt() {
@@ -91,19 +113,24 @@ function nachAnmeldung() {
 // =====================================================================
 
 async function ladeEinkauf() {
-  var ergebnis = await db
-    .from('einkauf')
-    .select('*')
-    .order('erstellt_am', { ascending: true });
+  var ergebnis;
+  try {
+    ergebnis = await mitZeitlimit(
+      db.from('einkauf').select('*').order('erstellt_am', { ascending: true })
+    );
+  } catch (fehler) {
+    ergebnis = { error: fehler };
+  }
 
   if (ergebnis.error) {
-    setzeStatus('Keine Verbindung');
+    setzeStatus('Keine Verbindung · letzter Stand ' + letzterStand);
     console.log('Fehler beim Laden:', ergebnis.error);
     return;
   }
   einkaufListe = ergebnis.data;
   zeichneEinkauf();
-  setzeStatus('Aktuell · ' + uhrzeitJetzt());
+  letzterStand = uhrzeitJetzt();
+  setzeStatus('Aktuell · ' + letzterStand);
 }
 
 function zeichneEinkauf() {
@@ -134,8 +161,26 @@ function zeichneEinkauf() {
   el('aufraeumen').hidden = erledigt.length === 0;
 }
 
+// Führt eine Datenbank-Aktion aus und liefert true (geklappt) oder false (Fehler/offline/zu langsam)
+async function speichere(aktion) {
+  if (navigator.onLine === false) return false;   // offline: gar nicht erst versuchen
+  try {
+    var ergebnis = await mitZeitlimit(aktion());
+    if (ergebnis.error) {
+      console.log('Fehler beim Speichern:', ergebnis.error);
+      return false;
+    }
+    return true;
+  } catch (fehler) {
+    console.log('Fehler beim Speichern:', fehler);
+    return false;
+  }
+}
+
 async function hinzufuegen(ereignis) {
   ereignis.preventDefault();
+  if (speichertGerade) return;          // Doppel-Tippen ignorieren
+
   var eingabe = el('einkauf-eingabe');
   var text = eingabe.value.trim();
   if (!text) return;
@@ -146,19 +191,24 @@ async function hinzufuegen(ereignis) {
   });
   if (schonDa) {
     eingabe.value = '';
-    setzeStatus('„' + text + '“ steht schon auf der Liste');
+    zeigeHinweis('„' + text + '“ steht schon auf der Liste', 'info');
     return;
   }
 
-  eingabe.value = '';
-  var ergebnis = await db.from('einkauf').insert({ text: text });
+  speichertGerade = true;
+  zeigeHinweis('Speichere …', 'info');
+  var geklappt = await speichere(function () {
+    return db.from('einkauf').insert({ text: text });
+  });
+  speichertGerade = false;
 
-  if (ergebnis.error) {
-    eingabe.value = text;   // Text nicht verlieren
-    setzeStatus('Nicht gespeichert – keine Verbindung?');
-    console.log('Fehler beim Speichern:', ergebnis.error);
+  if (!geklappt) {
+    // Text bleibt im Feld stehen, damit nichts verloren geht
+    zeigeHinweis('Nicht gespeichert – keine Internetverbindung?', 'fehler');
     return;
   }
+  eingabe.value = '';                   // erst nach Erfolg leeren
+  zeigeHinweis('', 'info');
   ladeEinkauf();
 }
 
@@ -169,21 +219,28 @@ async function umschalten(eintrag) {
   eintrag.erledigt = neu;
   zeichneEinkauf();
 
-  var ergebnis = await db
-    .from('einkauf')
-    .update({ erledigt: neu, erledigt_am: neu ? new Date().toISOString() : null })
-    .eq('id', eintrag.id);
+  var geklappt = await speichere(function () {
+    return db.from('einkauf')
+      .update({ erledigt: neu, erledigt_am: neu ? new Date().toISOString() : null })
+      .eq('id', eintrag.id);
+  });
 
-  if (ergebnis.error) {
-    setzeStatus('Nicht gespeichert – keine Verbindung?');
+  if (!geklappt) {
+    eintrag.erledigt = !neu;            // Anzeige zurücksetzen
+    zeichneEinkauf();
+    zeigeHinweis('Nicht gespeichert – keine Internetverbindung?', 'fehler');
+    return;
   }
   ladeEinkauf();
 }
 
 async function aufraeumen() {
-  var ergebnis = await db.from('einkauf').delete().eq('erledigt', true);
-  if (ergebnis.error) {
-    setzeStatus('Nicht gelöscht – keine Verbindung?');
+  var geklappt = await speichere(function () {
+    return db.from('einkauf').delete().eq('erledigt', true);
+  });
+  if (!geklappt) {
+    zeigeHinweis('Nicht gelöscht – keine Internetverbindung?', 'fehler');
+    return;
   }
   ladeEinkauf();
 }
@@ -210,6 +267,9 @@ function starteLiveAbgleich() {
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden) ladeEinkauf();
   });
+
+  // 4. Sobald das Internet zurück ist, sofort neu laden
+  window.addEventListener('online', ladeEinkauf);
 }
 
 // =====================================================================
