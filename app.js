@@ -1,8 +1,9 @@
 // Familienplaner – App-Logik
 // Etappe 1: Uhr, Datum, Technik-Check
 // Etappe 2: Anmeldung + gemeinsame Einkaufsliste mit Live-Abgleich
+// Etappe 3: Termine aus dem iCloud-Kalender (über die Supabase-Funktion "kalender")
 
-var APP_VERSION = '0.2.1';
+var APP_VERSION = '0.3.0';
 
 var db = null;               // Verbindung zu Supabase
 var einkaufListe = [];       // aktueller Stand der Einkaufsliste
@@ -10,6 +11,10 @@ var liveAbgleichLaeuft = false;
 var speichertGerade = false;     // verhindert doppeltes Speichern bei Doppel-Tippen
 var letzterStand = '–';          // Uhrzeit des letzten erfolgreichen Ladens
 var hinweisTimer = null;
+var termine = [];                // Termine der nächsten Tage (aus der Funktion "kalender")
+var termineStand = null;         // Zeitpunkt des letzten erfolgreichen Abrufs
+var termineFehler = false;
+var letzteMinute = -1;
 
 // =====================================================================
 // Uhr und Datum
@@ -21,6 +26,12 @@ function aktualisiereUhr() {
     jetzt.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
   document.getElementById('datum').textContent =
     jetzt.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  // Einmal pro Minute die Termine neu zeichnen (vergangene ausgrauen, Tageswechsel)
+  if (jetzt.getMinutes() !== letzteMinute) {
+    letzteMinute = jetzt.getMinutes();
+    zeichneTermine();
+  }
 }
 
 // =====================================================================
@@ -46,10 +57,10 @@ function zeigeHinweis(text, art) {
   }
 }
 
-// Bricht eine Anfrage ab, wenn sie länger als 8 Sekunden dauert (z. B. im Flugmodus)
-function mitZeitlimit(anfrage) {
+// Bricht eine Anfrage ab, wenn sie zu lange dauert (Standard 8 Sekunden, z. B. im Flugmodus)
+function mitZeitlimit(anfrage, millisekunden) {
   var zeitlimit = new Promise(function (_, ablehnen) {
-    setTimeout(function () { ablehnen(new Error('Zeitüberschreitung')); }, 8000);
+    setTimeout(function () { ablehnen(new Error('Zeitüberschreitung')); }, millisekunden || 8000);
   });
   return Promise.race([anfrage, zeitlimit]);
 }
@@ -104,6 +115,7 @@ async function abmelden() {
 
 function nachAnmeldung() {
   el('abmelden').hidden = false;
+  ladeTermine();
   ladeEinkauf();
   starteLiveAbgleich();
 }
@@ -246,6 +258,141 @@ async function aufraeumen() {
 }
 
 // =====================================================================
+// Termine (iCloud-Kalender über die Supabase-Funktion "kalender")
+// =====================================================================
+
+var WOCHENTAG_KURZ = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+var MONAT_KURZ = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sep.', 'Okt.', 'Nov.', 'Dez.'];
+
+// Letzten Stand aus dem Gerätespeicher holen, damit nach einem Neustart
+// ohne Internet nicht alles leer ist
+function ladeTermineAusSpeicher() {
+  try {
+    var gespeichert = JSON.parse(localStorage.getItem('termine-cache') || 'null');
+    if (gespeichert && gespeichert.termine) {
+      termine = gespeichert.termine;
+      termineStand = new Date(gespeichert.stand);
+    }
+  } catch (_) { /* Speicher nicht verfügbar – egal */ }
+}
+
+async function ladeTermine() {
+  try {
+    var ergebnis = await mitZeitlimit(db.functions.invoke('kalender'), 20000);
+    if (ergebnis.error || !ergebnis.data || ergebnis.data.fehler) {
+      throw ergebnis.error || new Error(ergebnis.data ? ergebnis.data.fehler : 'leere Antwort');
+    }
+    termine = ergebnis.data.termine;
+    termineStand = new Date();
+    termineFehler = false;
+    try {
+      localStorage.setItem('termine-cache', JSON.stringify({ termine: termine, stand: termineStand.toISOString() }));
+    } catch (_) { /* Speicher voll oder gesperrt – egal */ }
+  } catch (fehler) {
+    console.log('Fehler beim Laden der Termine:', fehler);
+    termineFehler = true;
+  }
+  zeichneTermine();
+}
+
+// "2026-12-05T16:30" -> Date in Gerätezeit (ohne Safari-Eigenheiten beim Datumslesen)
+function textZuDatum(text) {
+  var t = text.split(/[-T:]/).map(Number);
+  return new Date(t[0], t[1] - 1, t[2], t[3] || 0, t[4] || 0);
+}
+
+function zweistellig(zahl) {
+  return (zahl < 10 ? '0' : '') + zahl;
+}
+
+function tagesUeberschrift(tag, index) {
+  if (index === 0) return 'Heute';
+  if (index === 1) return 'Morgen';
+  return WOCHENTAG_KURZ[tag.getDay()] + ', ' + tag.getDate() + '. ' + MONAT_KURZ[tag.getMonth()];
+}
+
+function zeichneTermine() {
+  var liste = el('termine-liste');
+  var standText = el('termine-stand');
+  if (!liste) return;
+
+  // Stand-Anzeige oben rechts in der Kachel
+  if (termineStand) {
+    var stand = zweistellig(termineStand.getHours()) + ':' + zweistellig(termineStand.getMinutes());
+    standText.textContent = termineFehler ? 'Offline · Stand ' + stand : 'Stand ' + stand;
+  } else {
+    standText.textContent = termineFehler ? 'Nicht erreichbar' : 'Lädt …';
+  }
+  standText.className = 'stand' + (termineFehler ? ' stand-fehler' : '');
+
+  liste.innerHTML = '';
+  if (!termineStand) return;
+
+  var jetzt = new Date();
+  var heute = new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate());
+
+  for (var i = 0; i < 7; i++) {
+    var tagBeginn = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate() + i);
+    var tagEnde = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate() + i + 1);
+
+    // Alle Termine, die diesen Tag berühren
+    var amTag = termine.filter(function (t) {
+      var start = textZuDatum(t.start);
+      var ende = textZuDatum(t.ende);
+      if (ende <= start) ende = new Date(start.getTime() + 60000);
+      return start < tagEnde && ende > tagBeginn;
+    });
+
+    if (amTag.length === 0 && i > 0) continue;   // leere Tage (außer heute) weglassen
+
+    var tag = document.createElement('li');
+    tag.className = 'tag' + (i === 0 ? ' tag-heute' : '');
+
+    var ueberschrift = document.createElement('div');
+    ueberschrift.className = 'tag-titel';
+    ueberschrift.textContent = tagesUeberschrift(tagBeginn, i);
+    tag.appendChild(ueberschrift);
+
+    if (amTag.length === 0) {
+      var leer = document.createElement('div');
+      leer.className = 'termin termin-leer';
+      leer.textContent = 'Keine Termine';
+      tag.appendChild(leer);
+    }
+
+    // Ganztägige Termine zuerst, danach nach Uhrzeit
+    amTag.sort(function (a, b) {
+      if (a.ganztags !== b.ganztags) return a.ganztags ? -1 : 1;
+      return a.start < b.start ? -1 : 1;
+    });
+
+    amTag.forEach(function (t) {
+      var start = textZuDatum(t.start);
+      var ende = textZuDatum(t.ende);
+      var zeile = document.createElement('div');
+      zeile.className = 'termin';
+      if (!t.ganztags && ende < jetzt && i === 0) zeile.className += ' termin-vorbei';
+
+      var zeit = document.createElement('span');
+      zeit.className = 'termin-zeit';
+      if (t.ganztags) zeit.textContent = 'ganztägig';
+      else if (start >= tagBeginn) zeit.textContent = zweistellig(start.getHours()) + ':' + zweistellig(start.getMinutes());
+      else zeit.textContent = 'bis ' + zweistellig(ende.getHours()) + ':' + zweistellig(ende.getMinutes());
+
+      var titel = document.createElement('span');
+      titel.className = 'termin-titel';
+      titel.textContent = t.titel;
+
+      zeile.appendChild(zeit);
+      zeile.appendChild(titel);
+      tag.appendChild(zeile);
+    });
+
+    liste.appendChild(tag);
+  }
+}
+
+// =====================================================================
 // Live-Abgleich zwischen den Geräten
 // =====================================================================
 
@@ -265,11 +412,20 @@ function starteLiveAbgleich() {
 
   // 3. Beim Zurückkehren in die App (z. B. iPhone) sofort neu laden
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) ladeEinkauf();
+    if (!document.hidden) {
+      ladeEinkauf();
+      ladeTermine();
+    }
   });
 
   // 4. Sobald das Internet zurück ist, sofort neu laden
-  window.addEventListener('online', ladeEinkauf);
+  window.addEventListener('online', function () {
+    ladeEinkauf();
+    ladeTermine();
+  });
+
+  // 5. Termine alle 10 Minuten neu abrufen
+  setInterval(ladeTermine, 10 * 60 * 1000);
 }
 
 // =====================================================================
@@ -292,6 +448,9 @@ function start() {
   }
 
   db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  ladeTermineAusSpeicher();
+  zeichneTermine();
 
   el('login-form').addEventListener('submit', anmelden);
   el('einkauf-form').addEventListener('submit', hinzufuegen);

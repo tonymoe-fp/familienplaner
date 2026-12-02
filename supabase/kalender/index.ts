@@ -1,0 +1,378 @@
+// @ts-nocheck
+// =====================================================================
+// Familienplaner – Supabase Edge Function "kalender"
+//
+// Holt den iCloud-Kalender über den geheimen Link (Secret KALENDER_URL),
+// rechnet wiederkehrende Termine aus und liefert die Termine der
+// nächsten Tage als einfache Liste an die App.
+// Der geheime Link verlässt dabei nie die Cloud.
+// =====================================================================
+
+const ZEITZONE = 'Europe/Berlin';
+const TAGE = 8;                         // heute + 7 weitere Tage
+const TAG = 24 * 60 * 60 * 1000;
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+};
+
+// ---------------------------------------------------------------------
+// Zeitzonen
+// Intern rechnen wir mit "Wanduhr-Zeit": Datum + Uhrzeit, wie sie auf
+// einer Uhr in der jeweiligen Zeitzone steht (gespeichert als Date.UTC-Wert).
+// ---------------------------------------------------------------------
+
+const formatierer = {};
+
+function wanduhrIn(zeitzone, utcMs) {
+  if (!formatierer[zeitzone]) {
+    formatierer[zeitzone] = new Intl.DateTimeFormat('en-US', {
+      timeZone: zeitzone, hourCycle: 'h23',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit',
+    });
+  }
+  const t = {};
+  for (const teil of formatierer[zeitzone].formatToParts(new Date(utcMs))) t[teil.type] = teil.value;
+  return Date.UTC(+t.year, +t.month - 1, +t.day, +t.hour % 24, +t.minute, +t.second);
+}
+
+function versatz(zeitzone, utcMs) {
+  return wanduhrIn(zeitzone, utcMs) - utcMs;
+}
+
+function wanduhrZuUtc(wanduhr, zeitzone) {
+  const geraten = wanduhr - versatz(zeitzone, wanduhr);
+  return wanduhr - versatz(zeitzone, geraten);
+}
+
+// Wandelt eine Zeit (Wanduhr in "quelle") in Berliner Wanduhr-Zeit um
+function nachBerlin(wanduhr, quelle) {
+  if (quelle === 'UTC') return wanduhrIn(ZEITZONE, wanduhr);
+  if (!quelle) return wanduhr;                       // "schwebende" Zeit ohne Zone
+  try {
+    return wanduhrIn(ZEITZONE, wanduhrZuUtc(wanduhr, quelle));
+  } catch (_) {
+    return wanduhr;                                  // unbekannte Zone (z. B. Outlook-Namen)
+  }
+}
+
+// Wandelt eine Zeitangabe in die Wanduhr-Zeit der Zone "ziel" um
+function nachZone(zeit, ziel) {
+  if (zeit.zone === ziel || !ziel || zeit.ganztags) return zeit.wanduhr;
+  try {
+    const utc = zeit.zone === 'UTC' ? zeit.wanduhr : (zeit.zone ? wanduhrZuUtc(zeit.wanduhr, zeit.zone) : zeit.wanduhr);
+    return ziel === 'UTC' ? utc : wanduhrIn(ziel, utc);
+  } catch (_) {
+    return zeit.wanduhr;
+  }
+}
+
+// ---------------------------------------------------------------------
+// ICS-Datei lesen
+// ---------------------------------------------------------------------
+
+function zeilenEntfalten(text) {
+  return text.replace(/\r\n/g, '\n').replace(/\n[ \t]/g, '').split('\n');
+}
+
+function zeileZerlegen(zeile) {
+  let inAnfuehrung = false, trenner = -1;
+  for (let i = 0; i < zeile.length; i++) {
+    if (zeile[i] === '"') inAnfuehrung = !inAnfuehrung;
+    if (zeile[i] === ':' && !inAnfuehrung) { trenner = i; break; }
+  }
+  if (trenner < 0) return null;
+  const teile = zeile.slice(0, trenner).split(';');
+  const parameter = {};
+  for (const p of teile.slice(1)) {
+    const [k, v] = p.split('=');
+    if (k) parameter[k.toUpperCase()] = (v || '').replace(/^"|"$/g, '');
+  }
+  return { name: teile[0].toUpperCase(), parameter, wert: zeile.slice(trenner + 1) };
+}
+
+function textWert(wert) {
+  return wert.replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1').trim();
+}
+
+function datumLesen(wert, parameter) {
+  const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/.exec(wert.trim());
+  if (!m) return null;
+  const ganztags = !m[4];
+  return {
+    wanduhr: Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)),
+    zone: ganztags ? null : (m[7] ? 'UTC' : (parameter.TZID || null)),
+    ganztags,
+  };
+}
+
+function dauerLesen(wert) {
+  const m = /^[+-]?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(wert.trim());
+  if (!m) return 0;
+  return ((+(m[1] || 0) * 7 + +(m[2] || 0)) * 24 * 3600 + +(m[3] || 0) * 3600 + +(m[4] || 0) * 60 + +(m[5] || 0)) * 1000;
+}
+
+function termineLesen(ics) {
+  const termine = [];
+  let aktuell = null, tiefe = 0;
+  for (const zeile of zeilenEntfalten(ics)) {
+    if (zeile === 'BEGIN:VEVENT') { aktuell = { ausnahmen: [] }; tiefe = 0; continue; }
+    if (!aktuell) continue;
+    if (zeile.startsWith('BEGIN:')) { tiefe++; continue; }      // z. B. Erinnerungen (VALARM)
+    if (zeile.startsWith('END:') && tiefe > 0) { tiefe--; continue; }
+    if (zeile === 'END:VEVENT') { termine.push(aktuell); aktuell = null; continue; }
+    if (tiefe > 0) continue;
+
+    const z = zeileZerlegen(zeile);
+    if (!z) continue;
+    switch (z.name) {
+      case 'UID': aktuell.uid = z.wert; break;
+      case 'SUMMARY': aktuell.titel = textWert(z.wert); break;
+      case 'LOCATION': aktuell.ort = textWert(z.wert); break;
+      case 'STATUS': aktuell.status = z.wert.toUpperCase(); break;
+      case 'DTSTART': aktuell.start = datumLesen(z.wert, z.parameter); break;
+      case 'DTEND': aktuell.ende = datumLesen(z.wert, z.parameter); break;
+      case 'DURATION': aktuell.dauer = dauerLesen(z.wert); break;
+      case 'RRULE': aktuell.regel = z.wert; break;
+      case 'RECURRENCE-ID': aktuell.wiederholungsId = datumLesen(z.wert, z.parameter); break;
+      case 'EXDATE':
+        for (const w of z.wert.split(',')) {
+          const d = datumLesen(w, z.parameter);
+          if (d) aktuell.ausnahmen.push(d);
+        }
+        break;
+    }
+  }
+  return termine.filter((t) => t.start);
+}
+
+// ---------------------------------------------------------------------
+// Wiederholungsregeln (RRULE) ausrechnen
+// ---------------------------------------------------------------------
+
+const WOCHENTAGE = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
+
+function regelLesen(text, zone) {
+  const r = { FREQ: null, INTERVAL: 1, COUNT: null, UNTIL: null, BYDAY: null, BYMONTHDAY: null, BYMONTH: null };
+  for (const teil of text.split(';')) {
+    const [k, v] = teil.split('=');
+    if (!v) continue;
+    if (k === 'FREQ') r.FREQ = v;
+    if (k === 'INTERVAL') r.INTERVAL = Math.max(1, +v);
+    if (k === 'COUNT') r.COUNT = +v;
+    if (k === 'UNTIL') {
+      const d = datumLesen(v, {});
+      if (d) r.UNTIL = d.ganztags ? d.wanduhr + TAG - 1 : nachZone(d, zone);
+    }
+    if (k === 'BYDAY') {
+      r.BYDAY = v.split(',').map((s) => {
+        const m = /^([+-]?\d+)?([A-Z]{2})$/.exec(s);
+        return m ? { n: m[1] ? +m[1] : 0, tag: WOCHENTAGE[m[2]] } : null;
+      }).filter(Boolean);
+    }
+    if (k === 'BYMONTHDAY') r.BYMONTHDAY = v.split(',').map(Number);
+    if (k === 'BYMONTH') r.BYMONTH = v.split(',').map(Number);
+  }
+  return r;
+}
+
+function tageImMonat(jahr, monat) {
+  return new Date(Date.UTC(jahr, monat + 1, 0)).getUTCDate();
+}
+
+// Kandidaten-Tage (als Tag des Monats) innerhalb eines Monats
+function tageImMonatNachRegel(jahr, monat, r, starttag) {
+  const anzahl = tageImMonat(jahr, monat);
+  const tage = [];
+  if (r.BYDAY) {
+    for (const { n, tag } of r.BYDAY) {
+      const passende = [];
+      for (let d = 1; d <= anzahl; d++) {
+        if (new Date(Date.UTC(jahr, monat, d)).getUTCDay() === tag) passende.push(d);
+      }
+      if (n > 0 && passende[n - 1]) tage.push(passende[n - 1]);
+      else if (n < 0 && passende[passende.length + n]) tage.push(passende[passende.length + n]);
+      else if (n === 0) tage.push(...passende);
+    }
+  } else if (r.BYMONTHDAY) {
+    for (const d of r.BYMONTHDAY) {
+      const tag = d > 0 ? d : anzahl + d + 1;
+      if (tag >= 1 && tag <= anzahl) tage.push(tag);
+    }
+  } else if (starttag <= anzahl) {
+    tage.push(starttag);
+  }
+  return tage;
+}
+
+// Liefert alle Startzeitpunkte (Wanduhr der Quellzone) bis "bis"
+function wiederholungen(start, r, bis) {
+  const s = new Date(start);
+  const J = s.getUTCFullYear(), M = s.getUTCMonth(), D = s.getUTCDate();
+  const uhrzeit = start - Date.UTC(J, M, D);
+  const ergebnis = [];
+  let anzahl = 0;
+
+  for (let p = 0; p < 20000; p++) {
+    let periodenStart, kandidaten = [];
+    const schritt = p * r.INTERVAL;
+
+    if (r.FREQ === 'DAILY') {
+      periodenStart = Date.UTC(J, M, D + schritt);
+      const wt = new Date(periodenStart).getUTCDay();
+      if (!r.BYDAY || r.BYDAY.some((b) => b.tag === wt)) kandidaten = [periodenStart + uhrzeit];
+    } else if (r.FREQ === 'WEEKLY') {
+      const montag = D - ((s.getUTCDay() + 6) % 7);
+      periodenStart = Date.UTC(J, M, montag + schritt * 7);
+      const tage = r.BYDAY ? r.BYDAY.map((b) => b.tag) : [s.getUTCDay()];
+      kandidaten = tage.map((t) => periodenStart + ((t + 6) % 7) * TAG + uhrzeit);
+    } else if (r.FREQ === 'MONTHLY') {
+      periodenStart = Date.UTC(J, M + schritt, 1);
+      const d = new Date(periodenStart);
+      kandidaten = tageImMonatNachRegel(d.getUTCFullYear(), d.getUTCMonth(), r, D)
+        .map((tag) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), tag) + uhrzeit);
+    } else if (r.FREQ === 'YEARLY') {
+      const jahr = J + schritt;
+      periodenStart = Date.UTC(jahr, 0, 1);
+      for (const monat of (r.BYMONTH || [M + 1])) {
+        for (const tag of tageImMonatNachRegel(jahr, monat - 1, r, D)) {
+          kandidaten.push(Date.UTC(jahr, monat - 1, tag) + uhrzeit);
+        }
+      }
+    } else {
+      return [start];                                   // unbekannte Regel: nur der erste Termin
+    }
+
+    if (periodenStart >= bis) break;
+    kandidaten.sort((a, b) => a - b);
+    for (const k of kandidaten) {
+      if (k < start) continue;
+      if (r.UNTIL !== null && k > r.UNTIL) return ergebnis;
+      anzahl++;
+      if (r.COUNT !== null && anzahl > r.COUNT) return ergebnis;
+      if (k >= bis) return ergebnis;
+      ergebnis.push(k);
+    }
+  }
+  return ergebnis;
+}
+
+// ---------------------------------------------------------------------
+// Termine im Zeitraum [von, bis) bestimmen (Berliner Wanduhr-Zeit)
+// ---------------------------------------------------------------------
+
+function alsText(ms) {
+  return new Date(ms).toISOString().slice(0, 16);      // "2026-12-05T16:30"
+}
+
+function termineImZeitraum(ics, von, bis) {
+  const alle = termineLesen(ics);
+
+  // Einzeln verschobene/geänderte Termine einer Serie merken
+  const geaendert = {};
+  for (const t of alle) {
+    if (t.wiederholungsId && t.uid) (geaendert[t.uid] = geaendert[t.uid] || []).push(t.wiederholungsId);
+  }
+
+  const ergebnis = [];
+  for (const t of alle) {
+    if (t.status === 'CANCELLED') continue;
+    const zone = t.start.zone;
+    const ganztags = t.start.ganztags;
+
+    let dauer;
+    if (t.ende) dauer = nachZone(t.ende, zone) - t.start.wanduhr;
+    else if (t.dauer) dauer = t.dauer;
+    else dauer = ganztags ? TAG : 0;
+    dauer = Math.max(0, dauer);
+
+    // Zeitraum großzügig in die Quellzone übertragen (± 1 Tag Puffer)
+    const bisQuelle = bis + TAG;
+
+    let starts;
+    if (t.regel && !t.wiederholungsId) {
+      starts = wiederholungen(t.start.wanduhr, regelLesen(t.regel, zone), bisQuelle);
+      const weg = new Set();
+      for (const a of t.ausnahmen) weg.add(nachZone(a, zone));
+      for (const g of (geaendert[t.uid] || [])) weg.add(nachZone(g, zone));
+      starts = starts.filter((s) => !weg.has(s));
+    } else {
+      starts = [t.start.wanduhr];
+    }
+
+    for (const s of starts) {
+      const startB = ganztags ? s : nachBerlin(s, zone);
+      const endeB = ganztags ? s + dauer : nachBerlin(s + dauer, zone);
+      if (startB < bis && Math.max(endeB, startB + 1) > von) {
+        ergebnis.push({
+          titel: t.titel || '(ohne Titel)',
+          ort: t.ort || '',
+          start: alsText(startB),
+          ende: alsText(Math.max(endeB, startB)),
+          ganztags,
+        });
+      }
+    }
+  }
+  ergebnis.sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : (b.ganztags ? 1 : 0) - (a.ganztags ? 1 : 0)));
+  return ergebnis;
+}
+
+// ---------------------------------------------------------------------
+// Anfrage beantworten
+// ---------------------------------------------------------------------
+
+function antwort(daten, status = 200) {
+  return new Response(JSON.stringify(daten), {
+    status,
+    headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' },
+  });
+}
+
+// Prüft bei Supabase, ob die Anfrage vom angemeldeten Familienkonto kommt
+async function istAngemeldet(anfrage) {
+  const token = (anfrage.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  const apikey = anfrage.headers.get('apikey') || Deno.env.get('SUPABASE_ANON_KEY') || '';
+  if (!token) return false;
+  const r = await fetch(Deno.env.get('SUPABASE_URL') + '/auth/v1/user', {
+    headers: { Authorization: 'Bearer ' + token, apikey },
+  });
+  return r.ok;
+}
+
+if (typeof Deno !== 'undefined' && Deno.serve) {
+  Deno.serve(async (anfrage) => {
+    if (anfrage.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+
+    try {
+      if (!(await istAngemeldet(anfrage))) return antwort({ fehler: 'Nicht angemeldet' }, 401);
+
+      const links = (Deno.env.get('KALENDER_URL') || '')
+        .split(/[\s,]+/).filter(Boolean)
+        .map((l) => l.replace(/^webcal:\/\//i, 'https://'));
+      if (links.length === 0) return antwort({ fehler: 'Secret KALENDER_URL fehlt' }, 500);
+
+      const jetzt = wanduhrIn(ZEITZONE, Date.now());
+      const von = jetzt - (jetzt % TAG);                // heute 00:00 (Berlin)
+      const bis = von + TAGE * TAG;
+
+      let termine = [];
+      for (const link of links) {
+        const r = await fetch(link);
+        if (!r.ok) return antwort({ fehler: 'Kalender nicht erreichbar (' + r.status + ')' }, 502);
+        termine = termine.concat(termineImZeitraum(await r.text(), von, bis));
+      }
+      termine.sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
+
+      return antwort({ termine, stand: new Date().toISOString() });
+    } catch (fehler) {
+      console.error(fehler);
+      return antwort({ fehler: 'Interner Fehler: ' + (fehler && fehler.message) }, 500);
+    }
+  });
+}
+
+export { termineImZeitraum, wanduhrIn };
