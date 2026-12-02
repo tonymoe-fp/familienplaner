@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Familienplaner</title>
+
+  <!-- Vollbild ohne Adressleiste, wenn vom Home-Bildschirm gestartet -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Planer">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="manifest" href="manifest.json">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="kopf">
+    <div id="uhr" class="uhr">--:--</div>
+    <div id="datum" class="datum"></div>
+  </header>
+
+  <main class="raster">
+    <section class="karte karte-termine">
+      <h2>Termine</h2>
+      <p class="platzhalter">Kommt in Etappe 3</p>
+    </section>
+
+    <section class="karte karte-einkauf">
+      <h2>Einkauf</h2>
+      <p class="platzhalter">Kommt in Etappe 2</p>
+    </section>
+
+    <section class="karte karte-essen">
+      <h2>Wochenende</h2>
+      <p class="platzhalter">Kommt in Etappe 4</p>
+    </section>
+  </main>
+
+  <footer class="fuss">
+    <span id="version"></span>
+    <span id="technik-check"></span>
+  </footer>
+
+  <!-- Supabase-Bibliothek (wird erst ab Etappe 2 benutzt, hier nur Kompatibilitätstest) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
