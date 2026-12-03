@@ -67,7 +67,7 @@ function zeichneEssen() {
   var wochenende = aktuellesWochenende();
   var sa = wochenende[0], so = wochenende[1];
 
-  el('essen-titel').textContent = 'Wochenende ' + sa.getDate() + '.–' + so.getDate() + '. ' + MONAT_KURZ[so.getMonth()];
+  el('essen-zusatz').textContent = sa.getDate() + '.–' + so.getDate() + '. ' + MONAT_KURZ[so.getMonth()];
   liste.innerHTML = '';
   if (!essenGeladen) return;
 

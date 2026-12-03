@@ -7,7 +7,7 @@
 //          Datensicherung (sicherung.js)
 // Etappe 3: Termine aus dem iCloud-Kalender (über die Supabase-Funktion "kalender")
 
-var APP_VERSION = '0.9.0';
+var APP_VERSION = '1.0.0';
 
 var db = null;               // Verbindung zu Supabase
 var einkaufListe = [];       // aktueller Stand der Einkaufsliste
@@ -178,7 +178,7 @@ function zeichneEinkauf() {
     var knopf = document.createElement('button');
     knopf.type = 'button';
     knopf.className = 'eintrag' + (eintrag.erledigt ? ' erledigt' : '');
-    knopf.textContent = (eintrag.erledigt ? '✓  ' : '○  ') + eintrag.text;   // textContent = sicher gegen eingeschleusten Code
+    knopf.textContent = eintrag.text;   // Abhak-Kreis kommt aus der Gestaltung; textContent = sicher gegen eingeschleusten Code
     knopf.addEventListener('click', function () { umschalten(eintrag); });
     zeile.appendChild(knopf);
     liste.appendChild(zeile);
@@ -398,7 +398,7 @@ function zeichneTermine() {
       if (!t.ganztags && ende < jetzt && i === 0) zeile.className += ' termin-vorbei';
 
       var zeit = document.createElement('span');
-      zeit.className = 'termin-zeit';
+      zeit.className = 'termin-zeit' + (t.ganztags ? ' termin-zeit-ganztags' : '');
       if (t.ganztags) zeit.textContent = 'ganztägig';
       else if (start >= tagBeginn) zeit.textContent = zweistellig(start.getHours()) + ':' + zweistellig(start.getMinutes());
       else zeit.textContent = 'bis ' + zweistellig(ende.getHours()) + ':' + zweistellig(ende.getMinutes());

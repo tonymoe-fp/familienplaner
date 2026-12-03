@@ -58,6 +58,18 @@ function zeichneHaeufig() {
   box.hidden = auswahl.length === 0 && !haeufigBearbeiten;
   if (box.hidden) return;
 
+  // Runder Stift-Knopf vorne: schaltet zwischen Hinzufügen und Ausblenden um
+  var bearbeiten = document.createElement('button');
+  bearbeiten.type = 'button';
+  bearbeiten.className = 'knopf-symbol' + (haeufigBearbeiten ? ' an' : '');
+  bearbeiten.textContent = haeufigBearbeiten ? '✓' : '✎';
+  bearbeiten.setAttribute('aria-label', haeufigBearbeiten ? 'Fertig' : 'Bearbeiten');
+  bearbeiten.addEventListener('click', function () {
+    haeufigBearbeiten = !haeufigBearbeiten;
+    zeichneHaeufig();
+  });
+  box.appendChild(bearbeiten);
+
   auswahl.forEach(function (a) {
     var knopf = document.createElement('button');
     knopf.type = 'button';
@@ -70,13 +82,4 @@ function zeichneHaeufig() {
     box.appendChild(knopf);
   });
 
-  var bearbeiten = document.createElement('button');
-  bearbeiten.type = 'button';
-  bearbeiten.className = 'knopf-leise';
-  bearbeiten.textContent = haeufigBearbeiten ? 'Fertig' : 'Bearbeiten';
-  bearbeiten.addEventListener('click', function () {
-    haeufigBearbeiten = !haeufigBearbeiten;
-    zeichneHaeufig();
-  });
-  box.appendChild(bearbeiten);
 }

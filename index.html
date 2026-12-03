@@ -14,7 +14,7 @@
 
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="hg-mint">
 
   <header class="kopf">
     <div id="uhr" class="uhr">--:--</div>
@@ -32,7 +32,7 @@
   <main class="raster">
     <section class="karte karte-termine">
       <div class="karte-kopf">
-        <h2>Termine</h2>
+        <h2><span class="karten-symbol" aria-hidden="true">📅</span>Termine</h2>
         <span id="termine-stand" class="stand"></span>
       </div>
       <ul id="termine-liste" class="liste"></ul>
@@ -40,7 +40,7 @@
 
     <section class="karte karte-einkauf">
       <div class="karte-kopf">
-        <h2>Einkauf</h2>
+        <h2><span class="karten-symbol" aria-hidden="true">🛒</span>Einkauf</h2>
         <button id="aufraeumen" class="knopf-leise" type="button" hidden>Abgehakte löschen</button>
       </div>
       <form id="einkauf-form" class="eingabe" autocomplete="off">
@@ -55,7 +55,7 @@
 
     <section class="karte karte-essen">
       <div class="karte-kopf">
-        <h2 id="essen-titel">Wochenende</h2>
+        <h2 id="essen-titel"><span class="karten-symbol" aria-hidden="true">🍝</span>Wochenende <span id="essen-zusatz" class="titel-zusatz"></span></h2>
         <button id="luecken-fuellen" class="knopf-leise" type="button" hidden>Lücken füllen</button>
       </div>
       <p id="essen-karten-hinweis" class="hinweis"></p>
@@ -88,7 +88,7 @@
       </form>
       <p id="essen-hinweis" class="hinweis"></p>
       <div class="editor-aktionen">
-        <button id="essen-vorschlag" class="knopf-zweit" type="button">Würfeln</button>
+        <button id="essen-vorschlag" class="knopf-zweit" type="button">🎲 Würfeln</button>
         <button id="essen-leeren" class="knopf-zweit" type="button">Leeren</button>
       </div>
       <div class="karte-kopf">
