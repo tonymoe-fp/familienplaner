@@ -68,6 +68,7 @@
     <span><span id="status"></span> · <a class="quelle" href="https://open-meteo.com/" target="_blank" rel="noopener">Wetter: Open-Meteo.com (CC BY 4.0)</a></span>
     <span>
       <span id="technik-check"></span>
+      <button id="sicherung-faellig" class="knopf-link knopf-warnung" type="button" hidden>Sicherung fällig</button>
       <button id="einstellungen-oeffnen" class="knopf-link" type="button">Einstellungen</button>
       <button id="abmelden" class="knopf-link" type="button" hidden>Abmelden</button>
     </span>
@@ -105,7 +106,7 @@
         <h2>Einstellungen</h2>
         <button id="einstellungen-schliessen" class="knopf-leise" type="button">Schließen</button>
       </div>
-      <p class="einstellung-info">Gilt nur für dieses Gerät.</p>
+      <h3>Nachtmodus <span class="einstellung-info">· gilt nur für dieses Gerät</span></h3>
       <label class="einstellung">
         <input id="nacht-aktiv" type="checkbox">
         <span>Nachtmodus auf diesem Gerät</span>
@@ -117,6 +118,19 @@
         <input id="nacht-bis" type="time" class="zeit">
       </div>
       <button id="nacht-testen" class="knopf-zweit" type="button">Nachtmodus 10 Sekunden testen</button>
+
+      <h3>Datensicherung</h3>
+      <p id="sicherung-stand" class="einstellung-info"></p>
+      <div class="editor-aktionen">
+        <button id="sicherung-erstellen" class="knopf-zweit" type="button">Sicherung erstellen</button>
+        <button id="sicherung-speichern" class="knopf-haupt knopf-klein" type="button" hidden>Datei speichern</button>
+      </div>
+      <div class="editor-aktionen abstand-oben">
+        <button id="einspielen-waehlen" class="knopf-zweit" type="button">Sicherung einspielen …</button>
+        <button id="einspielen-bestaetigen" class="knopf-haupt knopf-klein" type="button" hidden>Jetzt einspielen</button>
+        <input id="sicherung-datei" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p id="sicherung-hinweis" class="hinweis" aria-live="polite"></p>
     </div>
   </div>
 
@@ -144,6 +158,7 @@
   <script src="nacht.js"></script>
   <script src="wetter.js"></script>
   <script src="haeufig.js"></script>
+  <script src="sicherung.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

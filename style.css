@@ -494,6 +494,20 @@ button {
   width: 160px;
 }
 
+.knopf-klein {
+  padding: 0 18px;
+  height: 44px;
+}
+
+.abstand-oben {
+  margin-top: 10px;
+}
+
+.knopf-warnung {
+  color: #b3261e;
+  font-weight: 600;
+}
+
 /* ---------- Nachtansicht ---------- */
 
 .nacht {

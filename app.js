@@ -3,10 +3,11 @@
 // Etappe 2: Anmeldung + gemeinsame Einkaufsliste mit Live-Abgleich
 // Etappe 4: Essensplan fürs Wochenende (Logik in essen.js)
 // Etappe 5: Nachtmodus und Geräte-Einstellungen (Logik in nacht.js)
-// Paket A: Feiertage + Schulkalender, Wetter (wetter.js), häufige Artikel (haeufig.js)
+// Paket A: Feiertage + Schulkalender, Wetter (wetter.js), häufige Artikel (haeufig.js),
+//          Datensicherung (sicherung.js)
 // Etappe 3: Termine aus dem iCloud-Kalender (über die Supabase-Funktion "kalender")
 
-var APP_VERSION = '0.8.0';
+var APP_VERSION = '0.9.0';
 
 var db = null;               // Verbindung zu Supabase
 var einkaufListe = [];       // aktueller Stand der Einkaufsliste
@@ -127,6 +128,7 @@ function nachAnmeldung() {
   ladeTermine();
   ladeEinkauf();
   ladeEssen();
+  pruefeSicherung();
   starteLiveAbgleich();
 }
 
@@ -501,6 +503,7 @@ function start() {
   el('aufraeumen').addEventListener('click', aufraeumen);
   el('abmelden').addEventListener('click', abmelden);
   richteEssenEin();
+  richteSicherungEin();
 
   pruefeAnmeldung();
 }
