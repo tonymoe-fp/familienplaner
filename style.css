@@ -61,6 +61,43 @@ body {
   color: var(--text-leise);
 }
 
+.kopf-rechts {
+  text-align: right;
+}
+
+.kopf {
+  align-items: flex-end;
+}
+
+/* ---------- Wetter ---------- */
+
+.wetter {
+  margin-top: 4px;
+  font-size: 18px;
+  color: var(--text-leise);
+}
+
+.wetter-jetzt {
+  font-size: 24px;
+  color: var(--text);
+  margin-right: 6px;
+}
+
+.wetter-morgen {
+  margin-left: 14px;
+  padding-left: 14px;
+  border-left: 1px solid var(--rand);
+}
+
+.wetter-tipp {
+  font-size: 16px;
+  color: var(--akzent);
+}
+
+.quelle {
+  color: inherit;
+}
+
 /* ---------- Raster: links Termine, rechts Einkauf + Essen ---------- */
 
 .raster {
@@ -529,6 +566,21 @@ button {
 
   .datum {
     font-size: 18px;
+  }
+
+  .kopf {
+    flex-wrap: wrap;
+  }
+
+  .wetter {
+    font-size: 15px;
+  }
+
+  .wetter-morgen {
+    display: block;
+    margin: 2px 0 0;
+    padding: 0;
+    border: none;
   }
 
   .raster {

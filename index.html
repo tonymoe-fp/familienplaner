@@ -18,7 +18,15 @@
 
   <header class="kopf">
     <div id="uhr" class="uhr">--:--</div>
-    <div id="datum" class="datum"></div>
+    <div class="kopf-rechts">
+      <div id="datum" class="datum"></div>
+      <div id="wetter" class="wetter" hidden>
+        <span id="wetter-heute" class="wetter-jetzt"></span>
+        <span id="wetter-heute-details"></span>
+        <span id="wetter-morgen" class="wetter-morgen"></span>
+        <div id="wetter-tipp" class="wetter-tipp"></div>
+      </div>
+    </div>
   </header>
 
   <main class="raster">
@@ -56,7 +64,7 @@
 
   <footer class="fuss">
     <span id="version"></span>
-    <span id="status"></span>
+    <span><span id="status"></span> · <a class="quelle" href="https://open-meteo.com/" target="_blank" rel="noopener">Wetter: Open-Meteo.com (CC BY 4.0)</a></span>
     <span>
       <span id="technik-check"></span>
       <button id="einstellungen-oeffnen" class="knopf-link" type="button">Einstellungen</button>
@@ -133,6 +141,7 @@
   <script src="config.js"></script>
   <script src="essen.js"></script>
   <script src="nacht.js"></script>
+  <script src="wetter.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

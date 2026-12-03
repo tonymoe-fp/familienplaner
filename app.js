@@ -3,9 +3,10 @@
 // Etappe 2: Anmeldung + gemeinsame Einkaufsliste mit Live-Abgleich
 // Etappe 4: Essensplan fürs Wochenende (Logik in essen.js)
 // Etappe 5: Nachtmodus und Geräte-Einstellungen (Logik in nacht.js)
+// Paket A: Feiertage + Schulkalender, Wetter (Logik in wetter.js)
 // Etappe 3: Termine aus dem iCloud-Kalender (über die Supabase-Funktion "kalender")
 
-var APP_VERSION = '0.6.0';
+var APP_VERSION = '0.7.0';
 
 var db = null;               // Verbindung zu Supabase
 var einkaufListe = [];       // aktueller Stand der Einkaufsliste
@@ -469,6 +470,7 @@ function start() {
   aktualisiereUhr();
   setInterval(aktualisiereUhr, 1000);
   zeigeTechnikCheck();
+  richteWetterEin();                  // braucht keine Anmeldung
 
   if (!window.supabase) {
     setzeStatus('Supabase-Bibliothek nicht geladen');
