@@ -3,10 +3,10 @@
 // Etappe 2: Anmeldung + gemeinsame Einkaufsliste mit Live-Abgleich
 // Etappe 4: Essensplan fürs Wochenende (Logik in essen.js)
 // Etappe 5: Nachtmodus und Geräte-Einstellungen (Logik in nacht.js)
-// Paket A: Feiertage + Schulkalender, Wetter (Logik in wetter.js)
+// Paket A: Feiertage + Schulkalender, Wetter (wetter.js), häufige Artikel (haeufig.js)
 // Etappe 3: Termine aus dem iCloud-Kalender (über die Supabase-Funktion "kalender")
 
-var APP_VERSION = '0.7.1';
+var APP_VERSION = '0.8.0';
 
 var db = null;               // Verbindung zu Supabase
 var einkaufListe = [];       // aktueller Stand der Einkaufsliste
@@ -151,6 +151,7 @@ async function ladeEinkauf() {
   }
   einkaufListe = ergebnis.data;
   zeichneEinkauf();
+  ladeArtikel();                        // häufige Artikel auffrischen
   letzterStand = uhrzeitJetzt();
   setzeStatus('Aktuell · ' + letzterStand);
 }
@@ -158,6 +159,7 @@ async function ladeEinkauf() {
 function zeichneEinkauf() {
   var liste = el('einkauf-liste');
   liste.innerHTML = '';
+  zeichneHaeufig();                     // Schnellauswahl ohne Artikel, die schon offen sind
 
   var offen = einkaufListe.filter(function (e) { return !e.erledigt; });
   var erledigt = einkaufListe.filter(function (e) { return e.erledigt; });
@@ -199,12 +201,19 @@ async function speichere(aktion) {
   }
 }
 
-async function hinzufuegen(ereignis) {
+// Eintrag aus dem Eingabefeld
+function hinzufuegen(ereignis) {
   ereignis.preventDefault();
+  eintragen(el('einkauf-eingabe').value, true);
+}
+
+// Gemeinsamer Weg für Eingabefeld und Schnellauswahl
+// ausEingabe: true = Text kommt aus dem Eingabefeld (wird nach Erfolg geleert)
+async function eintragen(rohtext, ausEingabe) {
   if (speichertGerade) return;          // Doppel-Tippen ignorieren
 
   var eingabe = el('einkauf-eingabe');
-  var text = eingabe.value.trim();
+  var text = rohtext.trim();
   if (!text) return;
 
   // Doppelte offene Einträge vermeiden ("Milch" und "milch")
@@ -212,7 +221,7 @@ async function hinzufuegen(ereignis) {
     return !e.erledigt && e.text.toLowerCase() === text.toLowerCase();
   });
   if (schonDa) {
-    eingabe.value = '';
+    if (ausEingabe) eingabe.value = '';
     zeigeHinweis('„' + text + '“ steht schon auf der Liste', 'info');
     return;
   }
@@ -229,8 +238,9 @@ async function hinzufuegen(ereignis) {
     zeigeHinweis('Nicht gespeichert – keine Internetverbindung?', 'fehler');
     return;
   }
-  eingabe.value = '';                   // erst nach Erfolg leeren
+  if (ausEingabe) eingabe.value = '';   // erst nach Erfolg leeren
   zeigeHinweis('', 'info');
+  await artikelMerken(text);            // für die Schnellauswahl mitzählen
   ladeEinkauf();
 }
 

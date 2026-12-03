@@ -256,6 +256,28 @@ button {
   color: var(--text-leise);
 }
 
+/* ---------- Häufige Artikel (Schnellauswahl) ---------- */
+
+.haeufig {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 92px;                 /* höchstens zwei Reihen */
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+
+.haeufig .chip {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 17px;
+}
+
+.haeufig .knopf-leise {
+  font-size: 15px;
+  padding: 0 6px;
+}
+
 /* ---------- Termine ---------- */
 
 .karte-termine {
