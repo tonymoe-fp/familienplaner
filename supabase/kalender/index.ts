@@ -2,10 +2,11 @@
 // =====================================================================
 // Familienplaner – Supabase Edge Function "kalender"
 //
-// Holt den iCloud-Kalender über den geheimen Link (Secret KALENDER_URL),
-// rechnet wiederkehrende Termine aus und liefert die Termine der
-// nächsten Tage als einfache Liste an die App.
-// Der geheime Link verlässt dabei nie die Cloud.
+// Holt den iCloud-Kalender über den geheimen Link (Secret KALENDER_URL)
+// und optional den Schulkalender (Secret KALENDER_SCHULE_URL),
+// rechnet wiederkehrende Termine aus, ergänzt die gesetzlichen Feiertage
+// (Sachsen) und liefert die Termine der nächsten Tage an die App.
+// Die Links verlassen dabei nie die Cloud.
 // =====================================================================
 
 const ZEITZONE = 'Europe/Berlin';
@@ -322,6 +323,53 @@ function termineImZeitraum(ics, von, bis) {
 }
 
 // ---------------------------------------------------------------------
+// Gesetzliche Feiertage in Sachsen
+// (Fronleichnam gilt in Sachsen nur in einzelnen Gemeinden – nicht enthalten)
+// ---------------------------------------------------------------------
+
+function ostersonntag(jahr) {                         // Gaußsche Osterformel (gregorianisch)
+  const a = jahr % 19, b = Math.floor(jahr / 100), c = jahr % 100;
+  const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const monat = Math.floor((h + l - 7 * m + 114) / 31), tag = ((h + l - 7 * m + 114) % 31) + 1;
+  return Date.UTC(jahr, monat - 1, tag);
+}
+
+function feiertageSachsen(jahr) {
+  const ostern = ostersonntag(jahr);
+  const novem22 = Date.UTC(jahr, 10, 22);
+  const bussUndBettag = novem22 - ((new Date(novem22).getUTCDay() - 3 + 7) % 7) * TAG;  // letzter Mittwoch vor dem 23.11.
+  return [
+    [Date.UTC(jahr, 0, 1), 'Neujahr'],
+    [ostern - 2 * TAG, 'Karfreitag'],
+    [ostern + 1 * TAG, 'Ostermontag'],
+    [Date.UTC(jahr, 4, 1), 'Tag der Arbeit'],
+    [ostern + 39 * TAG, 'Christi Himmelfahrt'],
+    [ostern + 50 * TAG, 'Pfingstmontag'],
+    [Date.UTC(jahr, 9, 3), 'Tag der Deutschen Einheit'],
+    [Date.UTC(jahr, 9, 31), 'Reformationstag'],
+    [bussUndBettag, 'Buß- und Bettag'],
+    [Date.UTC(jahr, 11, 25), '1. Weihnachtstag'],
+    [Date.UTC(jahr, 11, 26), '2. Weihnachtstag'],
+  ];
+}
+
+function feiertageImZeitraum(von, bis) {
+  const jahre = new Set([new Date(von).getUTCFullYear(), new Date(bis).getUTCFullYear()]);
+  const ergebnis = [];
+  for (const jahr of jahre) {
+    for (const [datum, name] of feiertageSachsen(jahr)) {
+      if (datum >= von && datum < bis) {
+        ergebnis.push({ titel: name, ort: '', start: alsText(datum), ende: alsText(datum + TAG), ganztags: true, quelle: 'feiertag' });
+      }
+    }
+  }
+  return ergebnis;
+}
+
+// ---------------------------------------------------------------------
 // Anfrage beantworten
 // ---------------------------------------------------------------------
 
@@ -350,24 +398,40 @@ if (typeof Deno !== 'undefined' && Deno.serve) {
     try {
       if (!(await istAngemeldet(anfrage))) return antwort({ fehler: 'Nicht angemeldet' }, 401);
 
-      const links = (Deno.env.get('KALENDER_URL') || '')
-        .split(/[\s,]+/).filter(Boolean)
-        .map((l) => l.replace(/^webcal:\/\//i, 'https://'));
-      if (links.length === 0) return antwort({ fehler: 'Secret KALENDER_URL fehlt' }, 500);
+      // Kalenderquellen: Familie (Pflicht) und Schule (optional)
+      const quellen = [
+        { name: 'familie', secret: 'KALENDER_URL', pflicht: true },
+        { name: 'schule', secret: 'KALENDER_SCHULE_URL', pflicht: false },
+      ];
+      if (!Deno.env.get('KALENDER_URL')) return antwort({ fehler: 'Secret KALENDER_URL fehlt' }, 500);
 
       const jetzt = wanduhrIn(ZEITZONE, Date.now());
       const von = jetzt - (jetzt % TAG);                // heute 00:00 (Berlin)
       const bis = von + TAGE * TAG;
 
-      let termine = [];
-      for (const link of links) {
-        const r = await fetch(link);
-        if (!r.ok) return antwort({ fehler: 'Kalender nicht erreichbar (' + r.status + ')' }, 502);
-        termine = termine.concat(termineImZeitraum(await r.text(), von, bis));
+      let termine = feiertageImZeitraum(von, bis);
+      const warnungen = [];
+
+      for (const quelle of quellen) {
+        const links = (Deno.env.get(quelle.secret) || '')
+          .split(/[\s,]+/).filter(Boolean)
+          .map((l) => l.replace(/^webcal:\/\//i, 'https://'));
+        for (const link of links) {
+          try {
+            const r = await fetch(link, { headers: { 'User-Agent': 'Mozilla/5.0 (Familienplaner)' } });
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            const gefunden = termineImZeitraum(await r.text(), von, bis);
+            for (const t of gefunden) t.quelle = quelle.name;
+            termine = termine.concat(gefunden);
+          } catch (fehler) {
+            if (quelle.pflicht) return antwort({ fehler: 'Kalender nicht erreichbar (' + fehler.message + ')' }, 502);
+            warnungen.push(quelle.name + ': ' + fehler.message);   // Schulkalender kaputt? Rest trotzdem zeigen
+          }
+        }
       }
       termine.sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
 
-      return antwort({ termine, stand: new Date().toISOString() });
+      return antwort({ termine, warnungen, stand: new Date().toISOString() });
     } catch (fehler) {
       console.error(fehler);
       return antwort({ fehler: 'Interner Fehler: ' + (fehler && fehler.message) }, 500);
@@ -375,4 +439,4 @@ if (typeof Deno !== 'undefined' && Deno.serve) {
   });
 }
 
-export { termineImZeitraum, wanduhrIn };
+export { termineImZeitraum, wanduhrIn, feiertageSachsen };

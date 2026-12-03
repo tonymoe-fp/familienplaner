@@ -5,7 +5,7 @@
 // Etappe 5: Nachtmodus und Geräte-Einstellungen (Logik in nacht.js)
 // Etappe 3: Termine aus dem iCloud-Kalender (über die Supabase-Funktion "kalender")
 
-var APP_VERSION = '0.5.0';
+var APP_VERSION = '0.6.0';
 
 var db = null;               // Verbindung zu Supabase
 var einkaufListe = [];       // aktueller Stand der Einkaufsliste
@@ -16,6 +16,7 @@ var hinweisTimer = {};           // pro Hinweis-Feld ein eigener Timer
 var termine = [];                // Termine der nächsten Tage (aus der Funktion "kalender")
 var termineStand = null;         // Zeitpunkt des letzten erfolgreichen Abrufs
 var termineFehler = false;
+var termineWarnung = false;      // z. B. Schulkalender gerade nicht erreichbar
 var letzteMinute = -1;
 
 // =====================================================================
@@ -293,6 +294,7 @@ async function ladeTermine() {
     termine = ergebnis.data.termine;
     termineStand = new Date();
     termineFehler = false;
+    termineWarnung = !!(ergebnis.data.warnungen && ergebnis.data.warnungen.length);
     try {
       localStorage.setItem('termine-cache', JSON.stringify({ termine: termine, stand: termineStand.toISOString() }));
     } catch (_) { /* Speicher voll oder gesperrt – egal */ }
@@ -327,7 +329,8 @@ function zeichneTermine() {
   // Stand-Anzeige oben rechts in der Kachel
   if (termineStand) {
     var stand = zweistellig(termineStand.getHours()) + ':' + zweistellig(termineStand.getMinutes());
-    standText.textContent = termineFehler ? 'Offline · Stand ' + stand : 'Stand ' + stand;
+    standText.textContent = termineFehler ? 'Offline · Stand ' + stand
+      : 'Stand ' + stand + (termineWarnung ? ' · Schulkalender fehlt' : '');
   } else {
     standText.textContent = termineFehler ? 'Nicht erreichbar' : 'Lädt …';
   }
@@ -390,6 +393,15 @@ function zeichneTermine() {
       var titel = document.createElement('span');
       titel.className = 'termin-titel';
       titel.textContent = t.titel;
+
+      // Herkunft kennzeichnen: Schule und Feiertage bekommen ein Etikett
+      var ETIKETTEN = { schule: 'Schule', feiertag: 'Feiertag' };
+      if (ETIKETTEN[t.quelle]) {
+        var etikett = document.createElement('span');
+        etikett.className = 'etikett etikett-' + t.quelle;
+        etikett.textContent = ETIKETTEN[t.quelle];
+        titel.appendChild(etikett);
+      }
 
       zeile.appendChild(zeit);
       zeile.appendChild(titel);

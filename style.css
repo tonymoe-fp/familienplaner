@@ -278,6 +278,25 @@ button {
   min-width: 0;
 }
 
+.etikett {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 8px;
+  font-size: 14px;
+  vertical-align: 2px;
+}
+
+.etikett-schule {
+  background: #e6f0e1;
+  color: #3b6d11;
+}
+
+.etikett-feiertag {
+  background: #fbeee0;
+  color: #8a4b0b;
+}
+
 .termin-vorbei {
   opacity: 0.4;
 }
