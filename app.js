@@ -6,7 +6,7 @@
 // Paket A: Feiertage + Schulkalender, Wetter (Logik in wetter.js)
 // Etappe 3: Termine aus dem iCloud-Kalender (über die Supabase-Funktion "kalender")
 
-var APP_VERSION = '0.7.0';
+var APP_VERSION = '0.7.1';
 
 var db = null;               // Verbindung zu Supabase
 var einkaufListe = [];       // aktueller Stand der Einkaufsliste

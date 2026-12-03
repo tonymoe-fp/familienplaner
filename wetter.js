@@ -8,6 +8,7 @@ var WETTER_ORT = { breite: 51.32, laenge: 12.37 };
 var WETTER_URL = 'https://api.open-meteo.com/v1/forecast'
   + '?latitude=' + WETTER_ORT.breite + '&longitude=' + WETTER_ORT.laenge
   + '&current=temperature_2m,weather_code'
+  + '&hourly=precipitation_probability'
   + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max'
   + '&timezone=Europe%2FBerlin&forecast_days=2';
 
@@ -47,6 +48,27 @@ function kleidungsTipp(tagIndex) {
   if (max >= 25) tipps.push('Sonnenhut & Sonnencreme');
 
   return tipps.join(' · ');
+}
+
+// Ab wann ist heute Regen wahrscheinlich (ab 50 %)? Liefert z. B. "ab 14 Uhr", "jetzt" oder ""
+function regenAb() {
+  if (!wetter.hourly || !wetter.hourly.time) return '';
+  var jetzt = new Date();
+  var heuteText = jetzt.getFullYear() + '-' + zweistellig(jetzt.getMonth() + 1) + '-' + zweistellig(jetzt.getDate());
+  var stunden = wetter.hourly.time;                 // z. B. "2026-12-03T14:00"
+  var werte = wetter.hourly.precipitation_probability;
+
+  for (var i = 0; i < stunden.length; i++) {
+    if (stunden[i].slice(0, 10) !== heuteText) continue;
+    var stunde = Number(stunden[i].slice(11, 13));
+    if (stunde < jetzt.getHours()) continue;        // Vergangenes überspringen
+    if (werte[i] >= 50) return stunde === jetzt.getHours() ? 'jetzt' : 'ab ' + stunde + ' Uhr';
+  }
+  return '';
+}
+
+function regenText(prozent) {
+  return '💧 ' + Math.round(prozent) + ' %';
 }
 
 function ladeWetterAusSpeicher() {
@@ -90,11 +112,13 @@ function zeichneWetter() {
   var aktuell = wetter.current ? Math.round(wetter.current.temperature_2m) : null;
 
   el('wetter-heute').textContent = heute.symbol + ' ' + (aktuell !== null ? aktuell + '°' : '');
+  var ab = regenAb();
   el('wetter-heute-details').textContent =
     Math.round(d.temperature_2m_min[0]) + '° / ' + Math.round(d.temperature_2m_max[0]) + '°'
-    + (d.precipitation_probability_max[0] >= 20 ? ' · 💧 ' + d.precipitation_probability_max[0] + ' %' : '');
+    + ' · ' + regenText(d.precipitation_probability_max[0]) + (ab ? ' ' + ab : '');
   el('wetter-morgen').textContent = 'Morgen ' + morgen.symbol + ' '
-    + Math.round(d.temperature_2m_min[1]) + '° / ' + Math.round(d.temperature_2m_max[1]) + '°';
+    + Math.round(d.temperature_2m_min[1]) + '° / ' + Math.round(d.temperature_2m_max[1]) + '°'
+    + ' · ' + regenText(d.precipitation_probability_max[1]);
 
   // Ab 15 Uhr zeigt der Tipp schon auf morgen (Sachen für den nächsten Tag rauslegen)
   var abends = new Date().getHours() >= 15;
