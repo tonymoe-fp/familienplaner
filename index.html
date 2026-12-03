@@ -38,6 +38,15 @@
       <ul id="termine-liste" class="liste"></ul>
     </section>
 
+    <section class="karte karte-aufgaben">
+      <div class="karte-kopf">
+        <h2><span class="karten-symbol" aria-hidden="true">📝</span>Aufgaben <span id="aufgaben-zusatz" class="titel-zusatz"></span></h2>
+        <button id="aufgabe-neu" class="knopf-leise" type="button">+ Neu</button>
+      </div>
+      <p id="aufgaben-karten-hinweis" class="hinweis"></p>
+      <ul id="aufgaben-liste" class="liste"></ul>
+    </section>
+
     <section class="karte karte-einkauf">
       <div class="karte-kopf">
         <h2><span class="karten-symbol" aria-hidden="true">🛒</span>Einkauf</h2>
@@ -96,6 +105,33 @@
         <button id="gerichte-bearbeiten" class="knopf-leise" type="button">Bearbeiten</button>
       </div>
       <div id="gerichte-liste" class="chips"></div>
+    </div>
+  </div>
+
+  <!-- Aufgabe anlegen oder bearbeiten -->
+  <div id="aufgabe-editor" class="overlay" hidden>
+    <div class="editor-box">
+      <div class="karte-kopf">
+        <h2 id="aufgabe-editor-titel">Neue Aufgabe</h2>
+        <button id="aufgabe-schliessen" class="knopf-leise" type="button">Schließen</button>
+      </div>
+      <form id="aufgabe-form" class="eingabe" autocomplete="off">
+        <input id="aufgabe-eingabe" type="text" maxlength="100"
+               placeholder="Was ist zu tun?" enterkeyhint="done" aria-label="Aufgabe">
+        <button type="submit" class="knopf-plus knopf-lila" aria-label="Speichern">✓</button>
+      </form>
+      <p id="aufgabe-hinweis" class="hinweis"></p>
+      <h3>Fällig</h3>
+      <div id="faellig-auswahl" class="chips">
+        <button class="chip chip-lila" type="button" data-faellig="heute">Heute</button>
+        <button class="chip chip-lila" type="button" data-faellig="morgen">Morgen</button>
+        <button class="chip chip-lila" type="button" data-faellig="samstag">Samstag</button>
+        <input id="aufgabe-datum" class="datum-feld" type="date" aria-label="Datum wählen">
+        <button class="chip chip-lila" type="button" data-faellig="ohne">Ohne Datum</button>
+      </div>
+      <div class="editor-aktionen abstand-oben">
+        <button id="aufgabe-loeschen" class="knopf-zweit knopf-warnung" type="button" hidden>Aufgabe löschen</button>
+      </div>
     </div>
   </div>
 
@@ -159,6 +195,7 @@
   <script src="wetter.js"></script>
   <script src="haeufig.js"></script>
   <script src="sicherung.js"></script>
+  <script src="aufgaben.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

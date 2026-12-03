@@ -151,6 +151,8 @@ body.hg-mint {
 .karte-termine .karten-symbol { background: rgba(61, 123, 253, 0.16); }
 .karte-einkauf .karten-symbol { background: rgba(31, 169, 113, 0.16); }
 .karte-essen .karten-symbol   { background: rgba(255, 138, 61, 0.18); }
+.karte-aufgaben .karten-symbol { background: rgba(139, 92, 246, 0.16); }
+.karte-aufgaben .knopf-leise   { color: #6d3fd6; }
 
 .titel-zusatz {
   margin-left: 2px;
@@ -246,7 +248,8 @@ body.hg-mint {
   gap: 16px;
 }
 
-.karte-termine { grid-column: 1; grid-row: 1 / span 2; display: flex; flex-direction: column; }
+.karte-termine  { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; }
+.karte-aufgaben { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; }
 .karte-einkauf { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; }
 .karte-essen   { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; }
 
@@ -481,6 +484,127 @@ button:active {
 .eintrag.erledigt::before {
   content: "✓";
   background: var(--gruen);
+}
+
+/* ---------- Aufgaben ---------- */
+
+.karte-aufgaben .hinweis {
+  min-height: 0;
+}
+
+.titel-warnung {
+  color: var(--rot);
+}
+
+.aufgabe {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid var(--linie);
+}
+
+.aufgabe-kreis {
+  position: relative;
+  z-index: 0;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;                      /* große Tippfläche ... */
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* ... mit kleinem, leicht eckigem Kästchen (unterscheidet Aufgaben vom Einkauf) */
+.aufgabe-kreis::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--lila);
+  border-radius: 7px;
+}
+
+.aufgabe.erledigt .aufgabe-kreis::after {
+  background: var(--lila);
+}
+
+.aufgabe-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 6px 4px 6px 0;
+  border: none;
+  background: none;
+  text-align: left;
+}
+
+.aufgabe-titel {
+  flex: 1;
+  min-width: 0;
+}
+
+.aufgabe.erledigt .aufgabe-titel {
+  color: var(--text-leise);
+  text-decoration: line-through;
+}
+
+.faellig {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-leise);
+  background: rgba(42, 35, 64, 0.06);
+}
+
+.faellig-heute {
+  color: var(--orange-dunkel);
+  background: rgba(255, 138, 61, 0.2);
+}
+
+.faellig-bald {
+  color: #6d3fd6;
+  background: rgba(139, 92, 246, 0.14);
+}
+
+.faellig-ueberfaellig {
+  color: #ffffff;
+  background: var(--rot);
+}
+
+/* Fälligkeit im Editor */
+.chip-lila {
+  color: #6d3fd6;
+}
+
+.chip.gewaehlt,
+.datum-feld.gewaehlt {
+  background: var(--lila);
+  border-color: var(--lila);
+  color: #ffffff;
+}
+
+.datum-feld {
+  flex: none;
+  width: 170px;
+  height: 44px;
+  border-radius: 999px;
+}
+
+.knopf-lila {
+  background: linear-gradient(135deg, #a78bfa, var(--lila));
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.35);
 }
 
 /* ---------- Termine ---------- */
@@ -848,7 +972,8 @@ button:active {
     font-size: 15px;
   }
 
-  .karte-einkauf { order: 1; }
-  .karte-termine { order: 2; }
-  .karte-essen   { order: 3; }
+  .karte-einkauf  { order: 1; }
+  .karte-aufgaben { order: 2; }
+  .karte-termine  { order: 3; }
+  .karte-essen    { order: 4; }
 }

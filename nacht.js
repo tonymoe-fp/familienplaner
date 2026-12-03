@@ -52,6 +52,7 @@ function pruefeNacht(jetzt) {
     if (nacht.hidden) {
       nacht.hidden = false;
       if (typeof schliesseEditor === 'function' && editorSlot) schliesseEditor();
+      if (typeof schliesseAufgabe === 'function') schliesseAufgabe();
       schliesseEinstellungen();
     }
   } else if (!nacht.hidden) {

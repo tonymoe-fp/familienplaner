@@ -5,9 +5,10 @@
 // Etappe 5: Nachtmodus und Geräte-Einstellungen (Logik in nacht.js)
 // Paket A: Feiertage + Schulkalender, Wetter (wetter.js), häufige Artikel (haeufig.js),
 //          Datensicherung (sicherung.js)
+// Zusatz:  Aufgaben mit Fälligkeit (aufgaben.js)
 // Etappe 3: Termine aus dem iCloud-Kalender (über die Supabase-Funktion "kalender")
 
-var APP_VERSION = '1.0.0';
+var APP_VERSION = '1.1.0';
 
 var db = null;               // Verbindung zu Supabase
 var einkaufListe = [];       // aktueller Stand der Einkaufsliste
@@ -39,6 +40,7 @@ function aktualisiereUhr() {
     letzteMinute = jetzt.getMinutes();
     zeichneTermine();
     zeichneEssen();                     // springt montags aufs nächste Wochenende
+    zeichneAufgaben();                  // "heute"/"überfällig" nach Mitternacht aktualisieren
   }
 }
 
@@ -128,6 +130,7 @@ function nachAnmeldung() {
   ladeTermine();
   ladeEinkauf();
   ladeEssen();
+  ladeAufgaben();
   pruefeSicherung();
   starteLiveAbgleich();
 }
@@ -444,12 +447,16 @@ function starteLiveAbgleich() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'gerichte' }, function () {
       ladeEssen();
     })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'aufgaben' }, function () {
+      ladeAufgaben();
+    })
     .subscribe();
 
   // 2. Sicherheitsnetz: jede Minute neu laden, falls eine Nachricht verloren ging
   setInterval(function () {
     ladeEinkauf();
     ladeEssen();
+    ladeAufgaben();
   }, 60 * 1000);
 
   // 3. Beim Zurückkehren in die App (z. B. iPhone) sofort neu laden
@@ -458,6 +465,7 @@ function starteLiveAbgleich() {
       ladeEinkauf();
       ladeTermine();
       ladeEssen();
+      ladeAufgaben();
     }
   });
 
@@ -466,6 +474,7 @@ function starteLiveAbgleich() {
     ladeEinkauf();
     ladeTermine();
     ladeEssen();
+    ladeAufgaben();
   });
 
   // 5. Termine alle 10 Minuten neu abrufen
@@ -504,6 +513,7 @@ function start() {
   el('abmelden').addEventListener('click', abmelden);
   richteEssenEin();
   richteSicherungEin();
+  richteAufgabenEin();
 
   pruefeAnmeldung();
 }
