@@ -1,0 +1,70 @@
+# Familienplaner – Backlog
+
+Stand: 6. Dezember 2026 · App-Version 1.1.0 · Familientest läuft bis ca. 17. Dezember
+
+Priorisierung erfolgt **nach dem Familientest** anhand der Beobachtungen.
+Aufwand: S = klein (ein Abend), M = mittel (2–3 Etappen), L = groß.
+
+---
+
+## Fundament (Voraussetzung für vieles andere)
+
+| # | Feature | Nutzen | Aufwand | Notizen |
+|---|---|---|---|---|
+| F1 | **Familienmitglieder hinterlegen** | hoch | S | Name, Farbe, Symbol/Emoji, Kind/Erwachsener, Geburtstag. Kein eigener Login pro Person – das Familienkonto bleibt; „wer" wird ausgewählt, nicht angemeldet. Grundlage für F2–F6, R1–R2. |
+| N1 | **Dashboard + Untermenüs** | hoch | M–L | Startseite = „Heute" (Uhr, Wetter, heutige Termine, fällige Aufgaben, Essen heute, Einkauf kurz). Weitere Bereiche über Menü (Termine/Woche, Aufgaben, Routinen, Einkauf, Essensplan, Familie). Nach 60 s ohne Bedienung automatisch zurück zum Dashboard. Vor weiteren Inhalten umsetzen, weil der Bildschirm voll ist. |
+
+## Familie & Zuständigkeiten
+
+| # | Feature | Nutzen | Aufwand | Notizen |
+|---|---|---|---|---|
+| F2 | **Geburtstage im Kalender** | hoch | S | Aus F1 + zusätzliche Personen nur für Geburtstage (Oma, Opa, Freunde). Mit Alter („Lea wird 8") und Countdown („noch 5 Tage"). |
+| F3 | **Aufgaben mit Zuständigkeit** | hoch | S–M | Auswahl Person(en) aus F1; Farbe/Symbol an der Aufgabe; Filter „meine Aufgaben". |
+| F4 | **Kinder-Visualisierung** | hoch | M | Große Symbole/Bilder statt Text für die Kinder (4 + 7 Jahre), pro Kind eine eigene Spalte „Heute habe ich …". Kinder dürfen abhaken. Ersetzt die frühere „Kinderansicht" aus Paket B. |
+| R1 | **Wöchentliche Routinen mit Zuständigkeit** | hoch | M | Z. B. „Mo/Mi/Fr: Spülmaschine ausräumen – Max". Setzen sich selbst zurück. Morgen-/Abendroutinen für Kinder als Bildkarten. |
+| R2 | **Kleine Belohnungen (optional)** | mittel | M | Sterne/Punkte für erledigte Routinen; abschaltbar. Erst nach Test von R1 entscheiden. |
+
+## Kalender
+
+| # | Feature | Nutzen | Aufwand | Notizen |
+|---|---|---|---|---|
+| K1 | **Kalender pro Familienmitglied** | hoch | M | Empfehlung: in iCloud je Person einen eigenen Kalender anlegen (auch für Kinder, verwaltet von den Eltern), jeweils per Link einbinden → Farbe der Person. Alternative: Kürzel im Titel („[Lea] Turnen"). Entscheidung offen. |
+| K2 | **Wochenübersicht** | hoch | M | Spalten = Tage, Farben = Personen. Als Untermenü (N1). |
+| K3 | **Stundenplan & Kita-Schließtage pro Kind** | mittel | M | Idee aus NestPlan; inkl. A/B-Wochen. Schulferien kommen bereits über den Schulkalender. |
+| K4 | **Countdown für besondere Tage** | mittel | S | Urlaub, Weihnachten, Geburtstage („noch 3 Mal schlafen"). |
+
+## Essen (bisher Paket B)
+
+| # | Feature | Nutzen | Aufwand | Notizen |
+|---|---|---|---|---|
+| E1 | **Familientage im Essensplan** | hoch | M | Wochenenden + Feiertage (vorhanden) + Ferien (Schulkalender) + manuell markierte Tage. |
+| E2 | **Zutaten → Einkaufsliste mit Abhakliste** | hoch | M | Zutaten ohne Mengen; vor dem Übernehmen abwählen, was da ist. |
+| E3 | **KI-Vorschläge, auch für Zutatenlisten** | mittel | M | Braucht separates Claude-Console-Konto (API, Prepaid) – Claude Pro reicht nicht. |
+
+## Weitere Ideen (aus Wettbewerbsanalyse, zu bewerten)
+
+| # | Idee | Nutzen | Aufwand | Notizen |
+|---|---|---|---|---|
+| W1 | Pinnwand / kurze Familien-Notizen | mittel | S | „Turnbeutel nicht vergessen!" |
+| W2 | Familien-Infos: Notfallnummern, Kinderarzt, Allergien | mittel | S | Achtung: Wanddisplay ist für Besucher sichtbar – keine Codes/PINs dort. |
+| W3 | Einkaufsliste nach Kategorien/Ladenroute | mittel | S | Obst & Gemüse, Kühlregal, Drogerie … |
+| W4 | Listen ohne Datum (Packlisten, Geschenkideen, Kita-Tasche) | mittel | S | Eintrag in Aufgabe umwandelbar. |
+| W5 | Erinnerungen per Mitteilung aufs iPhone | mittel | M | Web-Push für Home-Bildschirm-Apps; fällige Aufgaben, Routinen. |
+| W6 | Design-Feinschliff | mittel | S | Mit Foto vom iPad am Kühlschrank. |
+
+## Bewusst nicht geplant
+
+Standortfreigabe, Familien-Chat, Fotoalben, Haushaltsbuch – gibt es bereits gut in iPhone-Apps (Wo ist?, iMessage, geteilte Alben) bzw. kein Bezug zu den Ausgangsproblemen.
+Eigene Logins pro Person – erhöht Aufwand und Pflege stark; „wer" wird stattdessen ausgewählt.
+
+---
+
+## Empfohlene Reihenfolge (vorläufig, wird nach dem Test bestätigt)
+
+1. **F1 Familienmitglieder** – klein, Fundament
+2. **N1 Dashboard + Untermenüs** – schafft Platz für alles Weitere
+3. **F2 Geburtstage** + **F3 Zuständigkeiten**
+4. **K1 Kalender pro Person** + **K2 Wochenübersicht**
+5. **R1 Routinen** + **F4 Kinder-Visualisierung**
+6. **E1–E3 Essen**
+7. Weitere Ideen je nach Testergebnis
