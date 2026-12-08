@@ -65,7 +65,7 @@
     <section class="karte karte-essen">
       <div class="karte-kopf">
         <h2 id="essen-titel"><span class="karten-symbol" aria-hidden="true">🍝</span>Wochenende <span id="essen-zusatz" class="titel-zusatz"></span></h2>
-        <button id="luecken-fuellen" class="knopf-leise" type="button" hidden>Lücken füllen</button>
+        <button id="luecken-fuellen" class="knopf-leise" type="button" hidden aria-label="Leere Mahlzeiten mit Vorschlägen füllen">🎲 Füllen</button>
       </div>
       <p id="essen-karten-hinweis" class="hinweis"></p>
       <ul id="essen-liste" class="liste"></ul>
@@ -78,6 +78,7 @@
     <span>
       <span id="technik-check"></span>
       <button id="sicherung-faellig" class="knopf-link knopf-warnung" type="button" hidden>Sicherung fällig</button>
+      <button id="familie-oeffnen" class="knopf-link" type="button">Familie</button>
       <button id="einstellungen-oeffnen" class="knopf-link" type="button">Einstellungen</button>
       <button id="abmelden" class="knopf-link" type="button" hidden>Abmelden</button>
     </span>
@@ -131,6 +132,56 @@
       </div>
       <div class="editor-aktionen abstand-oben">
         <button id="aufgabe-loeschen" class="knopf-zweit knopf-warnung" type="button" hidden>Aufgabe löschen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Familie: Liste der Personen -->
+  <div id="familie" class="overlay" hidden>
+    <div class="editor-box">
+      <div class="karte-kopf">
+        <h2>Familie</h2>
+        <button id="familie-schliessen" class="knopf-leise" type="button">Schließen</button>
+      </div>
+      <ul id="familie-liste" class="familie-liste"></ul>
+      <div class="editor-aktionen abstand-oben">
+        <button id="person-neu" class="knopf-zweit" type="button">+ Person hinzufügen</button>
+      </div>
+      <p class="einstellung-info abstand-oben">Tipp: Großeltern, Paten oder Freunde mit „Gehört zum Haushalt“ aus eintragen – dann erscheinen nur ihre Geburtstage.</p>
+    </div>
+  </div>
+
+  <!-- Person anlegen oder bearbeiten -->
+  <div id="person" class="overlay" hidden>
+    <div class="editor-box">
+      <div class="karte-kopf">
+        <h2 class="person-kopf"><span id="person-vorschau" class="avatar avatar-gross"></span><span id="person-titel">Neue Person</span></h2>
+        <button id="person-abbrechen" class="knopf-leise" type="button">Zurück</button>
+      </div>
+      <form id="person-form" class="eingabe" autocomplete="off">
+        <input id="person-name" type="text" maxlength="40" placeholder="Name" aria-label="Name" enterkeyhint="done">
+        <button type="submit" class="knopf-plus" aria-label="Speichern">✓</button>
+      </form>
+      <p id="person-hinweis" class="hinweis"></p>
+      <h3>Symbol</h3>
+      <div id="person-symbole" class="symbol-raster"></div>
+      <h3>Farbe</h3>
+      <div id="person-farben" class="farb-reihe"></div>
+      <h3>Angaben</h3>
+      <div class="einstellung">
+        <span>Geburtstag</span>
+        <input id="person-geburtstag" type="date" class="zeit">
+      </div>
+      <label class="einstellung">
+        <input id="person-kind" type="checkbox">
+        <span>Kind</span>
+      </label>
+      <label class="einstellung">
+        <input id="person-haushalt" type="checkbox" checked>
+        <span>Gehört zum Haushalt</span>
+      </label>
+      <div class="editor-aktionen">
+        <button id="person-loeschen" class="knopf-zweit knopf-warnung" type="button" hidden>Person löschen</button>
       </div>
     </div>
   </div>
@@ -196,6 +247,7 @@
   <script src="haeufig.js"></script>
   <script src="sicherung.js"></script>
   <script src="aufgaben.js"></script>
+  <script src="personen.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

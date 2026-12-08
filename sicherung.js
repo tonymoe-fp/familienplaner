@@ -3,7 +3,7 @@
 // als JSON-Datei und kann eine solche Datei wieder einspielen.
 // Benutzt Helfer aus app.js: el, db, mitZeitlimit, speichere, zeigeHinweis
 
-var SICHERUNG_TABELLEN = ['einkauf', 'gerichte', 'essensplan', 'artikel', 'aufgaben'];
+var SICHERUNG_TABELLEN = ['einkauf', 'gerichte', 'essensplan', 'artikel', 'aufgaben', 'personen'];
 var SICHERUNG_FAELLIG_TAGE = 30;
 
 var sicherungDatei = null;       // vorbereitete Datei (zwischen Schritt 1 und 2)
@@ -143,6 +143,7 @@ async function sicherungEinspielen() {
   if (t.einkauf && t.einkauf.length) schritte.push(function () { return db.from('einkauf').upsert(t.einkauf, { onConflict: 'id' }); });
   if (t.essensplan && t.essensplan.length) schritte.push(function () { return db.from('essensplan').upsert(t.essensplan, { onConflict: 'datum,mahlzeit' }); });
   if (t.artikel && t.artikel.length) schritte.push(function () { return db.from('artikel').upsert(t.artikel, { onConflict: 'schluessel' }); });
+  if (t.personen && t.personen.length) schritte.push(function () { return db.from('personen').upsert(t.personen, { onConflict: 'id' }); });
   if (t.aufgaben && t.aufgaben.length) schritte.push(function () { return db.from('aufgaben').upsert(t.aufgaben, { onConflict: 'id' }); });
   if (neueGerichte.length) schritte.push(function () { return db.from('gerichte').insert(neueGerichte); });
 

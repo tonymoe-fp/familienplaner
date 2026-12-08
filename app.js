@@ -6,9 +6,10 @@
 // Paket A: Feiertage + Schulkalender, Wetter (wetter.js), häufige Artikel (haeufig.js),
 //          Datensicherung (sicherung.js)
 // Zusatz:  Aufgaben mit Fälligkeit (aufgaben.js)
+// Ausbau:  Familienmitglieder und Geburtstage (personen.js)
 // Etappe 3: Termine aus dem iCloud-Kalender (über die Supabase-Funktion "kalender")
 
-var APP_VERSION = '1.1.0';
+var APP_VERSION = '1.2.0';
 
 var db = null;               // Verbindung zu Supabase
 var einkaufListe = [];       // aktueller Stand der Einkaufsliste
@@ -131,6 +132,7 @@ function nachAnmeldung() {
   ladeEinkauf();
   ladeEssen();
   ladeAufgaben();
+  ladePersonen();
   pruefeSicherung();
   starteLiveAbgleich();
 }
@@ -358,12 +360,24 @@ function zeichneTermine() {
   var jetzt = new Date();
   var heute = new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate());
 
+  // Geburtstage aus der Familienliste dazunehmen
+  var alleTermine = termine.concat(geburtstagsTermine(7));
+
+  // Vorschau auf den nächsten Geburtstag (in 1–4 Wochen)
+  var vorschau = geburtstagsVorschau();
+  if (vorschau) {
+    var vorschauZeile = document.createElement('li');
+    vorschauZeile.className = 'vorschau';
+    vorschauZeile.textContent = vorschau;
+    liste.appendChild(vorschauZeile);
+  }
+
   for (var i = 0; i < 7; i++) {
     var tagBeginn = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate() + i);
     var tagEnde = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate() + i + 1);
 
     // Alle Termine, die diesen Tag berühren
-    var amTag = termine.filter(function (t) {
+    var amTag = alleTermine.filter(function (t) {
       var start = textZuDatum(t.start);
       var ende = textZuDatum(t.ende);
       if (ende <= start) ende = new Date(start.getTime() + 60000);
@@ -411,7 +425,7 @@ function zeichneTermine() {
       titel.textContent = t.titel;
 
       // Herkunft kennzeichnen: Schule und Feiertage bekommen ein Etikett
-      var ETIKETTEN = { schule: 'Schule', feiertag: 'Feiertag' };
+      var ETIKETTEN = { schule: 'Schule', feiertag: 'Feiertag', geburtstag: 'Geburtstag' };
       if (ETIKETTEN[t.quelle]) {
         var etikett = document.createElement('span');
         etikett.className = 'etikett etikett-' + t.quelle;
@@ -450,6 +464,9 @@ function starteLiveAbgleich() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'aufgaben' }, function () {
       ladeAufgaben();
     })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'personen' }, function () {
+      ladePersonen();
+    })
     .subscribe();
 
   // 2. Sicherheitsnetz: jede Minute neu laden, falls eine Nachricht verloren ging
@@ -466,6 +483,7 @@ function starteLiveAbgleich() {
       ladeTermine();
       ladeEssen();
       ladeAufgaben();
+      ladePersonen();
     }
   });
 
@@ -514,6 +532,7 @@ function start() {
   richteEssenEin();
   richteSicherungEin();
   richteAufgabenEin();
+  richtePersonenEin();
 
   pruefeAnmeldung();
 }

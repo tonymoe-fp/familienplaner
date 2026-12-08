@@ -335,6 +335,11 @@ button:active {
   color: var(--akzent);
 }
 
+.karte-kopf h2,
+.karte-kopf .knopf-leise {
+  white-space: nowrap;             /* Kopfzeile der Karten nie umbrechen */
+}
+
 .karte-einkauf .knopf-leise { color: var(--gruen-dunkel); }
 .karte-essen .knopf-leise   { color: var(--orange-dunkel); }
 
@@ -607,6 +612,98 @@ button:active {
   box-shadow: 0 4px 12px rgba(139, 92, 246, 0.35);
 }
 
+/* ---------- Familie ---------- */
+
+.familie-liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.person-zeile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 56px;
+  padding: 6px 4px;
+  border: none;
+  border-bottom: 1px solid var(--linie);
+  background: none;
+  text-align: left;
+}
+
+.avatar {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  font-size: 22px;
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.55);
+}
+
+.avatar-gross {
+  width: 48px;
+  height: 48px;
+  font-size: 26px;
+}
+
+.person-kopf {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.person-name {
+  flex: 1;
+  font-weight: 600;
+}
+
+.person-info {
+  font-size: 15px;
+  color: var(--text-leise);
+}
+
+.symbol-raster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.symbol-wahl {
+  width: 48px;
+  height: 48px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.7);
+  font-size: 26px;
+}
+
+.symbol-wahl.gewaehlt {
+  border-color: var(--blau);
+  background: rgba(61, 123, 253, 0.12);
+}
+
+.farb-reihe {
+  display: flex;
+  gap: 10px;
+}
+
+.farb-wahl {
+  width: 44px;
+  height: 44px;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(42, 35, 64, 0.15);
+}
+
+.farb-wahl.gewaehlt {
+  box-shadow: 0 0 0 3px var(--text);
+}
+
 /* ---------- Termine ---------- */
 
 .stand {
@@ -682,6 +779,21 @@ button:active {
 .etikett-schule {
   background: rgba(31, 169, 113, 0.16);
   color: var(--gruen-dunkel);
+}
+
+.etikett-geburtstag {
+  background: rgba(236, 72, 153, 0.16);
+  color: #b0266e;
+}
+
+.vorschau {
+  margin-bottom: 10px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: rgba(236, 72, 153, 0.1);
+  color: #b0266e;
+  font-size: 17px;
+  font-weight: 600;
 }
 
 .etikett-feiertag {
