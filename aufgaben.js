@@ -92,43 +92,49 @@ function zeichneAufgaben() {
 
   var ueberfaellig = 0;
   sichtbar.forEach(function (aufgabe) {
-    var zeile = document.createElement('li');
-    zeile.className = 'aufgabe' + (aufgabe.erledigt ? ' erledigt' : '');
-
-    var kreis = document.createElement('button');
-    kreis.type = 'button';
-    kreis.className = 'aufgabe-kreis';
-    kreis.setAttribute('aria-label', aufgabe.erledigt ? 'Wieder offen' : 'Erledigt');
-    kreis.textContent = aufgabe.erledigt ? '✓' : '';
-    kreis.addEventListener('click', function () { aufgabeUmschalten(aufgabe); });
-
-    var text = document.createElement('button');
-    text.type = 'button';
-    text.className = 'aufgabe-text';
-    var titel = document.createElement('span');
-    titel.className = 'aufgabe-titel';
-    titel.textContent = aufgabe.titel;
-    text.appendChild(titel);
-
-    var f = faelligAnzeige(aufgabe);
-    if (f.text && !aufgabe.erledigt) {
-      var faellig = document.createElement('span');
-      faellig.className = 'faellig' + (f.art ? ' faellig-' + f.art : '');
-      faellig.textContent = f.text;
-      text.appendChild(faellig);
-      if (f.art === 'ueberfaellig') ueberfaellig++;
-    }
-    text.addEventListener('click', function () { oeffneAufgabe(aufgabe); });
-
-    zeile.appendChild(kreis);
-    zeile.appendChild(text);
-    liste.appendChild(zeile);
+    if (!aufgabe.erledigt && faelligAnzeige(aufgabe).art === 'ueberfaellig') ueberfaellig++;
+    liste.appendChild(aufgabeZeile(aufgabe));
   });
 
   // Zähler im Titel: wie viele sind noch offen?
   var offen = sichtbar.filter(function (a) { return !a.erledigt; }).length;
   el('aufgaben-zusatz').textContent = offen ? offen + ' offen' + (ueberfaellig ? ' · ' + ueberfaellig + ' überfällig' : '') : '';
   el('aufgaben-zusatz').className = 'titel-zusatz' + (ueberfaellig ? ' titel-warnung' : '');
+  heuteAufgaben();                      // Dashboard mitziehen
+}
+
+// Eine Aufgaben-Zeile (Aufgaben-Seite und Dashboard)
+function aufgabeZeile(aufgabe) {
+  var zeile = document.createElement('li');
+  zeile.className = 'aufgabe' + (aufgabe.erledigt ? ' erledigt' : '');
+
+  var kreis = document.createElement('button');
+  kreis.type = 'button';
+  kreis.className = 'aufgabe-kreis';
+  kreis.setAttribute('aria-label', aufgabe.erledigt ? 'Wieder offen' : 'Erledigt');
+  kreis.textContent = aufgabe.erledigt ? '✓' : '';
+  kreis.addEventListener('click', function () { aufgabeUmschalten(aufgabe); });
+
+  var text = document.createElement('button');
+  text.type = 'button';
+  text.className = 'aufgabe-text';
+  var titel = document.createElement('span');
+  titel.className = 'aufgabe-titel';
+  titel.textContent = aufgabe.titel;
+  text.appendChild(titel);
+
+  var f = faelligAnzeige(aufgabe);
+  if (f.text && !aufgabe.erledigt) {
+    var faellig = document.createElement('span');
+    faellig.className = 'faellig' + (f.art ? ' faellig-' + f.art : '');
+    faellig.textContent = f.text;
+    text.appendChild(faellig);
+  }
+  text.addEventListener('click', function () { oeffneAufgabe(aufgabe); });
+
+  zeile.appendChild(kreis);
+  zeile.appendChild(text);
+  return zeile;
 }
 
 // =====================================================================
@@ -149,7 +155,8 @@ async function aufgabeUmschalten(aufgabe) {
     aufgabe.erledigt = !neu;               // Anzeige zurücksetzen
     aufgabe.erledigt_am = vorher;
     zeichneAufgaben();
-    zeigeHinweis('Nicht gespeichert – keine Internetverbindung?', 'fehler', 'aufgaben-karten-hinweis');
+    zeigeHinweis('Nicht gespeichert – keine Internetverbindung?', 'fehler',
+      aktuelleSeite === 'heute' ? 'heute-aufgaben-hinweis' : 'aufgaben-karten-hinweis');
     return;
   }
   ladeAufgaben();

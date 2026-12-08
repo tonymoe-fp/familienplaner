@@ -100,6 +100,7 @@ function zeichneEssen() {
   });
 
   el('luecken-fuellen').hidden = luecken === 0 || gerichte.length === 0;
+  heuteEssen();                         // Dashboard mitziehen
 }
 
 // =====================================================================

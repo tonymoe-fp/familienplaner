@@ -6,10 +6,11 @@
 // Paket A: Feiertage + Schulkalender, Wetter (wetter.js), häufige Artikel (haeufig.js),
 //          Datensicherung (sicherung.js)
 // Zusatz:  Aufgaben mit Fälligkeit (aufgaben.js)
-// Ausbau:  Familienmitglieder und Geburtstage (personen.js)
+// Ausbau:  Familienmitglieder und Geburtstage (personen.js),
+//          Dashboard "Heute" und Untermenüs (dashboard.js)
 // Etappe 3: Termine aus dem iCloud-Kalender (über die Supabase-Funktion "kalender")
 
-var APP_VERSION = '1.2.0';
+var APP_VERSION = '1.3.0';
 
 var db = null;               // Verbindung zu Supabase
 var einkaufListe = [];       // aktueller Stand der Einkaufsliste
@@ -166,6 +167,7 @@ async function ladeEinkauf() {
 function zeichneEinkauf() {
   var liste = el('einkauf-liste');
   liste.innerHTML = '';
+  heuteEinkauf();                       // Dashboard mitziehen
   zeichneHaeufig();                     // Schnellauswahl ohne Artikel, die schon offen sind
 
   var offen = einkaufListe.filter(function (e) { return !e.erledigt; });
@@ -208,18 +210,18 @@ async function speichere(aktion) {
   }
 }
 
-// Eintrag aus dem Eingabefeld
+// Eintrag aus dem Eingabefeld der Einkaufsseite
 function hinzufuegen(ereignis) {
   ereignis.preventDefault();
-  eintragen(el('einkauf-eingabe').value, true);
+  eintragen(el('einkauf-eingabe').value, el('einkauf-eingabe'), 'einkauf-hinweis');
 }
 
-// Gemeinsamer Weg für Eingabefeld und Schnellauswahl
-// ausEingabe: true = Text kommt aus dem Eingabefeld (wird nach Erfolg geleert)
-async function eintragen(rohtext, ausEingabe) {
+// Gemeinsamer Weg für Eingabefelder (Einkaufsseite, Dashboard) und Schnellauswahl
+// eingabe: Eingabefeld, das nach Erfolg geleert wird (oder null)
+// hinweisZiel: wo Meldungen erscheinen (Standard: Einkaufsseite)
+async function eintragen(rohtext, eingabe, hinweisZiel) {
   if (speichertGerade) return;          // Doppel-Tippen ignorieren
 
-  var eingabe = el('einkauf-eingabe');
   var text = rohtext.trim();
   if (!text) return;
 
@@ -228,13 +230,13 @@ async function eintragen(rohtext, ausEingabe) {
     return !e.erledigt && e.text.toLowerCase() === text.toLowerCase();
   });
   if (schonDa) {
-    if (ausEingabe) eingabe.value = '';
-    zeigeHinweis('„' + text + '“ steht schon auf der Liste', 'info');
+    if (eingabe) eingabe.value = '';
+    zeigeHinweis('„' + text + '“ steht schon auf der Liste', 'info', hinweisZiel);
     return;
   }
 
   speichertGerade = true;
-  zeigeHinweis('Speichere …', 'info');
+  zeigeHinweis('Speichere …', 'info', hinweisZiel);
   var geklappt = await speichere(function () {
     return db.from('einkauf').insert({ text: text });
   });
@@ -242,11 +244,11 @@ async function eintragen(rohtext, ausEingabe) {
 
   if (!geklappt) {
     // Text bleibt im Feld stehen, damit nichts verloren geht
-    zeigeHinweis('Nicht gespeichert – keine Internetverbindung?', 'fehler');
+    zeigeHinweis('Nicht gespeichert – keine Internetverbindung?', 'fehler', hinweisZiel);
     return;
   }
-  if (ausEingabe) eingabe.value = '';   // erst nach Erfolg leeren
-  zeigeHinweis('', 'info');
+  if (eingabe) eingabe.value = '';      // erst nach Erfolg leeren
+  zeigeHinweis('', 'info', hinweisZiel);
   await artikelMerken(text);            // für die Schnellauswahl mitzählen
   ladeEinkauf();
 }
@@ -353,6 +355,7 @@ function zeichneTermine() {
     standText.textContent = termineFehler ? 'Nicht erreichbar' : 'Lädt …';
   }
   standText.className = 'stand' + (termineFehler ? ' stand-fehler' : '');
+  heuteTermine();                       // Dashboard mitziehen
 
   liste.innerHTML = '';
   if (!termineStand) return;
@@ -376,13 +379,7 @@ function zeichneTermine() {
     var tagBeginn = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate() + i);
     var tagEnde = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate() + i + 1);
 
-    // Alle Termine, die diesen Tag berühren
-    var amTag = alleTermine.filter(function (t) {
-      var start = textZuDatum(t.start);
-      var ende = textZuDatum(t.ende);
-      if (ende <= start) ende = new Date(start.getTime() + 60000);
-      return start < tagEnde && ende > tagBeginn;
-    });
+    var amTag = termineFuerTag(alleTermine, tagBeginn, tagEnde);
 
     if (amTag.length === 0 && i > 0) continue;   // leere Tage (außer heute) weglassen
 
@@ -401,45 +398,57 @@ function zeichneTermine() {
       tag.appendChild(leer);
     }
 
-    // Ganztägige Termine zuerst, danach nach Uhrzeit
-    amTag.sort(function (a, b) {
-      if (a.ganztags !== b.ganztags) return a.ganztags ? -1 : 1;
-      return a.start < b.start ? -1 : 1;
-    });
-
     amTag.forEach(function (t) {
-      var start = textZuDatum(t.start);
-      var ende = textZuDatum(t.ende);
-      var zeile = document.createElement('div');
-      zeile.className = 'termin';
-      if (!t.ganztags && ende < jetzt && i === 0) zeile.className += ' termin-vorbei';
-
-      var zeit = document.createElement('span');
-      zeit.className = 'termin-zeit' + (t.ganztags ? ' termin-zeit-ganztags' : '');
-      if (t.ganztags) zeit.textContent = 'ganztägig';
-      else if (start >= tagBeginn) zeit.textContent = zweistellig(start.getHours()) + ':' + zweistellig(start.getMinutes());
-      else zeit.textContent = 'bis ' + zweistellig(ende.getHours()) + ':' + zweistellig(ende.getMinutes());
-
-      var titel = document.createElement('span');
-      titel.className = 'termin-titel';
-      titel.textContent = t.titel;
-
-      // Herkunft kennzeichnen: Schule und Feiertage bekommen ein Etikett
-      var ETIKETTEN = { schule: 'Schule', feiertag: 'Feiertag', geburtstag: 'Geburtstag' };
-      if (ETIKETTEN[t.quelle]) {
-        var etikett = document.createElement('span');
-        etikett.className = 'etikett etikett-' + t.quelle;
-        etikett.textContent = ETIKETTEN[t.quelle];
-        titel.appendChild(etikett);
-      }
-
-      zeile.appendChild(zeit);
-      zeile.appendChild(titel);
-      tag.appendChild(zeile);
+      tag.appendChild(terminZeile(t, tagBeginn, i === 0, jetzt));
     });
 
     liste.appendChild(tag);
   }
+}
+
+// Alle Termine, die einen Tag berühren – ganztägige zuerst, dann nach Uhrzeit
+function termineFuerTag(alleTermine, tagBeginn, tagEnde) {
+  return alleTermine.filter(function (t) {
+    var start = textZuDatum(t.start);
+    var ende = textZuDatum(t.ende);
+    if (ende <= start) ende = new Date(start.getTime() + 60000);
+    return start < tagEnde && ende > tagBeginn;
+  }).sort(function (a, b) {
+    if (a.ganztags !== b.ganztags) return a.ganztags ? -1 : 1;
+    return a.start < b.start ? -1 : 1;
+  });
+}
+
+// Eine Termin-Zeile (wird auf der Termin-Seite und im Dashboard benutzt)
+function terminZeile(t, tagBeginn, istHeute, jetzt) {
+  var start = textZuDatum(t.start);
+  var ende = textZuDatum(t.ende);
+  var zeile = document.createElement('div');
+  zeile.className = 'termin';
+  if (!t.ganztags && ende < jetzt && istHeute) zeile.className += ' termin-vorbei';
+
+  var zeit = document.createElement('span');
+  zeit.className = 'termin-zeit' + (t.ganztags ? ' termin-zeit-ganztags' : '');
+  if (t.ganztags) zeit.textContent = 'ganztägig';
+  else if (start >= tagBeginn) zeit.textContent = zweistellig(start.getHours()) + ':' + zweistellig(start.getMinutes());
+  else zeit.textContent = 'bis ' + zweistellig(ende.getHours()) + ':' + zweistellig(ende.getMinutes());
+
+  var titel = document.createElement('span');
+  titel.className = 'termin-titel';
+  titel.textContent = t.titel;
+
+  // Herkunft kennzeichnen: Schule, Feiertage und Geburtstage bekommen ein Etikett
+  var ETIKETTEN = { schule: 'Schule', feiertag: 'Feiertag', geburtstag: 'Geburtstag' };
+  if (ETIKETTEN[t.quelle]) {
+    var etikett = document.createElement('span');
+    etikett.className = 'etikett etikett-' + t.quelle;
+    etikett.textContent = ETIKETTEN[t.quelle];
+    titel.appendChild(etikett);
+  }
+
+  zeile.appendChild(zeit);
+  zeile.appendChild(titel);
+  return zeile;
 }
 
 // =====================================================================
@@ -533,6 +542,7 @@ function start() {
   richteSicherungEin();
   richteAufgabenEin();
   richtePersonenEin();
+  richteNavigationEin();
 
   pruefeAnmeldung();
 }

@@ -77,7 +77,7 @@ function zeichneHaeufig() {
     knopf.textContent = haeufigBearbeiten ? '✕  ' + a.name : '+ ' + a.name;
     knopf.addEventListener('click', function () {
       if (haeufigBearbeiten) artikelAusblenden(a);
-      else eintragen(a.name, false);
+      else eintragen(a.name, null);
     });
     box.appendChild(knopf);
   });

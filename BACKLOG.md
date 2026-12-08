@@ -1,6 +1,6 @@
 # Familienplaner – Backlog
 
-Stand: 8. Dezember 2026 · App-Version 1.2.0 · Familientest läuft bis ca. 17. Dezember
+Stand: 8. Dezember 2026 · App-Version 1.3.0 · Familientest läuft bis ca. 17. Dezember
 
 Priorisierung erfolgt **nach dem Familientest** anhand der Beobachtungen.
 Aufwand: S = klein (ein Abend), M = mittel (2–3 Etappen), L = groß.
@@ -12,7 +12,7 @@ Aufwand: S = klein (ein Abend), M = mittel (2–3 Etappen), L = groß.
 | # | Feature | Nutzen | Aufwand | Notizen |
 |---|---|---|---|---|
 | F1 | ✅ **Familienmitglieder hinterlegen** (v1.2.0) | hoch | S | Name, Farbe, Symbol/Emoji, Kind/Erwachsener, Geburtstag. Kein eigener Login pro Person – das Familienkonto bleibt; „wer" wird ausgewählt, nicht angemeldet. Grundlage für F2–F6, R1–R2. |
-| N1 | **Dashboard + Untermenüs** | hoch | M–L | **Pflicht auf einen Blick (Familientest): aktuelle Termine und Aufgaben.** Startseite = „Heute" (Uhr, Wetter, heutige Termine, fällige Aufgaben, Essen heute, Einkauf kurz). Weitere Bereiche über Menü (Termine/Woche, Aufgaben, Routinen, Einkauf, Essensplan, Familie). Nach 60 s ohne Bedienung automatisch zurück zum Dashboard. Vor weiteren Inhalten umsetzen, weil der Bildschirm voll ist. |
+| N1 | ✅ **Dashboard + Untermenüs** (v1.3.0) | hoch | M–L | **Pflicht auf einen Blick (Familientest): aktuelle Termine und Aufgaben.** Startseite = „Heute" (Uhr, Wetter, heutige Termine, fällige Aufgaben, Essen heute, Einkauf kurz). Weitere Bereiche über Menü (Termine/Woche, Aufgaben, Routinen, Einkauf, Essensplan, Familie). Nach 60 s ohne Bedienung automatisch zurück zum Dashboard. Vor weiteren Inhalten umsetzen, weil der Bildschirm voll ist. |
 
 ## Familie & Zuständigkeiten
 
@@ -62,7 +62,7 @@ Eigene Logins pro Person – erhöht Aufwand und Pflege stark; „wer" wird stat
 ## Empfohlene Reihenfolge (vorläufig, wird nach dem Test bestätigt)
 
 1. ✅ **F1 Familienmitglieder** + **F2 Geburtstage** (v1.2.0)
-2. **N1 Dashboard + Untermenüs** – schafft Platz für alles Weitere
+2. ✅ **N1 Dashboard + Untermenüs** (v1.3.0)
 3. **F3 Zuständigkeiten**
 4. **K2 Wochenübersicht** (K1 Kalender pro Person später)
 5. **R1 Routinen** + **F4 Kinder-Visualisierung**
