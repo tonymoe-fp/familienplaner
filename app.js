@@ -7,10 +7,11 @@
 //          Datensicherung (sicherung.js)
 // Zusatz:  Aufgaben mit Fälligkeit (aufgaben.js)
 // Ausbau:  Familienmitglieder und Geburtstage (personen.js),
-//          Dashboard "Heute" und Untermenüs (dashboard.js)
+//          Dashboard "Heute" und Untermenüs (dashboard.js),
+//          Routinen und Tagesplan (routinen.js)
 // Etappe 3: Termine aus dem iCloud-Kalender (über die Supabase-Funktion "kalender")
 
-var APP_VERSION = '1.5.0';
+var APP_VERSION = '1.6.0';
 
 var db = null;               // Verbindung zu Supabase
 var einkaufListe = [];       // aktueller Stand der Einkaufsliste
@@ -43,6 +44,7 @@ function aktualisiereUhr() {
     zeichneTermine();
     zeichneEssen();                     // springt montags aufs nächste Wochenende
     zeichneAufgaben();                  // "heute"/"überfällig" nach Mitternacht aktualisieren
+    if (jetzt.getHours() === 0 && jetzt.getMinutes() === 0) ladeRoutinen();   // neuer Tag = frische Routinen
   }
 }
 
@@ -134,6 +136,7 @@ function nachAnmeldung() {
   ladeEssen();
   ladeAufgaben();
   ladePersonen();
+  ladeRoutinen();
   pruefeSicherung();
   starteLiveAbgleich();
 }
@@ -476,6 +479,12 @@ function starteLiveAbgleich() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'personen' }, function () {
       ladePersonen();
     })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'routinen' }, function () {
+      ladeRoutinen();
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'routinen_erledigt' }, function () {
+      ladeRoutinen();
+    })
     .subscribe();
 
   // 2. Sicherheitsnetz: jede Minute neu laden, falls eine Nachricht verloren ging
@@ -483,6 +492,7 @@ function starteLiveAbgleich() {
     ladeEinkauf();
     ladeEssen();
     ladeAufgaben();
+    ladeRoutinen();
   }, 60 * 1000);
 
   // 3. Beim Zurückkehren in die App (z. B. iPhone) sofort neu laden
@@ -493,6 +503,7 @@ function starteLiveAbgleich() {
       ladeEssen();
       ladeAufgaben();
       ladePersonen();
+      ladeRoutinen();
     }
   });
 
@@ -542,6 +553,7 @@ function start() {
   richteSicherungEin();
   richteAufgabenEin();
   richtePersonenEin();
+  richteRoutinenEin();
   richteNavigationEin();
 
   pruefeAnmeldung();

@@ -1,6 +1,6 @@
 # Familienplaner – Backlog
 
-Stand: 8. Dezember 2026 · App-Version 1.5.0 · Familientest läuft bis ca. 17. Dezember
+Stand: 8. Dezember 2026 · App-Version 1.6.0 · Familientest läuft bis ca. 17. Dezember
 
 Priorisierung erfolgt **nach dem Familientest** anhand der Beobachtungen.
 Aufwand: S = klein (ein Abend), M = mittel (2–3 Etappen), L = groß.
@@ -20,8 +20,8 @@ Aufwand: S = klein (ein Abend), M = mittel (2–3 Etappen), L = groß.
 |---|---|---|---|---|
 | F2 | ✅ **Geburtstage im Kalender** (v1.2.0) | hoch | S | Aus F1 + zusätzliche Personen nur für Geburtstage (Oma, Opa, Freunde). Mit Alter („Lea wird 8") und Countdown („noch 5 Tage"). |
 | F3 | ✅ **Aufgaben mit Zuständigkeit** (v1.5.0) | hoch | S–M | Auswahl Person(en) aus F1; Farbe/Symbol an der Aufgabe; Filter „meine Aufgaben". |
-| F4 | **Kinder-Visualisierung** | hoch | M | Große Symbole/Bilder statt Text für die Kinder (4 + 7 Jahre), pro Kind eine eigene Spalte „Heute habe ich …". Kinder dürfen abhaken. Ersetzt die frühere „Kinderansicht" aus Paket B. |
-| R1 | **Wöchentliche Routinen mit Zuständigkeit** | hoch | M | Z. B. „Mo/Mi/Fr: Spülmaschine ausräumen – Max". Setzen sich selbst zurück. Morgen-/Abendroutinen für Kinder als Bildkarten. |
+| F4 | ✅ **Kinder-Visualisierung** (v1.6.0, Seite „Tagesplan“) | hoch | M | Große Symbole/Bilder statt Text für die Kinder (4 + 7 Jahre), pro Kind eine eigene Spalte „Heute habe ich …". Kinder dürfen abhaken. Ersetzt die frühere „Kinderansicht" aus Paket B. |
+| R1 | ✅ **Wöchentliche Routinen mit Zuständigkeit** (v1.6.0) | hoch | M | Z. B. „Mo/Mi/Fr: Spülmaschine ausräumen – Max". Setzen sich selbst zurück. Morgen-/Abendroutinen für Kinder als Bildkarten. |
 | R2 | **Kleine Belohnungen (optional)** | mittel | M | Sterne/Punkte für erledigte Routinen; abschaltbar. Erst nach Test von R1 entscheiden. |
 
 ## Kalender
@@ -65,6 +65,6 @@ Eigene Logins pro Person – erhöht Aufwand und Pflege stark; „wer" wird stat
 2. ✅ **N1 Dashboard + Untermenüs** (v1.3.0)
 3. ✅ **F3 Zuständigkeiten** (v1.5.0)
 4. **K2 Wochenübersicht** (K1 Kalender pro Person später)
-5. **R1 Routinen** + **F4 Kinder-Visualisierung**
+5. ✅ **R1 Routinen** + **F4 Kinder-Visualisierung** (v1.6.0)
 6. **E1–E3 Essen**
 7. Weitere Ideen je nach Testergebnis

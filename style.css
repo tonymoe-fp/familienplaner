@@ -97,7 +97,7 @@ svg.ikon-klein {
 }
 
 .uhr {
-  font-size: 56px;
+  font-size: 52px;
   font-weight: 300;
   line-height: 1;
   letter-spacing: -1px;
@@ -107,13 +107,14 @@ svg.ikon-klein {
 
 .datum {
   margin-top: 4px;
-  font-size: 16px;
+  font-size: 15px;
+  white-space: nowrap;
   color: #b9c8c3;
 }
 
 /* Wetter-Kasten */
 .wetter {
-  margin: 12px 14px;
+  margin: 10px 14px;
   padding: 10px 12px;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.08);
@@ -174,11 +175,11 @@ svg.ikon-klein {
   display: flex;
   align-items: center;
   gap: 14px;
-  height: 46px;
+  height: 44px;
   margin-left: 14px;
   padding: 0 16px;
   border: none;
-  border-radius: 23px 0 0 23px;
+  border-radius: 22px 0 0 22px;
   background: none;
   color: #d6e1dd;
   font: inherit;
@@ -233,7 +234,7 @@ svg.ikon-klein {
 
 .leiste-titel {
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   padding: 0;
   border: none;
   background: none;
@@ -269,7 +270,7 @@ svg.ikon-klein {
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
-  margin-top: 10px;
+  margin-top: 6px;
 }
 
 .leiste-links .knopf-link {
@@ -875,6 +876,208 @@ input:focus {
 }
 
 /* =====================================================================
+   Tagesplan: Spalten pro Person, Bildkarten
+   ===================================================================== */
+
+.karte-tagesplan .hinweis {
+  min-height: 0;
+  margin: 0;
+}
+
+.plan-spalten {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--spalten, 4), minmax(0, 1fr));
+  gap: 14px;
+}
+
+.plan-spalte {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 12px;
+  border-radius: 20px;
+  background: var(--feld);
+}
+
+.plan-kopf {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.avatar-plan {
+  width: 64px !important;
+  height: 64px !important;
+  font-size: 36px !important;
+}
+
+.plan-name {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.plan-sterne {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--senf-dunkel);
+}
+
+.plan-fertig {
+  color: var(--gruen);
+}
+
+.plan-balken {
+  width: 100%;
+  height: 8px;
+  margin-top: 4px;
+  border-radius: 4px;
+  background: #e1e8e5;
+  overflow: hidden;
+}
+
+.plan-balken span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.4s;
+}
+
+.plan-liste {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.plan-zeit {
+  margin: 8px 2px 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-leise);
+}
+
+.bild-karte {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 60px;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(36, 48, 45, 0.06);
+  text-align: left;
+}
+
+.bild-symbol {
+  flex: none;
+  font-size: 32px;
+  line-height: 1;
+}
+
+.bild-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.bild-haken {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid #cfd8d5;
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.bild-karte.erledigt {
+  background: var(--gruen-hell);
+  border-color: rgba(87, 112, 106, 0.25);
+}
+
+.bild-karte.erledigt .bild-text {
+  color: var(--text-leise);
+  text-decoration: line-through;
+}
+
+.bild-karte.erledigt .bild-haken {
+  background: var(--gruen-mittel);
+  border-color: var(--gruen-mittel);
+}
+
+.plan-kind .bild-symbol {
+  font-size: 38px;
+}
+
+/* Belohnung: ein Stern fliegt hoch */
+.flug-stern {
+  position: fixed;
+  z-index: 50;
+  font-size: 34px;
+  pointer-events: none;
+  animation: stern-flug 0.9s ease-out forwards;
+}
+
+@keyframes stern-flug {
+  0%   { transform: translateY(0) scale(0.6); opacity: 0; }
+  20%  { transform: translateY(-10px) scale(1.3); opacity: 1; }
+  100% { transform: translateY(-90px) scale(1); opacity: 0; }
+}
+
+/* Routinen verwalten */
+.routine-zeile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 6px 0;
+  border: none;
+  border-bottom: 1px solid var(--linie);
+  background: none;
+  text-align: left;
+}
+
+.routine-symbol {
+  flex: none;
+  width: 40px;
+  font-size: 28px;
+  text-align: center;
+}
+
+.routine-text {
+  flex: 1;
+  font-weight: 600;
+}
+
+.routine-vorschau {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--feld);
+  font-size: 30px;
+}
+
+/* =====================================================================
    Einkauf
    ===================================================================== */
 
@@ -1402,6 +1605,15 @@ input:focus {
   .seite-termine .liste,
   .seite-einkauf #einkauf-liste {
     column-count: 1;
+  }
+
+  .plan-spalten {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .plan-liste {
+    overflow: visible;
   }
 
   .fuss {

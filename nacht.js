@@ -54,6 +54,7 @@ function pruefeNacht(jetzt) {
       if (typeof schliesseEditor === 'function' && editorSlot) schliesseEditor();
       if (typeof schliesseAufgabe === 'function') schliesseAufgabe();
       if (typeof schliesseFamilie === 'function') { schliesseFamilie(); schliessePerson(false); }
+      if (typeof schliesseRoutinenVerwaltung === 'function') { schliesseRoutinenVerwaltung(); schliesseRoutine(false); }
       schliesseEinstellungen();
     }
   } else if (!nacht.hidden) {

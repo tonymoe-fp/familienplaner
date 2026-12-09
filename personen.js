@@ -34,7 +34,7 @@ async function ladePersonen() {
   zeichneFamilie();
   zeichneLeisteFamilie();
   zeichneTermine();                     // Geburtstage erscheinen bei den Terminen
-  if (typeof zeichneAufgaben === 'function') zeichneAufgaben();   // Symbole an den Aufgaben
+  if (typeof zeichneAufgaben === 'function') zeichneAufgaben();   // Symbole an den Aufgaben (zeichnet auch den Tagesplan)
 }
 
 // Familien-Symbole unten in der Seitenleiste (nur Haushalt)

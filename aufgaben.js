@@ -106,6 +106,7 @@ function zeichneAufgaben() {
   el('aufgaben-zusatz').textContent = offen ? offen + ' offen' + (ueberfaellig ? ' · ' + ueberfaellig + ' überfällig' : '') : '';
   el('aufgaben-zusatz').className = 'titel-zusatz' + (ueberfaellig ? ' titel-warnung' : '');
   heuteAufgaben();                      // Dashboard mitziehen
+  if (typeof zeichneTagesplan === 'function') zeichneTagesplan();   // Aufgaben erscheinen auch im Tagesplan
 }
 
 // Eine Aufgaben-Zeile (Aufgaben-Seite und Dashboard)

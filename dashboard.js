@@ -247,13 +247,19 @@ function zeichneKacheln() {
     ? termineFuerTag(termine.concat(geburtstagsTermine(1)), heute, morgen).length
     : '–';
 
-  // 2. Heute geschafft: erledigt heute / (erledigt heute + offen heute fällig oder überfällig)
+  // 2. Heute geschafft: Aufgaben (heute erledigt / heute fällig oder überfällig) + heutige Routinen
   var erledigtHeute = aufgaben.filter(function (a) {
     return a.erledigt && a.erledigt_am && new Date(a.erledigt_am) >= heute;
   }).length;
   var offenHeute = aufgaben.filter(function (a) {
     return !a.erledigt && a.faellig && tageBis(a.faellig) <= 0;
   }).length;
+  if (typeof heutigeRoutinenKarten === 'function') {
+    heutigeRoutinenKarten().forEach(function (k) {
+      if (k.erledigt) erledigtHeute++;
+      else offenHeute++;
+    });
+  }
   var gesamt = erledigtHeute + offenHeute;
   var anteil = gesamt ? Math.round(erledigtHeute / gesamt * 100) : 100;
   el('kachel-geschafft').textContent = gesamt ? erledigtHeute + '/' + gesamt : '✓';

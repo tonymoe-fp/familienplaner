@@ -43,8 +43,8 @@ function kleidungsTipp(tagIndex) {
   if (min <= 2) tipps.push('Mütze & Handschuhe');
   else if (max < 10) tipps.push('warme Jacke');
   if ((code >= 71 && code <= 77) || code === 85 || code === 86) tipps.push('Schneehose');
-  else if (regen >= 50) tipps.push('Regenjacke & Matschhose');
-  if (max >= 25) tipps.push('Sonnenhut & Sonnencreme');
+  else if (regen >= 50) tipps.push('Matschsachen');
+  if (max >= 25) tipps.push('Sonnenschutz');
 
   return tipps.join(' · ');
 }
