@@ -95,7 +95,7 @@ function zeichneWoche() {
   el('woche-heute').hidden = wocheVersatz === 0;
 
   raster.innerHTML = '';
-  var alleTermine = (termineStand ? termine : []).concat(geburtstageImZeitraum(montag, naechsterMontag));
+  var alleTermine = (termineStand ? termine : []).concat(geburtstageImZeitraum(montag, naechsterMontag)).concat(ausflugTermine());
   var jetzt = new Date();
   var heute = new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate());
 
@@ -141,6 +141,10 @@ function zeichneWoche() {
       titel.className = 'woche-text';
       titel.textContent = t.titel;
       block.appendChild(titel);
+      if (t.ausflug) {
+        block.setAttribute('role', 'button');
+        block.addEventListener('click', function () { oeffneAusflug(null, t.ausflug); });
+      }
       inhalt.appendChild(block);
     });
 

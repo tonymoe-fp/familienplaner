@@ -1,9 +1,10 @@
 // Familienplaner – Datensicherung (Schritt A4)
-// Sichert Einkaufsliste, Essensplan, Lieblingsgerichte und häufige Artikel
+// Sichert alle Tabellen des Planers (Einkauf, Essen, Aufgaben, Familie, Routinen, Ausflüge …)
 // als JSON-Datei und kann eine solche Datei wieder einspielen.
 // Benutzt Helfer aus app.js: el, db, mitZeitlimit, speichere, zeigeHinweis
 
-var SICHERUNG_TABELLEN = ['einkauf', 'gerichte', 'essensplan', 'artikel', 'aufgaben', 'personen', 'routinen', 'routinen_erledigt', 'essenstage'];
+var SICHERUNG_TABELLEN = ['einkauf', 'gerichte', 'essensplan', 'artikel', 'aufgaben', 'personen', 'routinen', 'routinen_erledigt', 'essenstage',
+                          'ausflugsziele', 'ausfluege', 'tipps_status'];
 var SICHERUNG_FAELLIG_TAGE = 30;
 
 var sicherungDatei = null;       // vorbereitete Datei (zwischen Schritt 1 und 2)
@@ -125,17 +126,40 @@ async function sicherungEinspielen() {
   sicherungsHinweis('Spiele ein …', 'info');
 
   // Lieblingsgerichte: nur Namen ergänzen, die es in der Datenbank noch nicht gibt
-  var vorhandeneNamen;
+  // Ausflugsziele: gleiche ID überschreiben; gleicher Name mit anderer ID (z. B. Startliste) überspringen
+  var vorhandeneNamen, vorhandeneZiele;
   try {
-    var aktuell = await mitZeitlimit(db.from('gerichte').select('name'));
-    if (aktuell.error) throw aktuell.error;
-    vorhandeneNamen = aktuell.data.map(function (g) { return g.name.toLowerCase(); });
+    var aktuell = await mitZeitlimit(Promise.all([
+      db.from('gerichte').select('name'),
+      db.from('ausflugsziele').select('id,name')
+    ]));
+    if (aktuell[0].error) throw aktuell[0].error;
+    if (aktuell[1].error) throw aktuell[1].error;
+    vorhandeneNamen = aktuell[0].data.map(function (g) { return g.name.toLowerCase(); });
+    vorhandeneZiele = aktuell[1].data;
   } catch (fehler) {
     sicherungsHinweis('Einspielen abgebrochen – keine Internetverbindung?', 'fehler');
     return;
   }
   var neueGerichte = (t.gerichte || []).filter(function (g) {
     return vorhandeneNamen.indexOf(g.name.toLowerCase()) === -1;
+  });
+
+  var zieleNachName = {};
+  vorhandeneZiele.forEach(function (z) { zieleNachName[z.name.toLowerCase()] = z.id; });
+  var ziele = (t.ausflugsziele || []).filter(function (z) {
+    var id = zieleNachName[z.name.toLowerCase()];
+    return !id || id === z.id;
+  });
+  var gueltigeZielIds = vorhandeneZiele.map(function (z) { return z.id; })
+    .concat(ziele.map(function (z) { return z.id; }));
+  var ausfluegeNeu = (t.ausfluege || []).map(function (a) {
+    var kopie = {};
+    for (var k in a) kopie[k] = a[k];
+    if (kopie.ziel_id && gueltigeZielIds.indexOf(kopie.ziel_id) === -1) {
+      kopie.ziel_id = null;                               // Ziel gibt es nicht mehr: Verknüpfung lösen
+    }
+    return kopie;
   });
 
   // Leere Tabellen überspringen
@@ -148,6 +172,9 @@ async function sicherungEinspielen() {
   if (t.routinen && t.routinen.length) schritte.push(function () { return db.from('routinen').upsert(t.routinen, { onConflict: 'id' }); });
   if (t.routinen_erledigt && t.routinen_erledigt.length) schritte.push(function () { return db.from('routinen_erledigt').upsert(t.routinen_erledigt, { onConflict: 'routine_id,datum,person' }); });
   if (t.aufgaben && t.aufgaben.length) schritte.push(function () { return db.from('aufgaben').upsert(t.aufgaben, { onConflict: 'id' }); });
+  if (ziele.length) schritte.push(function () { return db.from('ausflugsziele').upsert(ziele, { onConflict: 'id' }); });
+  if (ausfluegeNeu.length) schritte.push(function () { return db.from('ausfluege').upsert(ausfluegeNeu, { onConflict: 'id' }); });
+  if (t.tipps_status && t.tipps_status.length) schritte.push(function () { return db.from('tipps_status').upsert(t.tipps_status, { onConflict: 'uid' }); });
   if (neueGerichte.length) schritte.push(function () { return db.from('gerichte').insert(neueGerichte); });
 
   for (var i = 0; i < schritte.length; i++) {
@@ -164,6 +191,7 @@ async function sicherungEinspielen() {
   ladeEinkauf();
   ladeEssen();
   ladeAufgaben();
+  ladeAusfluege();
 }
 
 // ---------------------------------------------------------------------

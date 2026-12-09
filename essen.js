@@ -105,6 +105,7 @@ async function ladeEssen() {
   if (editorSlot) zeichneGerichte();
   if (typeof zeichneGerichteVerwaltung === 'function') zeichneGerichteVerwaltung();
   if (!el('familientage-editor').hidden) zeichneFamilientageAuswahl();
+  if (typeof zeichneTipps === 'function') zeichneTipps();   // Familientage filtern die Tipps
 }
 
 function zeichneEssen() {

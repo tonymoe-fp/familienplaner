@@ -9,10 +9,11 @@
 // Ausbau:  Familienmitglieder und Geburtstage (personen.js),
 //          Dashboard "Heute" und Untermenüs (dashboard.js),
 //          Routinen und Tagesplan (routinen.js), Wochenübersicht (woche.js),
-//          Familientage (essen.js) und Zutaten (zutaten.js)
+//          Familientage (essen.js) und Zutaten (zutaten.js),
+//          Ausflüge und Veranstaltungstipps (tipps.js)
 // Etappe 3: Termine aus dem iCloud-Kalender (über die Supabase-Funktion "kalender")
 
-var APP_VERSION = '1.8.1';
+var APP_VERSION = '1.9.0';
 
 var db = null;               // Verbindung zu Supabase
 var einkaufListe = [];       // aktueller Stand der Einkaufsliste
@@ -138,6 +139,8 @@ function nachAnmeldung() {
   ladeAufgaben();
   ladePersonen();
   ladeRoutinen();
+  ladeAusfluege();
+  ladeTipps(false);                     // für das Abzeichen „neue Tipps“
   pruefeSicherung();
   starteLiveAbgleich();
 }
@@ -369,7 +372,7 @@ function zeichneTermine() {
   var heute = new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate());
 
   // Geburtstage aus der Familienliste dazunehmen
-  var alleTermine = termine.concat(geburtstagsTermine(7));
+  var alleTermine = termine.concat(geburtstagsTermine(7)).concat(ausflugTermine());
 
   // Vorschau auf den nächsten Geburtstag (in 1–4 Wochen)
   var vorschau = geburtstagsVorschau();
@@ -443,7 +446,7 @@ function terminZeile(t, tagBeginn, istHeute, jetzt) {
   titel.textContent = t.titel;
 
   // Herkunft kennzeichnen: Schule, Feiertage und Geburtstage bekommen ein Etikett
-  var ETIKETTEN = { schule: 'Schule', feiertag: 'Feiertag', geburtstag: 'Geburtstag' };
+  var ETIKETTEN = { schule: 'Schule', feiertag: 'Feiertag', geburtstag: 'Geburtstag', ausflug: 'Ausflug' };
   if (ETIKETTEN[t.quelle]) {
     var etikett = document.createElement('span');
     etikett.className = 'etikett etikett-' + t.quelle;
@@ -453,6 +456,13 @@ function terminZeile(t, tagBeginn, istHeute, jetzt) {
 
   zeile.appendChild(zeit);
   zeile.appendChild(titel);
+
+  // Angenommene Ausflüge lassen sich antippen (ändern oder absagen)
+  if (t.ausflug) {
+    zeile.className += ' termin-klickbar';
+    zeile.setAttribute('role', 'button');
+    zeile.addEventListener('click', function () { oeffneAusflug(null, t.ausflug); });
+  }
   return zeile;
 }
 
@@ -490,6 +500,15 @@ function starteLiveAbgleich() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'routinen_erledigt' }, function () {
       ladeRoutinen();
     })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'ausfluege' }, function () {
+      ladeAusfluege();
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'tipps_status' }, function () {
+      ladeAusfluege();
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'ausflugsziele' }, function () {
+      ladeAusfluege();
+    })
     .subscribe();
 
   // 2. Sicherheitsnetz: jede Minute neu laden, falls eine Nachricht verloren ging
@@ -498,6 +517,7 @@ function starteLiveAbgleich() {
     ladeEssen();
     ladeAufgaben();
     ladeRoutinen();
+    ladeAusfluege();
   }, 60 * 1000);
 
   // 3. Beim Zurückkehren in die App (z. B. iPhone) sofort neu laden
@@ -509,6 +529,7 @@ function starteLiveAbgleich() {
       ladeAufgaben();
       ladePersonen();
       ladeRoutinen();
+      ladeAusfluege();
     }
   });
 
@@ -548,6 +569,7 @@ function start() {
   db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   ladeTermineAusSpeicher();
+  ladeTippsAusSpeicher();
   zeichneTermine();
 
   el('login-form').addEventListener('submit', anmelden);
@@ -561,6 +583,7 @@ function start() {
   richteRoutinenEin();
   richteWocheEin();
   richteZutatenEin();
+  richteTippsEin();
   richteNavigationEin();
 
   pruefeAnmeldung();

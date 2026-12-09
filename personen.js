@@ -34,6 +34,7 @@ async function ladePersonen() {
   zeichneFamilie();
   zeichneLeisteFamilie();
   zeichneTermine();                     // Geburtstage erscheinen bei den Terminen
+  if (typeof zeichneTipps === 'function') zeichneTipps();   // Alter der Kinder für die Tipps
   if (typeof zeichneAufgaben === 'function') zeichneAufgaben();   // Symbole an den Aufgaben (zeichnet auch den Tagesplan)
 }
 

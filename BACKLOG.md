@@ -1,6 +1,6 @@
 # Familienplaner – Backlog
 
-Stand: 8. Dezember 2026 · App-Version 1.8.0 · Familientest läuft bis ca. 17. Dezember
+Stand: 9. Dezember 2026 · App-Version 1.9.0 · Familientest läuft bis ca. 17. Dezember
 
 Priorisierung erfolgt **nach dem Familientest** anhand der Beobachtungen.
 Aufwand: S = klein (ein Abend), M = mittel (2–3 Etappen), L = groß.
@@ -39,7 +39,18 @@ Aufwand: S = klein (ein Abend), M = mittel (2–3 Etappen), L = groß.
 |---|---|---|---|---|
 | E1 | ✅ **Familientage im Essensplan** (v1.8.0) | hoch | M | Wochenenden + Feiertage (vorhanden) + Ferien (Schulkalender) + manuell markierte Tage. |
 | E2 | ✅ **Zutaten → Einkaufsliste mit Abhakliste** (v1.8.0) | hoch | M | Zutaten ohne Mengen; vor dem Übernehmen abwählen, was da ist. |
-| E3 | **KI-Vorschläge, auch für Zutatenlisten** | mittel | M | Braucht separates Claude-Console-Konto (API, Prepaid) – Claude Pro reicht nicht. |
+| E3 | **KI-Vorschläge, auch für Zutatenlisten** | mittel | M | **Zurückgestellt (9.12.):** braucht separates Claude-Console-Konto (API, Prepaid) – Claude Pro reicht nicht. |
+
+## Ausflüge & Veranstaltungstipps
+
+Grundsatz: Vorschläge stehen nur auf der Seite „Tipps“. Im Kalender erscheinen ausschließlich **angenommene** Ausflüge (Etikett „Ausflug“). Ein Ausflug gilt immer für die ganze Familie. Unpassende Altersangaben werden gekennzeichnet, nicht ausgeblendet.
+
+| # | Feature | Nutzen | Aufwand | Notizen |
+|---|---|---|---|---|
+| T1 | ✅ **Veranstaltungstipps aus LipzKidz** (v1.9.0) | hoch | M | Öffentliches Kalender-Abo, 3 Wochen, über die Funktion „kalender“. Filter Familientage/alle Tage, Alterskennzeichnung, Merken/Ausblenden/Annehmen, Abzeichen für neue Tipps. |
+| T2 | ✅ **Eigene Ausflugsziele mit Wettervorschlag** (v1.9.0) | hoch | M | Startliste mit 18 Leipziger Zielen; Sortierung nach Wetter, Alter und „lange nicht da gewesen“; Würfel. |
+| T3 | **„+ Tipp“ per Link** für andere Quellen (Ahoi, Kindaling, Kind+Kegel, Rosa Krokodil, L-IZ) | mittel | S | Kein automatisches Auslesen fremder Webseiten. |
+| T4 | **Angenommene Ausflüge direkt in den iCloud-Kalender** | mittel | M–L | Wunsch statt eigenem Abo. Braucht Schreibzugriff (CalDAV mit app-spezifischem Passwort als Supabase-Secret). Vorher Sicherheit und Aufwand prüfen. |
 
 ## Weitere Ideen (aus Wettbewerbsanalyse, zu bewerten)
 
@@ -66,5 +77,6 @@ Eigene Logins pro Person – erhöht Aufwand und Pflege stark; „wer" wird stat
 3. ✅ **F3 Zuständigkeiten** (v1.5.0)
 4. ✅ **K2 Wochenübersicht** (v1.7.0; K1 Kalender pro Person später)
 5. ✅ **R1 Routinen** + **F4 Kinder-Visualisierung** (v1.6.0)
-6. ✅ **E1–E2 Essen** (v1.8.0) · **E3 KI-Vorschläge** offen
-7. Weitere Ideen je nach Testergebnis
+6. ✅ **E1–E2 Essen** (v1.8.0) · **E3 KI-Vorschläge** zurückgestellt
+7. ✅ **T1–T2 Ausflüge & Tipps** (v1.9.0) · T3/T4 offen
+8. Weitere Ideen je nach Testergebnis

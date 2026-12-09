@@ -6,6 +6,8 @@
 // und optional den Schulkalender (Secret KALENDER_SCHULE_URL),
 // rechnet wiederkehrende Termine aus, ergänzt die gesetzlichen Feiertage
 // (Sachsen) und liefert die Termine der nächsten Tage an die App.
+// Auf Anfrage { art: 'tipps' } liefert sie stattdessen Veranstaltungstipps
+// aus dem öffentlichen LipzKidz-Kalender (nächste 3 Wochen).
 // Die Links verlassen dabei nie die Cloud.
 // =====================================================================
 
@@ -133,6 +135,9 @@ function termineLesen(ics) {
       case 'UID': aktuell.uid = z.wert; break;
       case 'SUMMARY': aktuell.titel = textWert(z.wert); break;
       case 'LOCATION': aktuell.ort = textWert(z.wert); break;
+      case 'DESCRIPTION': aktuell.beschreibung = textWert(z.wert); break;
+      case 'URL': aktuell.url = z.wert.trim(); break;
+      case 'CATEGORIES': aktuell.kategorien = z.wert.split(/(?<!\\),/).map(textWert).filter(Boolean); break;
       case 'STATUS': aktuell.status = z.wert.toUpperCase(); break;
       case 'DTSTART': aktuell.start = datumLesen(z.wert, z.parameter); break;
       case 'DTEND': aktuell.ende = datumLesen(z.wert, z.parameter); break;
@@ -269,7 +274,7 @@ function alsText(ms) {
   return new Date(ms).toISOString().slice(0, 16);      // "2026-12-05T16:30"
 }
 
-function termineImZeitraum(ics, von, bis) {
+function termineImZeitraum(ics, von, bis, mitDetails = false) {
   const alle = termineLesen(ics);
 
   // Einzeln verschobene/geänderte Termine einer Serie merken
@@ -308,13 +313,20 @@ function termineImZeitraum(ics, von, bis) {
       const startB = ganztags ? s : nachBerlin(s, zone);
       const endeB = ganztags ? s + dauer : nachBerlin(s + dauer, zone);
       if (startB < bis && Math.max(endeB, startB + 1) > von) {
-        ergebnis.push({
+        const eintrag = {
           titel: t.titel || '(ohne Titel)',
           ort: t.ort || '',
           start: alsText(startB),
           ende: alsText(Math.max(endeB, startB)),
           ganztags,
-        });
+        };
+        if (mitDetails) {                                // nur für Veranstaltungstipps
+          eintrag.uid = (t.uid || eintrag.titel) + (starts.length > 1 ? '#' + eintrag.start : '');
+          eintrag.beschreibung = t.beschreibung || '';
+          eintrag.url = t.url || '';
+          eintrag.kategorien = t.kategorien || [];
+        }
+        ergebnis.push(eintrag);
       }
     }
   }
@@ -369,6 +381,111 @@ function feiertageImZeitraum(von, bis) {
   return ergebnis;
 }
 
+
+// ---------------------------------------------------------------------
+// Veranstaltungstipps von LipzKidz (öffentliches Kalender-Abo)
+// Der Feed liefert je Abruf nur ca. 30 Veranstaltungen ab einem Startdatum.
+// Deshalb blättern wir mit "tribe-bar-date" weiter, bis 3 Wochen abgedeckt sind.
+// ---------------------------------------------------------------------
+
+const LIPZKIDZ_URL = 'https://lipzkidz.family/?post_type=tribe_events&ical=1&eventDisplay=list';
+const TIPP_TAGE = 21;
+const TIPP_SEITEN_MAX = 8;
+
+// Altersangabe aus Titel oder Beschreibung lesen: "ab 4 Jahren", "6–9 Jahre", "9 bis 12 J.", "(3+)", "Kinder ab 5"
+// Liefert { von, bis } (eines davon kann null sein) oder null
+function alterLesen(titel, beschreibung) {
+  const J = '\\s*(?:J\\.|J\\b|Jahr|jährig|-jährig)';
+  const muster = [
+    [new RegExp('(?:von\\s*)?(\\d{1,2})\\s*(?:–|-|bis)\\s*(\\d{1,2})' + J, 'i'), 'vonbis'],
+    [new RegExp('zwischen\\s*(\\d{1,2})\\s*und\\s*(\\d{1,2})' + J, 'i'), 'vonbis'],
+    [new RegExp('\\bab\\s*(\\d{1,2})' + J, 'i'), 'von'],
+    [/\b(?:Kinder|Kids|Mädchen|Jungen|Jungs|Familien mit Kindern)\s+ab\s+(\d{1,2})\b(?!\s*(?:Uhr|:|\.\d|€|Euro))/i, 'von'],
+    [/\(\s*(\d{1,2})\s*\+\s*\)|\bab\s*(\d{1,2})\s*\+/, 'von'],
+    [new RegExp('\\b(?:bis|unter)\\s*(\\d{1,2})' + J, 'i'), 'bis'],
+    [/\b(?:Babys?|Krabbel\w*|Säugling\w*)\b/i, 'baby'],
+  ];
+  for (const text of [titel || '', beschreibung || '']) {
+    for (const [regel, art] of muster) {
+      const m = regel.exec(text);
+      if (!m) continue;
+      if (art === 'vonbis') {
+        const von = +m[1], bis = +m[2];
+        if (von <= bis && bis <= 18) return { von, bis };
+      } else if (art === 'von') {
+        const von = +(m[1] || m[2]);
+        if (von <= 18) return { von, bis: null };
+      } else if (art === 'bis') {
+        const bis = +m[1];
+        if (bis <= 18) return { von: null, bis: art === 'bis' && /unter/i.test(m[0]) ? bis - 1 : bis };
+      } else if (art === 'baby') {
+        return { von: 0, bis: 1 };
+      }
+    }
+  }
+  return null;
+}
+
+function kuerzen(text, laenge) {
+  if (!text || text.length <= laenge) return text || '';
+  const schnitt = text.slice(0, laenge);
+  return schnitt.slice(0, Math.max(schnitt.lastIndexOf(' '), laenge - 30)) + ' …';
+}
+
+function tippAus(t) {
+  const start = Date.parse(t.start + ':00Z'), ende = Date.parse(t.ende + ':00Z');
+  const tage = (ende - start) / TAG;
+  const link = /^https:\/\//i.test(t.url) ? t.url : '';
+  return {
+    uid: t.uid,
+    titel: t.titel,
+    start: t.start,
+    ende: t.ende,
+    ganztags: t.ganztags,
+    lang: t.ganztags ? tage > 1 : t.start.slice(0, 10) !== t.ende.slice(0, 10),   // läuft über mehrere Tage
+    ort: t.ort,
+    ortKurz: (t.ort || '').split(',')[0].trim(),
+    online: /^online$/i.test((t.ort || '').trim()),
+    link,
+    kategorien: t.kategorien.slice(0, 3),
+    info: kuerzen(t.beschreibung, 600),
+    alter: alterLesen(t.titel, t.beschreibung),
+  };
+}
+
+function tagText(ms) {
+  return new Date(ms).toISOString().slice(0, 10);
+}
+
+// Holt den Feed seitenweise; "holen" ist austauschbar (für Tests)
+async function tippsHolen(von, bis, holen) {
+  const gefunden = new Map();
+  let ab = von;
+  for (let seite = 0; seite < TIPP_SEITEN_MAX && ab < bis; seite++) {
+    const ics = await holen(LIPZKIDZ_URL + '&tribe-bar-date=' + tagText(ab));
+    const roh = termineLesen(ics);
+    const imZeitraum = termineImZeitraum(ics, von, bis, true);
+    for (const t of imZeitraum) gefunden.set(t.uid, t);
+
+    // Spätester Starttag dieser Seite = Beginn der nächsten Seite
+    let spaetester = ab;
+    for (const t of roh) {
+      const s = t.start.wanduhr - (t.start.wanduhr % TAG);
+      if (s > spaetester) spaetester = s;
+    }
+    if (roh.length < 25) break;                         // Ende des Kalenders erreicht
+    ab = spaetester > ab ? spaetester : ab + TAG;      // ein Tag mit >30 Terminen: weiter zum nächsten Tag
+  }
+  return [...gefunden.values()].map(tippAus)
+    .sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
+}
+
+async function holeText(link) {
+  const r = await fetch(link, { headers: { 'User-Agent': 'Mozilla/5.0 (Familienplaner)' } });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return await r.text();
+}
+
 // ---------------------------------------------------------------------
 // Anfrage beantworten
 // ---------------------------------------------------------------------
@@ -397,6 +514,21 @@ if (typeof Deno !== 'undefined' && Deno.serve) {
 
     try {
       if (!(await istAngemeldet(anfrage))) return antwort({ fehler: 'Nicht angemeldet' }, 401);
+
+      // Was wird gewünscht? { art: 'tipps' } = Veranstaltungstipps, sonst Termine
+      let art = '';
+      try { art = ((await anfrage.json()) || {}).art || ''; } catch (_) { /* kein Inhalt = Termine */ }
+
+      if (art === 'tipps') {
+        const jetztB = wanduhrIn(ZEITZONE, Date.now());
+        const heuteB = jetztB - (jetztB % TAG);
+        try {
+          const tipps = await tippsHolen(heuteB, heuteB + TIPP_TAGE * TAG, holeText);
+          return antwort({ tipps, stand: new Date().toISOString() });
+        } catch (fehler) {
+          return antwort({ fehler: 'LipzKidz nicht erreichbar (' + fehler.message + ')' }, 502);
+        }
+      }
 
       // Kalenderquellen: Familie (Pflicht) und Schule (optional)
       const quellen = [
@@ -441,4 +573,4 @@ if (typeof Deno !== 'undefined' && Deno.serve) {
   });
 }
 
-export { termineImZeitraum, wanduhrIn, feiertageSachsen };
+export { termineImZeitraum, wanduhrIn, feiertageSachsen, alterLesen, tippsHolen };

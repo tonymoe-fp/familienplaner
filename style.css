@@ -1918,6 +1918,388 @@ input:focus {
 }
 
 /* =====================================================================
+   Tipps: Veranstaltungen und Ausflugsziele
+   ===================================================================== */
+
+:root {
+  --ausflug: #2f6f8f;
+  --ausflug-hell: #dcebf3;
+}
+
+.etikett-ausflug   { background: var(--ausflug-hell); color: var(--ausflug); }
+.woche-ausflug     { border-left-color: var(--ausflug); background: var(--ausflug-hell); cursor: pointer; }
+.termin-klickbar   { cursor: pointer; }
+
+.karte-tipps .karte-kopf {
+  flex-wrap: wrap;
+}
+
+.karte-tipps .hinweis {
+  min-height: 0;
+  margin: 0 0 4px;
+}
+
+.knopf-inline {
+  display: inline;
+  padding: 0;
+  font-size: inherit;
+  text-decoration: underline;
+}
+
+/* Kopfzeile "Geplant:" */
+.tipps-geplant {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.geplant-titel {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-leise);
+}
+
+.geplant-chip {
+  max-width: 100%;
+  min-height: 36px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: var(--ausflug-hell);
+  color: var(--ausflug);
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Scrollbereich */
+.tipps-bereich {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tipps-leiste {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.tipps-leiste-rechts {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.knopf-rund-klein {
+  width: 32px;
+  height: 32px;
+  font-size: 18px;
+}
+
+.umschalter-klein button {
+  height: 30px;
+  font-size: 14px;
+}
+
+/* Tagesgruppen */
+.tipp-gruppe {
+  margin-top: 12px;
+}
+
+.tipp-gruppe-kopf {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.tipp-gruppe-kopf h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--gruen);
+}
+
+.tipp-gruppe-gemerkt .tipp-gruppe-kopf h3 {
+  color: var(--senf-dunkel);
+}
+
+.tipp-gruppe-familientag .tipp-gruppe-kopf h3::after {
+  content: "Familientag";
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--senf-hell);
+  color: var(--senf-dunkel);
+  font-size: 12px;
+  vertical-align: 2px;
+}
+
+.tipp-wetter {
+  font-size: 14px;
+  color: var(--text-leise);
+  white-space: nowrap;
+}
+
+.tipp-raster {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* Eine Karte */
+.tipp {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 12px 14px 10px;
+  border: 1px solid #dfe6e3;
+  border-radius: 18px;
+  background: var(--feld);
+}
+
+.tipp-passt-nicht {
+  opacity: 0.55;
+}
+
+.tipp-angenommen {
+  border-color: var(--ausflug);
+  background: var(--ausflug-hell);
+}
+
+.tipp-vorschlag {
+  border: 2px solid var(--senf);
+  background: #fffaf0;
+}
+
+.tipp-inhalt {
+  flex: 1;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+}
+
+.tipp-kopf {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.tipp-zeit {
+  flex: none;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gruen-mittel);
+  font-variant-numeric: tabular-nums;
+}
+
+.tipp-titel {
+  min-width: 0;
+  overflow-wrap: break-word;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tipp-ort {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--text-leise);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tipp-info {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--text);
+  opacity: 0.8;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tipp-fuss {
+  display: flex;
+  flex-wrap: wrap;                  /* lange Alters-Etiketten schieben die Knöpfe in die nächste Zeile */
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.tipp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tipp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--gruen-hell);
+  color: var(--gruen);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tipp-alter-ja   { background: #dff0e4; color: #2d6b3f; }
+.tipp-alter-nein { background: #ececec; color: #6b6b6b; }
+.tipp-art-drinnen  { background: var(--ausflug-hell); color: var(--ausflug); }
+.tipp-art-draussen { background: #dff0e4; color: #2d6b3f; }
+.tipp-art-beides   { background: var(--senf-hell); color: var(--senf-dunkel); }
+.tipp-zuletzt    { background: none; color: var(--text-leise); font-weight: 500; padding: 0 4px; }
+
+.tipp-chip .avatar-winzig {
+  margin-left: 2px;
+}
+
+.tipp-aktionen {
+  flex: none;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tipp-knopf {
+  height: 38px;
+  border: 1px solid #dfe6e3;
+  border-radius: 999px;
+  background: var(--karte);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gruen);
+}
+
+.tipp-rund {
+  width: 38px;
+  padding: 0;
+  color: var(--text-leise);
+}
+
+.tipp-rund.gemerkt {
+  border-color: var(--senf);
+  background: var(--senf);
+  color: #ffffff;
+}
+
+.tipp-rund.gemerkt svg {
+  fill: #ffffff;
+}
+
+.tipp-annehmen {
+  padding: 0 16px;
+  border-color: var(--gruen);
+  background: var(--gruen);
+  color: #ffffff;
+}
+
+.tipp-im-kalender {
+  padding: 0 14px;
+  border-color: var(--ausflug);
+  background: var(--karte);
+  color: var(--ausflug);
+}
+
+.tipps-quelle {
+  margin: 16px 0 4px;
+  font-size: 13px;
+  color: var(--text-leise);
+}
+
+/* Ausflugsziele */
+.chip-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chip-tag.gewaehlt .tipp-wetter {
+  color: #dfe8e4;
+}
+
+.ziele-wetter {
+  margin: 4px 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--gruen-mittel);
+}
+
+.ziele-vorschlag {
+  margin-bottom: 12px;
+}
+
+.vorschlag-titel {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--senf-dunkel);
+}
+
+/* Fenster: Veranstaltung */
+.titel-umbruch {
+  white-space: normal !important;
+  line-height: 1.25;
+}
+
+.tipp-details-wann {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gruen);
+}
+
+.tipp-details-info {
+  margin: 12px 0;
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.tipp-link {
+  display: inline-block;
+  margin: 4px 0;
+  font-weight: 700;
+  color: var(--ausflug);
+}
+
+.zahl-feld {
+  width: 90px !important;
+}
+
+/* =====================================================================
    Schmale Bildschirme (iPhone, iPad hochkant)
    ===================================================================== */
 
@@ -2063,7 +2445,7 @@ input:focus {
   }
 
   /* Auf dem Handy nur die Liste */
-  .umschalter,
+  .seite-termine .umschalter,
   .woche-blaettern,
   .woche-raster {
     display: none !important;
@@ -2081,5 +2463,37 @@ input:focus {
     flex-wrap: wrap;
     gap: 4px 12px;
     padding-top: 14px;
+  }
+
+  /* 7 Bereiche: Beschriftung klein und ohne Großbuchstaben, damit alles nebeneinander passt */
+  .nav-knopf {
+    min-width: 0;
+    font-size: 10px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .tipp-raster {
+    grid-template-columns: 1fr;
+  }
+
+  .tipps-bereich {
+    overflow: visible;
+  }
+
+  .karte-tipps .umschalter button {
+    padding: 0 10px;
+    font-size: 14px;
+  }
+
+  .chip-tag {
+    min-height: 40px;
+    padding: 0 12px;
+    font-size: 16px;
+  }
+
+  #ziele-wuerfeln {
+    width: 100%;
+    justify-content: center;
   }
 }

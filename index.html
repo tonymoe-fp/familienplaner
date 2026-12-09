@@ -26,6 +26,7 @@
     <symbol id="i-torte" viewBox="0 0 24 24"><path d="M4 21h16v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8z"/><path d="M4 15.5c1.5 1 3 1 4 0s2.5-1 4 0 2.5 1 4 0 2.5-1 4 0M12 11V7"/><path d="M12 3.5c.8.8.8 2 0 2.5-.8-.5-.8-1.7 0-2.5z"/></symbol>
     <symbol id="i-wuerfel" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/></symbol>
     <symbol id="i-stern" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+    <symbol id="i-kompass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.8 8.2l-2.3 5.3-5.3 2.3 2.3-5.3z"/></symbol>
     <symbol id="i-zahnrad" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
     <symbol id="w-sonne" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></symbol>
     <symbol id="w-sonne-wolke" viewBox="0 0 24 24"><path d="M9 4v1.5M3.5 9.5H5M5.2 5.7l1 1M14 6.2l-1 1"/><path d="M6.6 11.4A3.5 3.5 0 1 1 12.5 8"/><path d="M8 20h9a4 4 0 0 0 .4-8 5 5 0 0 0-9.6 1.2A3.4 3.4 0 0 0 8 20z"/></symbol>
@@ -55,6 +56,7 @@
       <button class="nav-knopf" type="button" data-ziel="tagesplan"><svg class="ikon"><use href="#i-stern"/></svg><span class="nav-text">Tagesplan</span><span class="abzeichen" hidden></span></button>
       <button class="nav-knopf" type="button" data-ziel="einkauf"><svg class="ikon"><use href="#i-korb"/></svg><span class="nav-text">Einkauf</span><span class="abzeichen" hidden></span></button>
       <button class="nav-knopf" type="button" data-ziel="essen"><svg class="ikon"><use href="#i-essen"/></svg><span class="nav-text">Essen</span><span class="abzeichen" hidden></span></button>
+      <button class="nav-knopf" type="button" data-ziel="tipps"><svg class="ikon"><use href="#i-kompass"/></svg><span class="nav-text">Tipps</span><span class="abzeichen" hidden></span></button>
     </nav>
     <div class="leiste-fuss">
       <div class="leiste-familie">
@@ -209,6 +211,47 @@
       </div>
       <p id="essen-karten-hinweis" class="hinweis"></p>
       <ul id="essen-liste" class="liste"></ul>
+    </section>
+  </main>
+
+  <main class="seite seite-einzeln seite-tipps" data-seite="tipps" hidden>
+    <section class="karte karte-tipps">
+      <div class="karte-kopf">
+        <h2>Tipps <span class="titel-zusatz">für Ausflüge</span></h2>
+        <span id="tipps-ansicht" class="umschalter" role="group" aria-label="Ansicht">
+          <button type="button" data-ansicht="veranstaltungen">Veranstaltungen</button>
+          <button type="button" data-ansicht="ziele">Ausflugsziele</button>
+        </span>
+      </div>
+      <div id="tipps-geplant" class="tipps-geplant" hidden></div>
+      <p id="tipps-hinweis" class="hinweis" aria-live="polite"></p>
+
+      <div id="tipps-veranstaltungen" class="tipps-bereich">
+        <div class="tipps-leiste">
+          <span id="tipps-filter" class="umschalter umschalter-klein" role="group" aria-label="Tage">
+            <button type="button" data-filter="familientage">Familientage</button>
+            <button type="button" data-filter="alle">Alle Tage</button>
+          </span>
+          <span class="tipps-leiste-rechts">
+            <span id="tipps-stand" class="stand"></span>
+            <button id="tipps-neu-laden" class="knopf-rund knopf-rund-klein" type="button" aria-label="Neu laden">↻</button>
+          </span>
+        </div>
+        <div id="tipps-liste" class="tipps-liste"></div>
+      </div>
+
+      <div id="tipps-ziele" class="tipps-bereich" hidden>
+        <div class="tipps-leiste">
+          <div id="ziele-tage" class="chips"></div>
+          <button id="ziele-wuerfeln" class="knopf-zweit" type="button"><svg class="ikon ikon-klein"><use href="#i-wuerfel"/></svg> Überrasch uns</button>
+        </div>
+        <p id="ziele-wetter" class="ziele-wetter"></p>
+        <div id="ziele-vorschlag" class="ziele-vorschlag" hidden></div>
+        <div id="ziele-liste" class="tipps-liste"></div>
+        <div class="editor-aktionen abstand-oben">
+          <button id="ziel-neu" class="knopf-zweit" type="button">+ Ausflugsziel hinzufügen</button>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -444,6 +487,86 @@
     </div>
   </div>
 
+  <!-- Veranstaltung: Details -->
+  <div id="tipp-details" class="overlay" hidden>
+    <div class="editor-box">
+      <div class="karte-kopf">
+        <h2 id="tipp-details-titel" class="titel-umbruch">Veranstaltung</h2>
+        <button id="tipp-details-schliessen" class="knopf-leise" type="button">Schließen</button>
+      </div>
+      <p id="tipp-details-wann" class="tipp-details-wann"></p>
+      <p id="tipp-details-ort" class="einstellung-info"></p>
+      <div id="tipp-details-chips" class="tipp-chips"></div>
+      <p id="tipp-details-info" class="tipp-details-info"></p>
+      <a id="tipp-details-link" class="tipp-link" href="#" target="_blank" rel="noopener">Auf LipzKidz ansehen ↗</a>
+      <div id="tipp-details-aktionen" class="abstand-oben"></div>
+    </div>
+  </div>
+
+  <!-- Ausflug planen oder bearbeiten (liegt über anderen Fenstern) -->
+  <div id="ausflug-editor" class="overlay overlay-oben" hidden>
+    <div class="editor-box">
+      <div class="karte-kopf">
+        <h2 id="ausflug-kopf">Ausflug planen</h2>
+        <button id="ausflug-schliessen" class="knopf-leise" type="button">Schließen</button>
+      </div>
+      <input id="ausflug-titel" type="text" maxlength="120" placeholder="Was unternehmt ihr?" aria-label="Ausflug" class="feld-voll">
+      <p id="ausflug-hinweis" class="hinweis"></p>
+      <h3>Wann?</h3>
+      <div id="ausflug-tage" class="chips">
+      </div>
+      <p id="ausflug-tage-leer" class="einstellung-info" hidden>Kein Familientag im Zeitraum – bitte ein Datum wählen.</p>
+      <div class="chips abstand-oben">
+        <input id="ausflug-datum" class="datum-feld" type="date" aria-label="Anderer Tag">
+      </div>
+      <h3>Uhrzeit <span class="einstellung-info">· optional, sonst ganztägig</span></h3>
+      <div class="einstellung">
+        <span>von</span>
+        <input id="ausflug-von" type="time" class="zeit">
+        <span>bis</span>
+        <input id="ausflug-bis" type="time" class="zeit">
+      </div>
+      <h3>Ort <span class="einstellung-info">· optional</span></h3>
+      <input id="ausflug-ort" type="text" maxlength="100" placeholder="z. B. Zoo Leipzig" aria-label="Ort" class="feld-voll">
+      <a id="ausflug-link" class="tipp-link" href="#" target="_blank" rel="noopener" hidden>Mehr Infos ↗</a>
+      <div class="editor-aktionen abstand-oben">
+        <button id="ausflug-speichern" class="knopf-haupt knopf-klein" type="button">In den Kalender</button>
+        <button id="ausflug-loeschen" class="knopf-zweit knopf-warnung" type="button" hidden>Ausflug absagen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ausflugsziel anlegen oder bearbeiten -->
+  <div id="ziel-editor" class="overlay" hidden>
+    <div class="editor-box">
+      <div class="karte-kopf">
+        <h2 id="ziel-kopf">Ausflugsziel</h2>
+        <button id="ziel-schliessen" class="knopf-leise" type="button">Schließen</button>
+      </div>
+      <input id="ziel-name" type="text" maxlength="60" placeholder="Name, z. B. Wildpark" aria-label="Name" class="feld-voll">
+      <p id="ziel-hinweis" class="hinweis"></p>
+      <input id="ziel-beschreibung" type="text" maxlength="200" placeholder="Kurze Notiz (optional)" aria-label="Notiz" class="feld-voll">
+      <h3>Drinnen oder draußen?</h3>
+      <div id="ziel-art" class="chips"></div>
+      <h3>Alter <span class="einstellung-info">· optional</span></h3>
+      <div class="einstellung">
+        <span>ab</span>
+        <input id="ziel-alter-von" type="number" inputmode="numeric" min="0" max="18" class="zeit zahl-feld" aria-label="Alter ab">
+        <span>bis</span>
+        <input id="ziel-alter-bis" type="number" inputmode="numeric" min="0" max="18" class="zeit zahl-feld" aria-label="Alter bis">
+        <span>Jahre</span>
+      </div>
+      <h3>Kosten</h3>
+      <div id="ziel-kosten" class="chips"></div>
+      <h3>Link <span class="einstellung-info">· optional</span></h3>
+      <input id="ziel-link" type="url" maxlength="300" placeholder="https://…" aria-label="Link" class="feld-voll">
+      <div class="editor-aktionen abstand-oben">
+        <button id="ziel-speichern" class="knopf-haupt knopf-klein" type="button">Speichern</button>
+        <button id="ziel-loeschen" class="knopf-zweit knopf-warnung" type="button" hidden>Ziel löschen</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Einstellungen für dieses Gerät -->
   <div id="einstellungen" class="overlay" hidden>
     <div class="editor-box">
@@ -510,6 +633,7 @@
   <script src="routinen.js"></script>
   <script src="woche.js"></script>
   <script src="zutaten.js"></script>
+  <script src="tipps.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

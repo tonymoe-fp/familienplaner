@@ -10,7 +10,7 @@ var WETTER_URL = 'https://api.open-meteo.com/v1/forecast'
   + '&current=temperature_2m,weather_code'
   + '&hourly=precipitation_probability'
   + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max'
-  + '&timezone=Europe%2FBerlin&forecast_days=2';
+  + '&timezone=Europe%2FBerlin&forecast_days=8';   // 8 Tage: auch fürs Wochenende (Tipps)
 
 var wetter = null;              // letzte Antwort von Open-Meteo
 var wetterStand = null;
@@ -29,6 +29,30 @@ function wetterBeschreibung(code) {
   if (code === 85 || code === 86) return { ikon: 'w-schnee', text: 'Schneeschauer' };
   if (code >= 95) return { ikon: 'w-gewitter', text: 'Gewitter' };
   return { ikon: 'w-wolke', text: '' };
+}
+
+// Vorhersage für einen bestimmten Tag ("2026-12-12") – oder null, wenn nicht bekannt
+function wetterAm(datum) {
+  if (!wetter || !wetter.daily || !wetter.daily.time || !wetterStand) return null;
+  if (Date.now() - wetterStand.getTime() > 12 * 60 * 60 * 1000) return null;
+  var i = wetter.daily.time.indexOf(datum);
+  if (i < 0) return null;
+  var d = wetter.daily;
+  var b = wetterBeschreibung(d.weather_code[i]);
+  return {
+    code: d.weather_code[i], ikon: b.ikon, text: b.text,
+    max: Math.round(d.temperature_2m_max[i]), min: Math.round(d.temperature_2m_min[i]),
+    regen: Math.round(d.precipitation_probability_max[i] || 0)
+  };
+}
+
+// Draußen-Wetter? 'schlecht' (Regen, Schnee, Gewitter, Frost), 'gut' oder 'mittel'
+function wetterLage(w) {
+  if (!w) return 'unbekannt';
+  var nass = w.regen >= 50 || (w.code >= 61 && w.code <= 67) || (w.code >= 71 && w.code <= 86) || w.code >= 95;
+  if (nass || w.max < 2) return 'schlecht';
+  if (w.regen < 30 && w.max >= 8) return 'gut';
+  return 'mittel';
 }
 
 // Kleiner Kleidungs-Tipp für Kita und Schule
@@ -93,6 +117,7 @@ async function ladeWetter() {
     console.log('Fehler beim Laden des Wetters:', fehler);
   }
   zeichneWetter();
+  if (typeof zeichneTipps === 'function') zeichneTipps();   // Wetter beeinflusst die Ausflugsvorschläge
 }
 
 function zeichneWetter() {
