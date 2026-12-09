@@ -107,6 +107,7 @@ function zeichneAufgaben() {
   el('aufgaben-zusatz').className = 'titel-zusatz' + (ueberfaellig ? ' titel-warnung' : '');
   heuteAufgaben();                      // Dashboard mitziehen
   if (typeof zeichneTagesplan === 'function') zeichneTagesplan();   // Aufgaben erscheinen auch im Tagesplan
+  if (typeof zeichneWoche === 'function') zeichneWoche();           // … und in der Wochenübersicht
 }
 
 // Eine Aufgaben-Zeile (Aufgaben-Seite und Dashboard)

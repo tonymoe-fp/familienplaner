@@ -136,9 +136,21 @@
   <main class="seite seite-einzeln seite-termine" data-seite="termine" hidden>
     <section class="karte karte-termine">
       <div class="karte-kopf">
-        <h2>Termine</h2>
-        <span id="termine-stand" class="stand"></span>
+        <h2>Termine <span id="woche-titel" class="titel-zusatz"></span></h2>
+        <div class="kopf-aktionen">
+          <span id="woche-blaettern" class="woche-blaettern">
+            <button id="woche-zurueck" class="knopf-rund" type="button" aria-label="Vorige Woche">‹</button>
+            <button id="woche-heute" class="knopf-leise" type="button">Heute</button>
+            <button id="woche-vor" class="knopf-rund" type="button" aria-label="Nächste Woche">›</button>
+          </span>
+          <span class="umschalter" role="group" aria-label="Ansicht">
+            <button id="ansicht-woche" type="button" data-ansicht="woche">Woche</button>
+            <button id="ansicht-liste" type="button" data-ansicht="liste">Liste</button>
+          </span>
+          <span id="termine-stand" class="stand"></span>
+        </div>
       </div>
+      <div id="woche-raster" class="woche-raster"></div>
       <ul id="termine-liste" class="liste"></ul>
     </section>
   </main>
@@ -421,6 +433,7 @@
   <script src="personen.js"></script>
   <script src="dashboard.js"></script>
   <script src="routinen.js"></script>
+  <script src="woche.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

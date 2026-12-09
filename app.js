@@ -8,10 +8,10 @@
 // Zusatz:  Aufgaben mit Fälligkeit (aufgaben.js)
 // Ausbau:  Familienmitglieder und Geburtstage (personen.js),
 //          Dashboard "Heute" und Untermenüs (dashboard.js),
-//          Routinen und Tagesplan (routinen.js)
+//          Routinen und Tagesplan (routinen.js), Wochenübersicht (woche.js)
 // Etappe 3: Termine aus dem iCloud-Kalender (über die Supabase-Funktion "kalender")
 
-var APP_VERSION = '1.6.0';
+var APP_VERSION = '1.7.0';
 
 var db = null;               // Verbindung zu Supabase
 var einkaufListe = [];       // aktueller Stand der Einkaufsliste
@@ -359,6 +359,7 @@ function zeichneTermine() {
   }
   standText.className = 'stand' + (termineFehler ? ' stand-fehler' : '');
   heuteTermine();                       // Dashboard mitziehen
+  if (typeof zeichneWoche === 'function') zeichneWoche();
 
   liste.innerHTML = '';
   if (!termineStand) return;
@@ -554,6 +555,7 @@ function start() {
   richteAufgabenEin();
   richtePersonenEin();
   richteRoutinenEin();
+  richteWocheEin();
   richteNavigationEin();
 
   pruefeAnmeldung();

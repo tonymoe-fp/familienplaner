@@ -1,6 +1,6 @@
 # Familienplaner – Backlog
 
-Stand: 8. Dezember 2026 · App-Version 1.6.0 · Familientest läuft bis ca. 17. Dezember
+Stand: 8. Dezember 2026 · App-Version 1.7.0 · Familientest läuft bis ca. 17. Dezember
 
 Priorisierung erfolgt **nach dem Familientest** anhand der Beobachtungen.
 Aufwand: S = klein (ein Abend), M = mittel (2–3 Etappen), L = groß.
@@ -29,7 +29,7 @@ Aufwand: S = klein (ein Abend), M = mittel (2–3 Etappen), L = groß.
 | # | Feature | Nutzen | Aufwand | Notizen |
 |---|---|---|---|---|
 | K1 | **Kalender pro Familienmitglied** | später | M | **Zurückgestellt (8.12.):** derzeit laufen alle Termine über den gemeinsamen Kalender. Wird relevant, wenn die Kinder eigene Termine haben. Dann: je Person ein eigener iCloud-Kalender, per Link eingebunden, in der Farbe der Person. |
-| K2 | **Wochenübersicht** | hoch | M | Spalten = Tage, Farben = Personen. Als Untermenü (N1). |
+| K2 | ✅ **Wochenübersicht** (v1.7.0) | hoch | M | Spalten = Tage, Farben = Personen. Als Untermenü (N1). |
 | K3 | **Stundenplan & Kita-Schließtage pro Kind** | mittel | M | Idee aus NestPlan; inkl. A/B-Wochen. Schulferien kommen bereits über den Schulkalender. |
 | K4 | **Countdown für besondere Tage** | mittel | S | Urlaub, Weihnachten, Geburtstage („noch 3 Mal schlafen"). |
 
@@ -64,7 +64,7 @@ Eigene Logins pro Person – erhöht Aufwand und Pflege stark; „wer" wird stat
 1. ✅ **F1 Familienmitglieder** + **F2 Geburtstage** (v1.2.0)
 2. ✅ **N1 Dashboard + Untermenüs** (v1.3.0)
 3. ✅ **F3 Zuständigkeiten** (v1.5.0)
-4. **K2 Wochenübersicht** (K1 Kalender pro Person später)
+4. ✅ **K2 Wochenübersicht** (v1.7.0; K1 Kalender pro Person später)
 5. ✅ **R1 Routinen** + **F4 Kinder-Visualisierung** (v1.6.0)
 6. **E1–E3 Essen**
 7. Weitere Ideen je nach Testergebnis

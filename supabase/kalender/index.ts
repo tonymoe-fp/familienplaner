@@ -10,7 +10,7 @@
 // =====================================================================
 
 const ZEITZONE = 'Europe/Berlin';
-const TAGE = 8;                         // heute + 7 weitere Tage
+const WOCHEN = 3;                       // Montag dieser Woche + 3 Wochen (für die Wochenübersicht)
 const TAG = 24 * 60 * 60 * 1000;
 
 const CORS = {
@@ -406,8 +406,10 @@ if (typeof Deno !== 'undefined' && Deno.serve) {
       if (!Deno.env.get('KALENDER_URL')) return antwort({ fehler: 'Secret KALENDER_URL fehlt' }, 500);
 
       const jetzt = wanduhrIn(ZEITZONE, Date.now());
-      const von = jetzt - (jetzt % TAG);                // heute 00:00 (Berlin)
-      const bis = von + TAGE * TAG;
+      const heute = jetzt - (jetzt % TAG);              // heute 00:00 (Berlin)
+      const wochentag = (new Date(heute).getUTCDay() + 6) % 7;   // Montag = 0
+      const von = heute - wochentag * TAG;              // Montag dieser Woche
+      const bis = von + WOCHEN * 7 * TAG;
 
       let termine = feiertageImZeitraum(von, bis);
       const warnungen = [];
