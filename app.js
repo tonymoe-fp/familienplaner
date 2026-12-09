@@ -12,7 +12,7 @@
 //          Familientage (essen.js) und Zutaten (zutaten.js)
 // Etappe 3: Termine aus dem iCloud-Kalender (über die Supabase-Funktion "kalender")
 
-var APP_VERSION = '1.8.0';
+var APP_VERSION = '1.8.1';
 
 var db = null;               // Verbindung zu Supabase
 var einkaufListe = [];       // aktueller Stand der Einkaufsliste

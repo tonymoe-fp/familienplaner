@@ -1445,7 +1445,9 @@ input:focus {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
+  min-width: 40px;                  /* wächst mit, z. B. "Sa 12." oder "Heute" */
+  padding: 0 10px;
+  white-space: nowrap;
   height: 30px;
   border-radius: 10px;
   background: var(--gruen);
