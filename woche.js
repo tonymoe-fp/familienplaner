@@ -172,8 +172,8 @@ function zeichneWoche() {
       inhalt.appendChild(zeile);
     });
 
-    // Essen (nur am Wochenende geplant)
-    if (i >= 5 && typeof planEintrag === 'function') {
+    // Essen an Familientagen
+    if (typeof istFamilientag === 'function' && (istFamilientag(tag) || planEintrag(tagText, 'mittag') || planEintrag(tagText, 'abend'))) {
       ['mittag', 'abend'].forEach(function (m) {
         var e = planEintrag(tagText, m);
         if (!e) return;

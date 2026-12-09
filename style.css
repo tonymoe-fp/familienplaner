@@ -1454,6 +1454,224 @@ input:focus {
   font-weight: 700;
 }
 
+/* Essensplan: eine Zeile pro Familientag */
+.aktionen-reihe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.aktionen-reihe .knopf-zweit {
+  height: 40px;
+  padding: 0 14px;
+  font-size: 15px;
+}
+
+.seite-essen #essen-liste {
+  display: block;
+  overflow-y: auto;
+}
+
+.essen-zeile {
+  display: grid;
+  grid-template-columns: 150px 1fr 1fr;
+  gap: 10px;
+  align-items: stretch;
+  margin-bottom: 10px;
+}
+
+.essen-zeile.leer {
+  display: block;
+}
+
+.essen-tag-kopf {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: var(--gruen);
+  color: #ffffff;
+}
+
+.essen-tag-name {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.essen-tag-datum {
+  font-size: 14px;
+  color: #cfdbd7;
+}
+
+.essen-tag-grund {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--senf);
+}
+
+.seite-essen .mahlzeit {
+  min-height: 70px;
+}
+
+/* Familientage-Kalender */
+.ft-raster {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.ft-kopf {
+  padding: 4px 0;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text-leise);
+}
+
+.ft-tag {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 58px;
+  border: 1px solid #dfe6e3;
+  border-radius: 12px;
+  background: var(--feld);
+}
+
+.ft-tag.ft-an {
+  background: var(--gruen);
+  border-color: var(--gruen);
+  color: #ffffff;
+}
+
+.ft-tag.ft-eigen {
+  box-shadow: inset 0 0 0 3px var(--senf);
+}
+
+.ft-tag:disabled {
+  opacity: 0.3;
+}
+
+.ft-nr {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.ft-info {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--senf-dunkel);
+}
+
+.ft-an .ft-info {
+  color: var(--senf);
+}
+
+.ft-legende {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  vertical-align: -2px;
+}
+
+.ft-legende.ft-an {
+  background: var(--gruen);
+}
+
+.ft-eigen-legende {
+  box-shadow: inset 0 0 0 3px var(--senf);
+}
+
+/* Gerichte & Zutaten */
+.chip-bearbeiten {
+  color: var(--senf-dunkel);
+  border-style: dashed;
+}
+
+.chip-zutat {
+  background: var(--senf-hell);
+  border-color: transparent;
+  color: var(--senf-dunkel);
+}
+
+.hinweis-fehlt {
+  color: var(--senf-dunkel);
+}
+
+.feld-voll {
+  width: 100%;
+  flex: none;
+}
+
+.overlay.overlay-oben {
+  z-index: 35;                      /* liegt über anderen offenen Fenstern */
+}
+
+.zutat-zeile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 50px;
+  padding: 6px 0;
+  border: none;
+  border-bottom: 1px solid var(--linie);
+  background: none;
+  text-align: left;
+}
+
+.zutat-kasten {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--gruen-mittel);
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.zutat-zeile.gewaehlt .zutat-kasten {
+  background: var(--gruen-mittel);
+}
+
+.zutat-name {
+  flex: 1;
+  font-weight: 600;
+}
+
+.zutat-zeile.schon-da {
+  opacity: 0.5;
+}
+
+.knopf-haupt:disabled {
+  opacity: 0.4;
+}
+
+/* Der Übernehmen-Knopf bleibt unten im Fenster sichtbar, auch bei langen Listen */
+#zutaten-einkauf .editor-aktionen {
+  position: -webkit-sticky;
+  position: sticky;
+  bottom: -22px;
+  margin: 0 -26px -22px;
+  padding: 12px 26px 16px;
+  background: var(--karte);
+  border-top: 1px solid var(--linie);
+}
+
+#zutaten-uebernehmen {
+  flex: 1;
+}
+
 /* =====================================================================
    Fenster (Editor, Familie, Einstellungen)
    ===================================================================== */
@@ -1829,6 +2047,17 @@ input:focus {
   .plan-spalten {
     display: flex;
     flex-direction: column;
+  }
+
+  .essen-zeile {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .essen-tag-kopf {
+    grid-column: 1 / span 2;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 10px;
   }
 
   /* Auf dem Handy nur die Liste */

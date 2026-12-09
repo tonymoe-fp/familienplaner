@@ -55,6 +55,10 @@ function pruefeNacht(jetzt) {
       if (typeof schliesseAufgabe === 'function') schliesseAufgabe();
       if (typeof schliesseFamilie === 'function') { schliesseFamilie(); schliessePerson(false); }
       if (typeof schliesseRoutinenVerwaltung === 'function') { schliesseRoutinenVerwaltung(); schliesseRoutine(false); }
+      if (typeof schliesseZutatenEinkauf === 'function') {
+        schliesseZutatenEinkauf(); schliesseGerichteVerwaltung(); schliesseFamilientage();
+        if (!el('gericht-editor').hidden) schliesseGericht();
+      }
       schliesseEinstellungen();
     }
   } else if (!nacht.hidden) {

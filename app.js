@@ -8,10 +8,11 @@
 // Zusatz:  Aufgaben mit Fälligkeit (aufgaben.js)
 // Ausbau:  Familienmitglieder und Geburtstage (personen.js),
 //          Dashboard "Heute" und Untermenüs (dashboard.js),
-//          Routinen und Tagesplan (routinen.js), Wochenübersicht (woche.js)
+//          Routinen und Tagesplan (routinen.js), Wochenübersicht (woche.js),
+//          Familientage (essen.js) und Zutaten (zutaten.js)
 // Etappe 3: Termine aus dem iCloud-Kalender (über die Supabase-Funktion "kalender")
 
-var APP_VERSION = '1.7.0';
+var APP_VERSION = '1.8.0';
 
 var db = null;               // Verbindung zu Supabase
 var einkaufListe = [];       // aktueller Stand der Einkaufsliste
@@ -480,6 +481,9 @@ function starteLiveAbgleich() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'personen' }, function () {
       ladePersonen();
     })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'essenstage' }, function () {
+      ladeEssen();
+    })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'routinen' }, function () {
       ladeRoutinen();
     })
@@ -556,6 +560,7 @@ function start() {
   richtePersonenEin();
   richteRoutinenEin();
   richteWocheEin();
+  richteZutatenEin();
   richteNavigationEin();
 
   pruefeAnmeldung();

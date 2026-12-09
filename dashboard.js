@@ -207,29 +207,38 @@ function heuteEssen() {
   box.innerHTML = '';
   if (!essenGeladen) return;
 
-  var wochenende = aktuellesWochenende();
-  var geplant = 0;
-  wochenende.forEach(function (tag) {
+  var tage = familientage();
+  el('heute-essen-zusatz').textContent = tage.length ? 'nächste Familientage' : '';
+  if (tage.length === 0) {
+    var leer = document.createElement('div');
+    leer.className = 'leer';
+    leer.textContent = 'Keine Familientage in den nächsten 14 Tagen.';
+    box.appendChild(leer);
+  }
+
+  tage.slice(0, 2).forEach(function (tag) {
     var zeile = document.createElement('div');
     zeile.className = 'essen-kurz';
     var wann = document.createElement('span');
     wann.className = 'essen-kurz-tag';
-    wann.textContent = WOCHENTAG_KURZ[tag.getDay()];
+    var istHeute = datumText(tag) === datumText(tagPlus(0));
+    wann.textContent = istHeute ? 'Heute' : WOCHENTAG_KURZ[tag.getDay()] + ' ' + tag.getDate() + '.';
     var was = document.createElement('span');
-    var teile = ['mittag', 'abend'].map(function (m) {
+    was.textContent = ['mittag', 'abend'].map(function (m) {
       var e = planEintrag(datumText(tag), m);
-      if (e) geplant++;
       return e ? e.gericht : '–';
-    });
-    was.textContent = teile.join(' · ');
+    }).join(' · ');
     zeile.appendChild(wann);
     zeile.appendChild(was);
     box.appendChild(zeile);
   });
 
-  el('heute-essen-zusatz').textContent = el('essen-zusatz').textContent;
-  var bald = [0, 4, 5, 6].indexOf(new Date().getDay()) !== -1;   // Do–So: Planung wird wichtig
-  setzeAbzeichen('essen', bald ? 4 - geplant : 0, false);
+  // Abzeichen: ungeplante Mahlzeiten an Familientagen der nächsten 3 Tage
+  var offen = 0;
+  familientage(3).forEach(function (tag) {
+    ['mittag', 'abend'].forEach(function (m) { if (!planEintrag(datumText(tag), m)) offen++; });
+  });
+  setzeAbzeichen('essen', offen, false);
 }
 
 // =====================================================================
@@ -284,11 +293,12 @@ function zeichneKacheln() {
     el('kachel-countdown-ikon').innerHTML = '<use href="#i-torte"/>';
   } else {
     var geplant = 0;
-    aktuellesWochenende().forEach(function (tag) {
+    var tage = familientage();
+    tage.forEach(function (tag) {
       ['mittag', 'abend'].forEach(function (m) { if (planEintrag(datumText(tag), m)) geplant++; });
     });
-    el('kachel-countdown-zahl').textContent = geplant + '/4';
-    el('kachel-countdown-text').textContent = 'Mahlzeiten fürs Wochenende geplant';
+    el('kachel-countdown-zahl').textContent = geplant + '/' + tage.length * 2;
+    el('kachel-countdown-text').textContent = 'Mahlzeiten an Familientagen geplant';
     kachel.setAttribute('data-ziel', 'essen');
     el('kachel-countdown-ikon').innerHTML = '<use href="#i-essen"/>';
   }

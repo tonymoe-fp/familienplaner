@@ -1,13 +1,18 @@
-// Familienplaner – Essensplan fürs Wochenende (Etappe 4)
-// Benutzt Helfer aus app.js: el, db, speichere, mitZeitlimit, zeigeHinweis
+// Familienplaner – Essensplan an Familientagen
+// Familientage = Wochenenden + Feiertage (automatisch) + selbst markierte Tage (Urlaub, Brückentage …),
+// abzüglich selbst abgewählter Tage (z. B. Wochenende auswärts). Geplant werden die nächsten 14 Tage.
+// Benutzt Helfer aus app.js: el, db, speichere, mitZeitlimit, zeigeHinweis, zweistellig,
+// WOCHENTAG_KURZ, MONAT_KURZ, termine, textZuDatum
 
-var gerichte = [];               // Lieblingsgerichte
-var essensplan = [];             // Einträge vom aktuellen Wochenende + 3 Wochen davor
+var gerichte = [];               // Lieblingsgerichte (mit Zutaten)
+var essensplan = [];             // Einträge der letzten 3 Wochen bis 14 Tage voraus
+var essenstage = [];             // eigene Festlegungen: { datum, aktiv }
 var essenGeladen = false;
 var editorSlot = null;           // gerade bearbeitete Mahlzeit: { datum, mahlzeit }
 var editorTimer = null;
 var gerichteBearbeiten = false;
 
+var PLAN_TAGE = 14;
 var TAGNAME_LANG = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 var MAHLZEIT_NAME = { mittag: 'Mittag', abend: 'Abend' };
 
@@ -15,18 +20,13 @@ var MAHLZEIT_NAME = { mittag: 'Mittag', abend: 'Abend' };
 // Datum-Helfer
 // =====================================================================
 
-// "Das" Wochenende: Mo–Fr das kommende, Sa/So das laufende
-function aktuellesWochenende() {
-  var heute = new Date();
-  var wochentag = heute.getDay();                     // 0 = Sonntag, 6 = Samstag
-  var bisSamstag = wochentag === 0 ? -1 : 6 - wochentag;
-  var samstag = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate() + bisSamstag);
-  var sonntag = new Date(samstag.getFullYear(), samstag.getMonth(), samstag.getDate() + 1);
-  return [samstag, sonntag];
-}
-
 function datumText(d) {                               // Date -> "2026-12-05"
   return d.getFullYear() + '-' + zweistellig(d.getMonth() + 1) + '-' + zweistellig(d.getDate());
+}
+
+function tagPlus(n) {
+  var h = new Date();
+  return new Date(h.getFullYear(), h.getMonth(), h.getDate() + n);
 }
 
 function planEintrag(datum, mahlzeit) {
@@ -36,43 +36,117 @@ function planEintrag(datum, mahlzeit) {
   return null;
 }
 
+// Ganztägiger Termin bestimmter Quelle an diesem Tag? (Feiertage, Schulferien)
+function ganztagsTermin(tag, quelle, muster) {
+  var ende = new Date(tag.getFullYear(), tag.getMonth(), tag.getDate() + 1);
+  for (var i = 0; i < (termine || []).length; i++) {
+    var t = termine[i];
+    if (t.quelle !== quelle || !t.ganztags) continue;
+    if (muster && !muster.test(t.titel)) continue;
+    if (textZuDatum(t.start) < ende && textZuDatum(t.ende) > tag) return t.titel;
+  }
+  return '';
+}
+
+function feiertagAm(tag) { return ganztagsTermin(tag, 'feiertag'); }
+function ferienAm(tag) { return ganztagsTermin(tag, 'schule', /ferien/i); }
+
+function istAutoFamilientag(tag) {
+  return tag.getDay() === 0 || tag.getDay() === 6 || !!feiertagAm(tag);
+}
+
+function eigeneFestlegung(tag) {
+  var text = datumText(tag);
+  for (var i = 0; i < essenstage.length; i++) {
+    if (essenstage[i].datum === text) return essenstage[i];
+  }
+  return null;
+}
+
+function istFamilientag(tag) {
+  var f = eigeneFestlegung(tag);
+  return f ? f.aktiv : istAutoFamilientag(tag);
+}
+
+// Alle Familientage ab heute (Standard: die nächsten 14 Tage)
+function familientage(anzahlTage) {
+  var tage = [];
+  for (var i = 0; i < (anzahlTage || PLAN_TAGE); i++) {
+    var tag = tagPlus(i);
+    if (istFamilientag(tag)) tage.push(tag);
+  }
+  return tage;
+}
+
+function tagKurz(tag) {                               // "Sa 12.12."
+  return WOCHENTAG_KURZ[tag.getDay()] + ' ' + tag.getDate() + '.' + (tag.getMonth() + 1) + '.';
+}
+
 // =====================================================================
 // Laden und Anzeigen
 // =====================================================================
 
 async function ladeEssen() {
-  var wochenende = aktuellesWochenende();
-  var ab = new Date(wochenende[0].getTime());
-  ab.setDate(ab.getDate() - 21);                      // 3 Wochen zurück, für Abwechslung
-
   try {
     var ergebnisse = await mitZeitlimit(Promise.all([
       db.from('gerichte').select('*').order('name', { ascending: true }),
-      db.from('essensplan').select('*').gte('datum', datumText(ab)).lte('datum', datumText(wochenende[1]))
+      db.from('essensplan').select('*').gte('datum', datumText(tagPlus(-21))).lte('datum', datumText(tagPlus(PLAN_TAGE))),
+      db.from('essenstage').select('*').gte('datum', datumText(tagPlus(-1)))
     ]));
-    if (ergebnisse[0].error || ergebnisse[1].error) throw ergebnisse[0].error || ergebnisse[1].error;
+    for (var i = 0; i < 3; i++) if (ergebnisse[i].error) throw ergebnisse[i].error;
     gerichte = ergebnisse[0].data;
     essensplan = ergebnisse[1].data;
+    essenstage = ergebnisse[2].data;
     essenGeladen = true;
   } catch (fehler) {
     console.log('Fehler beim Laden des Essensplans:', fehler);
   }
   zeichneEssen();
   if (editorSlot) zeichneGerichte();
+  if (typeof zeichneGerichteVerwaltung === 'function') zeichneGerichteVerwaltung();
+  if (!el('familientage-editor').hidden) zeichneFamilientageAuswahl();
 }
 
 function zeichneEssen() {
   var liste = el('essen-liste');
   if (!liste) return;
-  var wochenende = aktuellesWochenende();
-  var sa = wochenende[0], so = wochenende[1];
-
-  el('essen-zusatz').textContent = sa.getDate() + '.–' + so.getDate() + '. ' + MONAT_KURZ[so.getMonth()];
   liste.innerHTML = '';
   if (!essenGeladen) return;
 
+  var tage = familientage();
+  el('essen-zusatz').textContent = tage.length + (tage.length === 1 ? ' Familientag' : ' Familientage') + ' in 14 Tagen';
+
+  if (tage.length === 0) {
+    var leer = document.createElement('li');
+    leer.className = 'leer';
+    leer.textContent = 'In den nächsten 14 Tagen ist kein Familientag markiert. Unter „Familientage“ könnt ihr Tage hinzufügen.';
+    liste.appendChild(leer);
+  }
+
   var luecken = 0;
-  wochenende.forEach(function (tag) {
+  tage.forEach(function (tag) {
+    var zeile = document.createElement('li');
+    zeile.className = 'essen-zeile';
+
+    var kopf = document.createElement('div');
+    kopf.className = 'essen-tag-kopf';
+    var name = document.createElement('span');
+    name.className = 'essen-tag-name';
+    name.textContent = WOCHENTAG_KURZ[tag.getDay()];
+    var datum = document.createElement('span');
+    datum.className = 'essen-tag-datum';
+    datum.textContent = tag.getDate() + '. ' + MONAT_KURZ[tag.getMonth()];
+    kopf.appendChild(name);
+    kopf.appendChild(datum);
+    var grund = feiertagAm(tag) || (eigeneFestlegung(tag) ? 'Familientag' : '') || ferienAm(tag);
+    if (grund) {
+      var etikett = document.createElement('span');
+      etikett.className = 'essen-tag-grund';
+      etikett.textContent = grund;
+      kopf.appendChild(etikett);
+    }
+    zeile.appendChild(kopf);
+
     ['mittag', 'abend'].forEach(function (mahlzeit) {
       var eintrag = planEintrag(datumText(tag), mahlzeit);
       if (!eintrag) luecken++;
@@ -80,52 +154,61 @@ function zeichneEssen() {
       var knopf = document.createElement('button');
       knopf.type = 'button';
       knopf.className = 'mahlzeit' + (eintrag ? '' : ' mahlzeit-leer');
-
       var wann = document.createElement('span');
       wann.className = 'mahlzeit-wann';
-      wann.textContent = WOCHENTAG_KURZ[tag.getDay()] + ' ' + MAHLZEIT_NAME[mahlzeit];
-
+      wann.textContent = MAHLZEIT_NAME[mahlzeit];
       var was = document.createElement('span');
       was.className = 'mahlzeit-was';
       was.textContent = eintrag ? eintrag.gericht : '+ eintragen';
-
       knopf.appendChild(wann);
       knopf.appendChild(was);
       knopf.addEventListener('click', function () { oeffneEditor(datumText(tag), mahlzeit, tag); });
-
-      var zeile = document.createElement('li');
       zeile.appendChild(knopf);
-      liste.appendChild(zeile);
     });
+
+    liste.appendChild(zeile);
   });
 
   el('luecken-fuellen').hidden = luecken === 0 || gerichte.length === 0;
   heuteEssen();                         // Dashboard mitziehen
-  if (typeof zeichneWoche === 'function') zeichneWoche();     // Essen am Wochenende in der Wochenübersicht
+  if (typeof zeichneWoche === 'function') zeichneWoche();
 }
 
 // =====================================================================
 // Vorschläge
 // =====================================================================
 
-// Wählt zufällig ein Gericht, das an diesem Wochenende und in den
-// letzten 3 Wochen noch nicht dran war (wenn möglich)
-function vorschlag(zusaetzlichAusschliessen) {
+// Wählt zufällig eines der Gerichte, die im Plan (inkl. der letzten 3 Wochen) am seltensten
+// vorkommen – so gibt es möglichst viel Abwechslung, auch wenn es wenige Lieblingsgerichte gibt
+// vermeiden: Gerichte, die auf keinen Fall gewählt werden sollen (z. B. die andere Mahlzeit am selben Tag)
+function vorschlag(zusaetzlichAusschliessen, vermeiden) {
   if (gerichte.length === 0) return null;
   var schonDa = essensplan.map(function (e) { return e.gericht.toLowerCase(); })
     .concat((zusaetzlichAusschliessen || []).map(function (n) { return n.toLowerCase(); }));
 
-  var kandidaten = gerichte.filter(function (g) { return schonDa.indexOf(g.name.toLowerCase()) === -1; });
-  if (kandidaten.length === 0) kandidaten = gerichte;      // alles schon mal dran: dann eben trotzdem
+  function anzahl(g) {
+    return schonDa.filter(function (n) { return n === g.name.toLowerCase(); }).length;
+  }
+  var tabu = (vermeiden || []).map(function (n) { return n.toLowerCase(); });
+  var auswahl = gerichte.filter(function (g) { return tabu.indexOf(g.name.toLowerCase()) === -1; });
+  if (auswahl.length === 0) auswahl = gerichte;
+  var wenigste = Math.min.apply(null, auswahl.map(anzahl));
+  var kandidaten = auswahl.filter(function (g) { return anzahl(g) === wenigste; });
   return kandidaten[Math.floor(Math.random() * kandidaten.length)].name;
 }
 
 async function lueckenFuellen() {
   var neu = [];
-  aktuellesWochenende().forEach(function (tag) {
+  familientage().forEach(function (tag) {
     ['mittag', 'abend'].forEach(function (mahlzeit) {
       if (!planEintrag(datumText(tag), mahlzeit)) {
-        var name = vorschlag(neu.map(function (n) { return n.gericht; }));
+        // Nicht zweimal dasselbe an einem Tag
+        var amTag = ['mittag', 'abend'].map(function (m) {
+          var e = planEintrag(datumText(tag), m);
+          var n = neu.filter(function (x) { return x.datum === datumText(tag) && x.mahlzeit === m; })[0];
+          return e ? e.gericht : (n ? n.gericht : '');
+        }).filter(Boolean);
+        var name = vorschlag(neu.map(function (n) { return n.gericht; }), amTag);
         if (name) neu.push({ datum: datumText(tag), mahlzeit: mahlzeit, gericht: name });
       }
     });
@@ -140,6 +223,85 @@ async function lueckenFuellen() {
     return;
   }
   ladeEssen();
+}
+
+// =====================================================================
+// Familientage festlegen (Kalender für 3 Wochen, nur die nächsten 14 Tage antippbar)
+// =====================================================================
+
+function oeffneFamilientage() {
+  zeichneFamilientageAuswahl();
+  el('familientage-editor').hidden = false;
+}
+
+function schliesseFamilientage() {
+  el('familientage-editor').hidden = true;
+}
+
+function zeichneFamilientageAuswahl() {
+  var raster = el('familientage-raster');
+  raster.innerHTML = '';
+  ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].forEach(function (n) {
+    var k = document.createElement('div');
+    k.className = 'ft-kopf';
+    k.textContent = n;
+    raster.appendChild(k);
+  });
+
+  var heute = tagPlus(0);
+  var montag = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate() - ((heute.getDay() + 6) % 7));
+  var letzter = tagPlus(PLAN_TAGE - 1);
+
+  for (var i = 0; i < 21; i++) {
+    (function (tag) {
+      var waehlbar = tag >= heute && tag <= letzter;
+      var zelle = document.createElement('button');
+      zelle.type = 'button';
+      var an = istFamilientag(tag);
+      zelle.className = 'ft-tag' + (an ? ' ft-an' : '') + (waehlbar ? '' : ' ft-aus')
+        + (eigeneFestlegung(tag) ? ' ft-eigen' : '');
+      zelle.disabled = !waehlbar;
+
+      var nr = document.createElement('span');
+      nr.className = 'ft-nr';
+      nr.textContent = tag.getDate() + '.';
+      zelle.appendChild(nr);
+
+      var info = feiertagAm(tag) ? 'Feiertag' : (ferienAm(tag) ? 'Ferien' : '');
+      if (info) {
+        var hinweis = document.createElement('span');
+        hinweis.className = 'ft-info';
+        hinweis.textContent = info;
+        zelle.appendChild(hinweis);
+      }
+      zelle.addEventListener('click', function () { familientagUmschalten(tag); });
+      raster.appendChild(zelle);
+    })(new Date(montag.getFullYear(), montag.getMonth(), montag.getDate() + i));
+  }
+}
+
+async function familientagUmschalten(tag) {
+  var wunsch = !istFamilientag(tag);
+  var text = datumText(tag);
+  var vorher = essenstage.slice();
+
+  // Entspricht der Wunsch dem Automatik-Wert, braucht es keine eigene Festlegung mehr
+  essenstage = essenstage.filter(function (e) { return e.datum !== text; });
+  if (wunsch !== istAutoFamilientag(tag)) essenstage.push({ datum: text, aktiv: wunsch });
+  zeichneFamilientageAuswahl();
+  zeichneEssen();
+
+  var geklappt = await speichere(function () {
+    return wunsch === istAutoFamilientag(tag)
+      ? db.from('essenstage').delete().eq('datum', text)
+      : db.from('essenstage').upsert({ datum: text, aktiv: wunsch }, { onConflict: 'datum' });
+  });
+  if (!geklappt) {
+    essenstage = vorher;
+    zeichneFamilientageAuswahl();
+    zeichneEssen();
+    zeigeHinweis('Nicht gespeichert – keine Internetverbindung?', 'fehler', 'familientage-hinweis');
+  }
 }
 
 // =====================================================================
@@ -190,11 +352,11 @@ function zeichneGerichte() {
   gerichte.forEach(function (g) {
     var chip = document.createElement('button');
     chip.type = 'button';
-    chip.className = 'chip' + (gerichteBearbeiten ? ' chip-loeschen' : '');
-    chip.textContent = gerichteBearbeiten ? '✕  ' + g.name : g.name;
+    chip.className = 'chip' + (gerichteBearbeiten ? ' chip-bearbeiten' : '');
+    chip.textContent = gerichteBearbeiten ? '✎  ' + g.name : g.name;
     chip.addEventListener('click', function () {
       editorAktivitaet();
-      if (gerichteBearbeiten) gerichtLoeschen(g);
+      if (gerichteBearbeiten) oeffneGericht(g);          // Name, Zutaten, Löschen
       else mahlzeitSpeichern(g.name);
     });
     box.appendChild(chip);
@@ -242,22 +404,10 @@ async function mahlzeitLeeren() {
   ladeEssen();
 }
 
-async function gerichtLoeschen(gericht) {
-  var geklappt = await speichere(function () {
-    return db.from('gerichte').delete().eq('id', gericht.id);
-  });
-  if (!geklappt) {
-    zeigeHinweis('Nicht gelöscht – keine Internetverbindung?', 'fehler', 'essen-hinweis');
-    return;
-  }
-  gerichte = gerichte.filter(function (g) { return g.id !== gericht.id; });
-  zeichneGerichte();
-  zeichneEssen();
-}
-
 function wuerfeln() {
   editorAktivitaet();
-  var name = vorschlag([el('essen-eingabe').value]);
+  var andere = editorSlot ? planEintrag(editorSlot.datum, editorSlot.mahlzeit === 'mittag' ? 'abend' : 'mittag') : null;
+  var name = vorschlag([], [el('essen-eingabe').value].concat(andere ? [andere.gericht] : []));
   if (!name) {
     zeigeHinweis('Erst ein paar Lieblingsgerichte eintragen', 'info', 'essen-hinweis');
     return;
@@ -286,8 +436,14 @@ function richteEssenEin() {
   });
   el('essen-eingabe').addEventListener('input', editorAktivitaet);
 
-  // Tippen auf den abgedunkelten Hintergrund schließt den Editor
+  el('familientage-oeffnen').addEventListener('click', oeffneFamilientage);
+  el('familientage-schliessen').addEventListener('click', schliesseFamilientage);
+
+  // Tippen auf den abgedunkelten Hintergrund schließt das jeweilige Fenster
   el('essen-editor').addEventListener('click', function (ereignis) {
     if (ereignis.target === el('essen-editor')) schliesseEditor();
+  });
+  el('familientage-editor').addEventListener('click', function (ereignis) {
+    if (ereignis.target === el('familientage-editor')) schliesseFamilientage();
   });
 }

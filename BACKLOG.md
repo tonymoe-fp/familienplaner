@@ -1,6 +1,6 @@
 # Familienplaner – Backlog
 
-Stand: 8. Dezember 2026 · App-Version 1.7.0 · Familientest läuft bis ca. 17. Dezember
+Stand: 8. Dezember 2026 · App-Version 1.8.0 · Familientest läuft bis ca. 17. Dezember
 
 Priorisierung erfolgt **nach dem Familientest** anhand der Beobachtungen.
 Aufwand: S = klein (ein Abend), M = mittel (2–3 Etappen), L = groß.
@@ -37,8 +37,8 @@ Aufwand: S = klein (ein Abend), M = mittel (2–3 Etappen), L = groß.
 
 | # | Feature | Nutzen | Aufwand | Notizen |
 |---|---|---|---|---|
-| E1 | **Familientage im Essensplan** | hoch | M | Wochenenden + Feiertage (vorhanden) + Ferien (Schulkalender) + manuell markierte Tage. |
-| E2 | **Zutaten → Einkaufsliste mit Abhakliste** | hoch | M | Zutaten ohne Mengen; vor dem Übernehmen abwählen, was da ist. |
+| E1 | ✅ **Familientage im Essensplan** (v1.8.0) | hoch | M | Wochenenden + Feiertage (vorhanden) + Ferien (Schulkalender) + manuell markierte Tage. |
+| E2 | ✅ **Zutaten → Einkaufsliste mit Abhakliste** (v1.8.0) | hoch | M | Zutaten ohne Mengen; vor dem Übernehmen abwählen, was da ist. |
 | E3 | **KI-Vorschläge, auch für Zutatenlisten** | mittel | M | Braucht separates Claude-Console-Konto (API, Prepaid) – Claude Pro reicht nicht. |
 
 ## Weitere Ideen (aus Wettbewerbsanalyse, zu bewerten)
@@ -66,5 +66,5 @@ Eigene Logins pro Person – erhöht Aufwand und Pflege stark; „wer" wird stat
 3. ✅ **F3 Zuständigkeiten** (v1.5.0)
 4. ✅ **K2 Wochenübersicht** (v1.7.0; K1 Kalender pro Person später)
 5. ✅ **R1 Routinen** + **F4 Kinder-Visualisierung** (v1.6.0)
-6. **E1–E3 Essen**
+6. ✅ **E1–E2 Essen** (v1.8.0) · **E3 KI-Vorschläge** offen
 7. Weitere Ideen je nach Testergebnis

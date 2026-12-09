@@ -124,7 +124,7 @@
 
     <section class="karte karte-essen heute-essen-karte">
       <div class="karte-kopf">
-        <h2>Wochenende <span id="heute-essen-zusatz" class="titel-zusatz"></span></h2>
+        <h2>Essen <span id="heute-essen-zusatz" class="titel-zusatz"></span></h2>
         <button class="knopf-leise" type="button" data-ziel="essen">Plan →</button>
       </div>
       <div id="heute-essen"></div>
@@ -199,8 +199,13 @@
   <main class="seite seite-einzeln seite-essen" data-seite="essen" hidden>
     <section class="karte karte-essen">
       <div class="karte-kopf">
-        <h2 id="essen-titel">Wochenende <span id="essen-zusatz" class="titel-zusatz"></span></h2>
-        <button id="luecken-fuellen" class="knopf-leise" type="button" hidden aria-label="Leere Mahlzeiten mit Vorschlägen füllen"><svg class="ikon ikon-klein"><use href="#i-wuerfel"/></svg> Füllen</button>
+        <h2 id="essen-titel">Essensplan <span id="essen-zusatz" class="titel-zusatz"></span></h2>
+      </div>
+      <div class="aktionen-reihe">
+        <button id="familientage-oeffnen" class="knopf-zweit" type="button"><svg class="ikon ikon-klein"><use href="#i-kal"/></svg> Familientage</button>
+        <button id="zutaten-oeffnen" class="knopf-zweit" type="button"><svg class="ikon ikon-klein"><use href="#i-korb"/></svg> Zutaten einkaufen</button>
+        <button id="gerichte-oeffnen" class="knopf-zweit" type="button"><svg class="ikon ikon-klein"><use href="#i-essen"/></svg> Gerichte &amp; Zutaten</button>
+        <button id="luecken-fuellen" class="knopf-zweit" type="button" hidden><svg class="ikon ikon-klein"><use href="#i-wuerfel"/></svg> Lücken füllen</button>
       </div>
       <p id="essen-karten-hinweis" class="hinweis"></p>
       <ul id="essen-liste" class="liste"></ul>
@@ -369,6 +374,76 @@
     </div>
   </div>
 
+  <!-- Familientage festlegen -->
+  <div id="familientage-editor" class="overlay" hidden>
+    <div class="editor-box">
+      <div class="karte-kopf">
+        <h2>Familientage</h2>
+        <button id="familientage-schliessen" class="knopf-leise" type="button">Fertig</button>
+      </div>
+      <p class="einstellung-info">An welchen Tagen esst ihr alle zusammen zu Hause? Wochenenden und Feiertage sind automatisch markiert. Tippt Tage an oder ab – z. B. Urlaub, Brückentage oder ein Wochenende auswärts.</p>
+      <div id="familientage-raster" class="ft-raster"></div>
+      <p class="einstellung-info abstand-oben"><span class="ft-legende ft-an"></span> Familientag &nbsp; <span class="ft-legende ft-eigen-legende"></span> selbst festgelegt &nbsp; „Ferien“ = laut Schulkalender (nur Hinweis)</p>
+      <p id="familientage-hinweis" class="hinweis"></p>
+    </div>
+  </div>
+
+  <!-- Gerichte & Zutaten: Übersicht -->
+  <div id="gerichte-verwaltung" class="overlay" hidden>
+    <div class="editor-box">
+      <div class="karte-kopf">
+        <h2>Gerichte &amp; Zutaten</h2>
+        <button id="gerichte-verwaltung-schliessen" class="knopf-leise" type="button">Schließen</button>
+      </div>
+      <ul id="gerichte-verwaltung-liste" class="familie-liste"></ul>
+      <div class="editor-aktionen abstand-oben">
+        <button id="gericht-neu" class="knopf-zweit" type="button">+ Gericht hinzufügen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ein Gericht bearbeiten (liegt über anderen Fenstern) -->
+  <div id="gericht-editor" class="overlay overlay-oben" hidden>
+    <div class="editor-box">
+      <div class="karte-kopf">
+        <h2 id="gericht-titel">Gericht bearbeiten</h2>
+        <button id="gericht-zurueck" class="knopf-leise" type="button">Zurück</button>
+      </div>
+      <input id="gericht-name" type="text" maxlength="60" placeholder="Name des Gerichts" aria-label="Name des Gerichts" class="feld-voll">
+      <p id="gericht-hinweis" class="hinweis"></p>
+      <h3>Zutaten</h3>
+      <div id="gericht-zutaten" class="chips"></div>
+      <form id="zutat-form" class="eingabe abstand-oben" autocomplete="off">
+        <input id="zutat-eingabe" type="text" maxlength="60" placeholder="Zutat, z. B. Hackfleisch (mehrere mit Komma)" enterkeyhint="done" aria-label="Zutat">
+        <button type="submit" class="knopf-plus" aria-label="Zutat hinzufügen">+</button>
+      </form>
+      <div class="editor-aktionen abstand-oben">
+        <button id="gericht-speichern" class="knopf-haupt knopf-klein" type="button">Speichern</button>
+        <button id="gericht-loeschen" class="knopf-zweit knopf-warnung" type="button">Gericht löschen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zutaten einkaufen: Abhakliste -->
+  <div id="zutaten-einkauf" class="overlay" hidden>
+    <div class="editor-box">
+      <div class="karte-kopf">
+        <h2>Zutaten einkaufen</h2>
+        <button id="zutaten-schliessen" class="knopf-leise" type="button">Schließen</button>
+      </div>
+      <p class="einstellung-info">Alles aus dem Essensplan der nächsten 14 Tage. Tippt ab, was ihr schon zu Hause habt.</p>
+      <ul id="zutaten-liste" class="familie-liste"></ul>
+      <div id="zutaten-ohne-bereich" hidden>
+        <h3>Noch ohne Zutaten – jetzt nachtragen?</h3>
+        <div id="zutaten-ohne" class="chips"></div>
+      </div>
+      <p id="zutaten-hinweis" class="hinweis abstand-oben"></p>
+      <div class="editor-aktionen">
+        <button id="zutaten-uebernehmen" class="knopf-haupt knopf-klein" type="button">Auf die Einkaufsliste</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Einstellungen für dieses Gerät -->
   <div id="einstellungen" class="overlay" hidden>
     <div class="editor-box">
@@ -434,6 +509,7 @@
   <script src="dashboard.js"></script>
   <script src="routinen.js"></script>
   <script src="woche.js"></script>
+  <script src="zutaten.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
