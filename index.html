@@ -14,26 +14,84 @@
 
   <link rel="stylesheet" href="style.css">
 </head>
-<body class="hg-mint">
+<body>
 
-  <header class="kopf">
-    <div id="uhr" class="uhr">--:--</div>
-    <div class="kopf-rechts">
+  <!-- Linien-Symbole (einmal definiert, überall per <use> eingesetzt) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-haus" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
+    <symbol id="i-kal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-auf" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/></symbol>
+    <symbol id="i-korb" viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h11l2.1-8H6.4"/><circle cx="9.5" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></symbol>
+    <symbol id="i-essen" viewBox="0 0 24 24"><path d="M6 3v7a2 2 0 0 0 4 0V3M8 12v9M17 21V3c-2.2 0-3.5 2.5-3.5 6s1.3 4.5 3.5 4.5"/></symbol>
+    <symbol id="i-torte" viewBox="0 0 24 24"><path d="M4 21h16v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8z"/><path d="M4 15.5c1.5 1 3 1 4 0s2.5-1 4 0 2.5 1 4 0 2.5-1 4 0M12 11V7"/><path d="M12 3.5c.8.8.8 2 0 2.5-.8-.5-.8-1.7 0-2.5z"/></symbol>
+    <symbol id="i-wuerfel" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/></symbol>
+    <symbol id="i-zahnrad" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol>
+    <symbol id="w-sonne" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></symbol>
+    <symbol id="w-sonne-wolke" viewBox="0 0 24 24"><path d="M9 4v1.5M3.5 9.5H5M5.2 5.7l1 1M14 6.2l-1 1"/><path d="M6.6 11.4A3.5 3.5 0 1 1 12.5 8"/><path d="M8 20h9a4 4 0 0 0 .4-8 5 5 0 0 0-9.6 1.2A3.4 3.4 0 0 0 8 20z"/></symbol>
+    <symbol id="w-wolke" viewBox="0 0 24 24"><path d="M7 19h10a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.4 1.6A3.8 3.8 0 0 0 7 19z"/></symbol>
+    <symbol id="w-regen" viewBox="0 0 24 24"><path d="M7 15h10a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.4 1.6A3.8 3.8 0 0 0 7 15z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/></symbol>
+    <symbol id="w-schnee" viewBox="0 0 24 24"><path d="M7 14h10a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.4 1.6A3.8 3.8 0 0 0 7 14z"/><path d="M8 18h.01M12 17h.01M16 18h.01M10 21h.01M14 21h.01"/></symbol>
+    <symbol id="w-nebel" viewBox="0 0 24 24"><path d="M4 9h16M3 13h18M5 17h14M7 21h10"/></symbol>
+    <symbol id="w-gewitter" viewBox="0 0 24 24"><path d="M7 15h10a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.4 1.6A3.8 3.8 0 0 0 7 15z"/><path d="M12.5 13l-2.5 4h3l-2 4"/></symbol>
+  </svg>
+
+  <!-- Seitenleiste: Uhr, Wetter, Navigation, Familie -->
+  <aside class="leiste">
+    <div class="leiste-kopf">
+      <div id="uhr" class="uhr">--:--</div>
       <div id="datum" class="datum"></div>
-      <div id="wetter" class="wetter" hidden>
-        <span id="wetter-heute" class="wetter-jetzt"></span>
-        <span id="wetter-heute-details"></span>
-        <span id="wetter-morgen" class="wetter-morgen"></span>
-        <div id="wetter-tipp" class="wetter-tipp"></div>
+    </div>
+    <div id="wetter" class="wetter" hidden>
+      <div id="wetter-heute" class="wetter-jetzt"></div>
+      <div id="wetter-heute-details" class="wetter-zeile"></div>
+      <div id="wetter-morgen" class="wetter-zeile"></div>
+      <div id="wetter-tipp" class="wetter-tipp"></div>
+    </div>
+    <nav class="navigation" aria-label="Bereiche">
+      <button class="nav-knopf" type="button" data-ziel="heute"><svg class="ikon"><use href="#i-haus"/></svg><span class="nav-text">Heute</span></button>
+      <button class="nav-knopf" type="button" data-ziel="termine"><svg class="ikon"><use href="#i-kal"/></svg><span class="nav-text">Termine</span></button>
+      <button class="nav-knopf" type="button" data-ziel="aufgaben"><svg class="ikon"><use href="#i-auf"/></svg><span class="nav-text">Aufgaben</span><span class="abzeichen" hidden></span></button>
+      <button class="nav-knopf" type="button" data-ziel="einkauf"><svg class="ikon"><use href="#i-korb"/></svg><span class="nav-text">Einkauf</span><span class="abzeichen" hidden></span></button>
+      <button class="nav-knopf" type="button" data-ziel="essen"><svg class="ikon"><use href="#i-essen"/></svg><span class="nav-text">Essen</span><span class="abzeichen" hidden></span></button>
+    </nav>
+    <div class="leiste-fuss">
+      <button id="leiste-familie" class="leiste-familie" type="button" aria-label="Familie öffnen">
+        <span class="leiste-titel">Familie</span>
+        <span id="leiste-avatare" class="avatare"></span>
+      </button>
+      <div class="leiste-links">
+        <button id="sicherung-faellig" class="knopf-link knopf-warnung" type="button" hidden>Sicherung fällig</button>
+        <button id="einstellungen-oeffnen" class="knopf-link leiste-einstellungen" type="button" aria-label="Einstellungen"><svg class="ikon"><use href="#i-zahnrad"/></svg></button>
       </div>
     </div>
-  </header>
+  </aside>
+
+  <div class="haupt">
 
   <!-- Startseite "Heute": das Wichtigste auf einen Blick -->
   <main class="seite seite-heute" data-seite="heute">
+    <div class="kacheln">
+      <button class="kachel kachel-senf" type="button" data-ziel="termine">
+        <span class="kachel-zahl" id="kachel-termine">–</span><span class="kachel-text">Termine heute</span>
+        <svg class="ikon kachel-deko"><use href="#i-kal"/></svg>
+      </button>
+      <button class="kachel kachel-dunkel kachel-ring" type="button" data-ziel="aufgaben">
+        <span class="kachel-inhalt"><span class="kachel-zahl" id="kachel-geschafft">–</span><span class="kachel-text" id="kachel-geschafft-text">heute geschafft</span></span>
+        <span class="ring" id="kachel-ring"><span class="ring-innen"></span></span>
+      </button>
+      <button class="kachel kachel-dunkel" type="button" data-ziel="einkauf">
+        <span class="kachel-zahl" id="kachel-einkauf">–</span><span class="kachel-text">Dinge einkaufen</span>
+        <svg class="ikon kachel-deko"><use href="#i-korb"/></svg>
+      </button>
+      <button class="kachel kachel-hell" type="button" id="kachel-countdown" data-ziel="termine">
+        <span class="kachel-zahl" id="kachel-countdown-zahl">–</span><span class="kachel-text" id="kachel-countdown-text"></span>
+        <svg class="ikon kachel-deko" id="kachel-countdown-ikon"><use href="#i-torte"/></svg>
+      </button>
+    </div>
+    <div class="raster-heute">
     <section class="karte karte-termine heute-termine-karte">
       <div class="karte-kopf">
-        <h2><span class="karten-symbol" aria-hidden="true">📅</span>Termine</h2>
+        <h2>Termine</h2>
         <span id="heute-termine-stand" class="stand"></span>
       </div>
       <ul id="heute-termine" class="liste"></ul>
@@ -41,7 +99,7 @@
 
     <section class="karte karte-aufgaben heute-aufgaben-karte">
       <div class="karte-kopf">
-        <h2><span class="karten-symbol" aria-hidden="true">📝</span>Aufgaben</h2>
+        <h2>Aufgaben</h2>
         <button id="heute-aufgabe-neu" class="knopf-leise" type="button">+ Neu</button>
       </div>
       <p id="heute-aufgaben-hinweis" class="hinweis"></p>
@@ -50,7 +108,7 @@
 
     <section class="karte karte-einkauf heute-einkauf-karte">
       <div class="karte-kopf">
-        <h2><span class="karten-symbol" aria-hidden="true">🛒</span>Einkauf <span id="heute-einkauf-zusatz" class="titel-zusatz"></span></h2>
+        <h2>Einkauf <span id="heute-einkauf-zusatz" class="titel-zusatz"></span></h2>
         <button class="knopf-leise" type="button" data-ziel="einkauf">Liste →</button>
       </div>
       <form id="heute-einkauf-form" class="eingabe" autocomplete="off">
@@ -64,18 +122,19 @@
 
     <section class="karte karte-essen heute-essen-karte">
       <div class="karte-kopf">
-        <h2><span class="karten-symbol" aria-hidden="true">🍝</span>Wochenende <span id="heute-essen-zusatz" class="titel-zusatz"></span></h2>
+        <h2>Wochenende <span id="heute-essen-zusatz" class="titel-zusatz"></span></h2>
         <button class="knopf-leise" type="button" data-ziel="essen">Plan →</button>
       </div>
       <div id="heute-essen"></div>
     </section>
+    </div>
   </main>
 
   <!-- Unterseiten -->
   <main class="seite seite-einzeln seite-termine" data-seite="termine" hidden>
     <section class="karte karte-termine">
       <div class="karte-kopf">
-        <h2><span class="karten-symbol" aria-hidden="true">📅</span>Termine</h2>
+        <h2>Termine</h2>
         <span id="termine-stand" class="stand"></span>
       </div>
       <ul id="termine-liste" class="liste"></ul>
@@ -85,7 +144,7 @@
   <main class="seite seite-einzeln seite-aufgaben" data-seite="aufgaben" hidden>
     <section class="karte karte-aufgaben">
       <div class="karte-kopf">
-        <h2><span class="karten-symbol" aria-hidden="true">📝</span>Aufgaben <span id="aufgaben-zusatz" class="titel-zusatz"></span></h2>
+        <h2>Aufgaben <span id="aufgaben-zusatz" class="titel-zusatz"></span></h2>
         <button id="aufgabe-neu" class="knopf-leise" type="button">+ Neu</button>
       </div>
       <p id="aufgaben-karten-hinweis" class="hinweis"></p>
@@ -96,7 +155,7 @@
   <main class="seite seite-einzeln seite-einkauf" data-seite="einkauf" hidden>
     <section class="karte karte-einkauf">
       <div class="karte-kopf">
-        <h2><span class="karten-symbol" aria-hidden="true">🛒</span>Einkauf</h2>
+        <h2>Einkauf</h2>
         <button id="aufraeumen" class="knopf-leise" type="button" hidden>Abgehakte löschen</button>
       </div>
       <form id="einkauf-form" class="eingabe" autocomplete="off">
@@ -113,8 +172,8 @@
   <main class="seite seite-einzeln seite-essen" data-seite="essen" hidden>
     <section class="karte karte-essen">
       <div class="karte-kopf">
-        <h2 id="essen-titel"><span class="karten-symbol" aria-hidden="true">🍝</span>Wochenende <span id="essen-zusatz" class="titel-zusatz"></span></h2>
-        <button id="luecken-fuellen" class="knopf-leise" type="button" hidden aria-label="Leere Mahlzeiten mit Vorschlägen füllen">🎲 Füllen</button>
+        <h2 id="essen-titel">Wochenende <span id="essen-zusatz" class="titel-zusatz"></span></h2>
+        <button id="luecken-fuellen" class="knopf-leise" type="button" hidden aria-label="Leere Mahlzeiten mit Vorschlägen füllen"><svg class="ikon ikon-klein"><use href="#i-wuerfel"/></svg> Füllen</button>
       </div>
       <p id="essen-karten-hinweis" class="hinweis"></p>
       <ul id="essen-liste" class="liste"></ul>
@@ -122,25 +181,17 @@
   </main>
 
   <!-- Navigation -->
-  <nav class="navigation" aria-label="Bereiche">
-    <button class="nav-knopf" type="button" data-ziel="heute"><span class="nav-symbol" aria-hidden="true">🏠</span><span class="nav-text">Heute</span></button>
-    <button class="nav-knopf" type="button" data-ziel="termine"><span class="nav-symbol" aria-hidden="true">📅</span><span class="nav-text">Termine</span></button>
-    <button class="nav-knopf" type="button" data-ziel="aufgaben"><span class="nav-symbol" aria-hidden="true">📝</span><span class="nav-text">Aufgaben</span><span class="abzeichen" hidden></span></button>
-    <button class="nav-knopf" type="button" data-ziel="einkauf"><span class="nav-symbol" aria-hidden="true">🛒</span><span class="nav-text">Einkauf</span><span class="abzeichen" hidden></span></button>
-    <button class="nav-knopf" type="button" data-ziel="essen"><span class="nav-symbol" aria-hidden="true">🍝</span><span class="nav-text">Essen</span><span class="abzeichen" hidden></span></button>
-  </nav>
 
   <footer class="fuss">
     <span id="version"></span>
     <span><span id="status"></span> · <a class="quelle" href="https://open-meteo.com/" target="_blank" rel="noopener">Wetter: Open-Meteo.com (CC BY 4.0)</a></span>
     <span>
       <span id="technik-check"></span>
-      <button id="sicherung-faellig" class="knopf-link knopf-warnung" type="button" hidden>Sicherung fällig</button>
       <button id="familie-oeffnen" class="knopf-link" type="button">Familie</button>
-      <button id="einstellungen-oeffnen" class="knopf-link" type="button">Einstellungen</button>
       <button id="abmelden" class="knopf-link" type="button" hidden>Abmelden</button>
     </span>
   </footer>
+  </div>
 
   <!-- Essen eintragen (öffnet sich beim Tippen auf eine Mahlzeit) -->
   <div id="essen-editor" class="overlay" hidden>
@@ -156,7 +207,7 @@
       </form>
       <p id="essen-hinweis" class="hinweis"></p>
       <div class="editor-aktionen">
-        <button id="essen-vorschlag" class="knopf-zweit" type="button">🎲 Würfeln</button>
+        <button id="essen-vorschlag" class="knopf-zweit" type="button"><svg class="ikon ikon-klein"><use href="#i-wuerfel"/></svg> Würfeln</button>
         <button id="essen-leeren" class="knopf-zweit" type="button">Leeren</button>
       </div>
       <div class="karte-kopf">

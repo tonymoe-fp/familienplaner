@@ -71,6 +71,7 @@ function setzeAbzeichen(ziel, anzahl, warnung) {
 // =====================================================================
 
 function heuteTermine() {
+  setTimeout(zeichneKacheln, 0);       // Kennzahlen oben mitziehen
   var liste = el('heute-termine');
   if (!liste) return;
   liste.innerHTML = '';
@@ -134,6 +135,7 @@ function heuteTermine() {
 // =====================================================================
 
 function heuteAufgaben() {
+  setTimeout(zeichneKacheln, 0);       // Kennzahlen oben mitziehen
   var liste = el('heute-aufgaben');
   if (!liste) return;
   liste.innerHTML = '';
@@ -178,6 +180,7 @@ function heuteAufgaben() {
 // =====================================================================
 
 function heuteEinkauf() {
+  setTimeout(zeichneKacheln, 0);       // Kennzahlen oben mitziehen
   var box = el('heute-einkauf');
   if (!box) return;
   var offen = einkaufListe.filter(function (e) { return !e.erledigt; });
@@ -194,6 +197,7 @@ function heuteEinkauf() {
 // =====================================================================
 
 function heuteEssen() {
+  setTimeout(zeichneKacheln, 0);       // Kennzahlen oben mitziehen
   var box = el('heute-essen');
   if (!box) return;
   box.innerHTML = '';
@@ -222,4 +226,60 @@ function heuteEssen() {
   el('heute-essen-zusatz').textContent = el('essen-zusatz').textContent;
   var bald = [0, 4, 5, 6].indexOf(new Date().getDay()) !== -1;   // Do–So: Planung wird wichtig
   setzeAbzeichen('essen', bald ? 4 - geplant : 0, false);
+}
+
+// =====================================================================
+// Kennzahl-Kacheln oben auf der Startseite
+// =====================================================================
+
+function zeichneKacheln() {
+  if (!el('kachel-termine')) return;
+  var jetzt = new Date();
+  var heute = new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate());
+  var morgen = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate() + 1);
+
+  // 1. Termine heute (inkl. Geburtstage und Feiertage)
+  el('kachel-termine').textContent = termineStand
+    ? termineFuerTag(termine.concat(geburtstagsTermine(1)), heute, morgen).length
+    : '–';
+
+  // 2. Heute geschafft: erledigt heute / (erledigt heute + offen heute fällig oder überfällig)
+  var erledigtHeute = aufgaben.filter(function (a) {
+    return a.erledigt && a.erledigt_am && new Date(a.erledigt_am) >= heute;
+  }).length;
+  var offenHeute = aufgaben.filter(function (a) {
+    return !a.erledigt && a.faellig && tageBis(a.faellig) <= 0;
+  }).length;
+  var gesamt = erledigtHeute + offenHeute;
+  var anteil = gesamt ? Math.round(erledigtHeute / gesamt * 100) : 100;
+  el('kachel-geschafft').textContent = gesamt ? erledigtHeute + '/' + gesamt : '✓';
+  el('kachel-geschafft-text').textContent = gesamt
+    ? (offenHeute ? 'heute geschafft' : 'alles geschafft!')
+    : 'heute nichts fällig';
+  el('kachel-ring').style.background =
+    'conic-gradient(var(--senf) 0 ' + anteil + '%, rgba(255, 255, 255, 0.18) ' + anteil + '% 100%)';
+
+  // 3. Einkauf
+  el('kachel-einkauf').textContent = einkaufListe.filter(function (e) { return !e.erledigt; }).length;
+
+  // 4. Countdown: nächster Geburtstag (bis 60 Tage), sonst Stand des Wochenendplans
+  var g = naechsterGeburtstagInfo(60);
+  var kachel = el('kachel-countdown');
+  if (g) {
+    el('kachel-countdown-zahl').textContent = g.tage === 0 ? 'Heute' : g.tage;
+    el('kachel-countdown-text').textContent = g.tage === 0
+      ? g.person.name + ' wird ' + g.alter + '!'
+      : (g.tage === 1 ? 'Tag' : 'Tage') + ' bis ' + g.person.name + ' ' + g.alter + ' wird';
+    kachel.setAttribute('data-ziel', 'termine');
+    el('kachel-countdown-ikon').innerHTML = '<use href="#i-torte"/>';
+  } else {
+    var geplant = 0;
+    aktuellesWochenende().forEach(function (tag) {
+      ['mittag', 'abend'].forEach(function (m) { if (planEintrag(datumText(tag), m)) geplant++; });
+    });
+    el('kachel-countdown-zahl').textContent = geplant + '/4';
+    el('kachel-countdown-text').textContent = 'Mahlzeiten fürs Wochenende geplant';
+    kachel.setAttribute('data-ziel', 'essen');
+    el('kachel-countdown-ikon').innerHTML = '<use href="#i-essen"/>';
+  }
 }

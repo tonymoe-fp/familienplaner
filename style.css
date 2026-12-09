@@ -1,30 +1,28 @@
-/* Familienplaner – Gestaltung "Glas" (Schritt A5)
-   Freundlich, farbig, mit Milchglas-Karten im Stil von Apples "Liquid Glass".
-   Ausgelegt auf iPad 9,7" quer (1024 x 768 Punkte), lesbar aus 1–2 m.
-   Ohne Glas-Effekt (Klasse "ohne-glas" am body) wird es einfach halbtransparent. */
+/* Familienplaner – Gestaltung "Waldgrün & Senf" (Version 1.4)
+   Dunkelgrüne Seitenleiste mit Uhr, Wetter, Navigation und Familie,
+   Kennzahl-Kacheln, weiße Karten, Senfgelb als Akzent, feine Linien-Symbole.
+   Ohne Weichzeichner-Effekte – schont das iPad von 2016.
+   Ausgelegt auf iPad 9,7" quer (1024 x 768 Punkte), lesbar aus 1–2 m. */
 
 :root {
-  --text: #2a2340;
-  --text-leise: #6f6889;
-  --linie: rgba(42, 35, 64, 0.08);
-
-  --glas: rgba(255, 255, 255, 0.52);
-  --glas-stark: rgba(255, 255, 255, 0.8);
-  --glas-rand: rgba(255, 255, 255, 0.75);
-  --schatten: 0 10px 30px rgba(70, 50, 120, 0.12);
-  --radius: 28px;
-
-  --blau: #3d7bfd;
-  --blau-dunkel: #2459c9;
-  --gruen: #1fa971;
-  --gruen-dunkel: #13744d;
-  --orange: #ff8a3d;
-  --orange-dunkel: #b4530f;
-  --rot: #d93a3f;
-  --lila: #8b5cf6;
-
-  --akzent: var(--blau);
-  --rund: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --hg: #e7edea;
+  --gruen: #3d524c;
+  --gruen-mittel: #57706a;
+  --gruen-hell: #e3ebe8;
+  --senf: #d3a43a;
+  --senf-hell: #f4e6c4;
+  --senf-dunkel: #7c5a12;
+  --rose-hell: #f6e0e6;
+  --rose-dunkel: #9b3557;
+  --karte: #ffffff;
+  --feld: #f5f8f7;
+  --text: #24302d;
+  --text-leise: #6f7c78;
+  --linie: rgba(36, 48, 45, 0.08);
+  --rot: #c4463a;
+  --schatten: 0 6px 20px rgba(36, 48, 45, 0.08);
+  --radius: 24px;
+  --akzent: var(--gruen-mittel);
 }
 
 * {
@@ -40,14 +38,15 @@ body {
 
 body {
   display: flex;
-  flex-direction: column;
+  gap: 16px;
   height: 100vh;
   height: 100dvh;
-  padding: 18px 22px 8px;
-  padding-top: max(18px, env(safe-area-inset-top));
+  padding: 16px;
+  padding-top: max(16px, env(safe-area-inset-top));
+  background: var(--hg);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
-  font-size: 20px;
+  font-size: 19px;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
@@ -58,186 +57,240 @@ body {
   display: none !important;
 }
 
-/* ---------- Hintergründe (farbige, weiche Flecken hinter dem Glas) ---------- */
-
-body,
-body.hg-pastell {
-  background:
-    radial-gradient(circle at 8% 12%, rgba(255, 150, 196, 0.55) 0, transparent 38%),
-    radial-gradient(circle at 92% 8%, rgba(120, 165, 255, 0.55) 0, transparent 42%),
-    radial-gradient(circle at 78% 92%, rgba(110, 220, 180, 0.5) 0, transparent 42%),
-    radial-gradient(circle at 18% 95%, rgba(255, 200, 120, 0.5) 0, transparent 40%),
-    radial-gradient(circle at 50% 50%, rgba(190, 160, 255, 0.35) 0, transparent 50%),
-    #f4f1fb;
+/* Linien-Symbole */
+svg.ikon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
 }
 
-body.hg-abendrot {
-  background:
-    radial-gradient(circle at 10% 10%, rgba(255, 160, 120, 0.6) 0, transparent 40%),
-    radial-gradient(circle at 90% 15%, rgba(255, 120, 170, 0.5) 0, transparent 42%),
-    radial-gradient(circle at 80% 90%, rgba(170, 130, 255, 0.5) 0, transparent 45%),
-    radial-gradient(circle at 15% 90%, rgba(255, 210, 120, 0.55) 0, transparent 40%),
-    #fbf0ec;
+svg.ikon-klein {
+  width: 18px;
+  height: 18px;
+  vertical-align: -3px;
 }
 
-body.hg-mint {
-  background:
-    radial-gradient(circle at 10% 15%, rgba(120, 225, 200, 0.55) 0, transparent 40%),
-    radial-gradient(circle at 90% 10%, rgba(140, 200, 255, 0.5) 0, transparent 42%),
-    radial-gradient(circle at 75% 90%, rgba(200, 240, 140, 0.5) 0, transparent 42%),
-    radial-gradient(circle at 15% 92%, rgba(255, 230, 140, 0.45) 0, transparent 40%),
-    #effaf6;
-}
+/* =====================================================================
+   Seitenleiste
+   ===================================================================== */
 
-/* ---------- Glas-Karten ---------- */
-
-.karte {
-  position: relative;
-  padding: 18px 22px;
-  overflow: hidden;
-  background: var(--glas);
-  -webkit-backdrop-filter: blur(22px) saturate(170%);
-  backdrop-filter: blur(22px) saturate(170%);
-  border: 1px solid var(--glas-rand);
-  border-radius: var(--radius);
-  box-shadow: var(--schatten), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-}
-
-/* Lichtkante oben – der typische "Glas"-Glanz */
-.karte::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 60px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  pointer-events: none;
-}
-
-.ohne-glas .karte,
-.ohne-glas .wetter,
-.ohne-glas .editor-box,
-.ohne-glas .overlay,
-.ohne-glas .login {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
-
-.ohne-glas .karte {
-  background: rgba(255, 255, 255, 0.82);
-}
-
-.karte h2 {
+.leiste {
+  flex: none;
   display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 12px;
-  font-family: var(--rund);
-  font-size: 25px;
-  font-weight: 700;
+  flex-direction: column;
+  width: 214px;
+  overflow: hidden;                 /* nie über den Bildschirmrand hinaus */
+  padding: 20px 0 14px;
+  background: var(--gruen);
+  border-radius: 28px;
+  color: #dfe8e4;
 }
 
-.karten-symbol {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  font-size: 20px;
-}
-
-.karte-termine .karten-symbol { background: rgba(61, 123, 253, 0.16); }
-.karte-einkauf .karten-symbol { background: rgba(31, 169, 113, 0.16); }
-.karte-essen .karten-symbol   { background: rgba(255, 138, 61, 0.18); }
-.karte-aufgaben .karten-symbol { background: rgba(139, 92, 246, 0.16); }
-.karte-aufgaben .knopf-leise   { color: #6d3fd6; }
-
-.titel-zusatz {
-  margin-left: 2px;
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--text-leise);
-}
-
-.karte-kopf {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-/* ---------- Kopfzeile ---------- */
-
-.kopf {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  margin-bottom: 12px;
+.leiste-kopf {
+  padding: 0 22px;
 }
 
 .uhr {
-  font-family: var(--rund);
-  font-size: 88px;
-  font-weight: 700;
-  line-height: 0.95;
+  font-size: 56px;
+  font-weight: 300;
+  line-height: 1;
   letter-spacing: -1px;
   font-variant-numeric: tabular-nums;
-}
-
-.kopf-rechts {
-  text-align: right;
+  color: #ffffff;
 }
 
 .datum {
-  font-family: var(--rund);
-  font-size: 28px;
-  font-weight: 600;
-  color: var(--text);
+  margin-top: 4px;
+  font-size: 16px;
+  color: #b9c8c3;
 }
 
-/* ---------- Wetter (Glas-Pille) ---------- */
-
+/* Wetter-Kasten */
 .wetter {
-  display: inline-block;
-  margin-top: 8px;
-  padding: 6px 16px;
-  font-size: 18px;
-  color: var(--text-leise);
-  background: var(--glas);
-  -webkit-backdrop-filter: blur(16px) saturate(170%);
-  backdrop-filter: blur(16px) saturate(170%);
-  border: 1px solid var(--glas-rand);
-  border-radius: 999px;
+  margin: 12px 14px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 14px;
+  line-height: 1.4;
+  color: #d6e1dd;
 }
 
 .wetter-jetzt {
-  font-family: var(--rund);
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--text);
-  margin-right: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
 }
 
-.wetter-morgen {
-  margin-left: 12px;
-  padding-left: 12px;
-  border-left: 1px solid var(--linie);
+.wetter-ikon {
+  width: 30px !important;
+  height: 30px !important;
+  color: var(--senf);
+}
+
+.wetter-grad {
+  font-size: 24px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.wetter-text {
+  font-size: 13px;
+  color: #b9c8c3;
+}
+
+.wetter-zeile {
+  white-space: pre-line;
 }
 
 .wetter-tipp {
-  margin-top: 6px;
-  font-size: 16px;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.3;
   font-weight: 600;
-  color: var(--lila);
+  color: var(--senf);
 }
 
 .quelle {
   color: inherit;
 }
 
-/* ---------- Seiten: Startseite "Heute" und Unterseiten ---------- */
+/* Navigation in der Leiste: aktive Seite als helle "Lasche" */
+.navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-knopf {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 46px;
+  margin-left: 14px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 23px 0 0 23px;
+  background: none;
+  color: #d6e1dd;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nav-knopf.aktiv {
+  background: var(--hg);
+  color: var(--gruen);
+}
+
+.abzeichen {
+  margin-left: auto;
+  margin-right: 6px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--senf);
+  color: #ffffff;
+  font-size: 12px;
+  line-height: 22px;
+  letter-spacing: 0;
+  text-align: center;
+}
+
+.abzeichen-warnung {
+  background: var(--rot);
+}
+
+/* Unten in der Leiste: Familie und Einstellungen */
+.leiste-fuss {
+  margin-top: auto;
+  padding: 0 18px;
+}
+
+.leiste-familie {
+  display: block;
+  width: 100%;
+  padding: 6px 4px;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.leiste-titel {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--senf);
+}
+
+.avatare {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.avatare-leer {
+  font-size: 15px;
+  color: #b9c8c3;
+}
+
+.avatar-leiste {
+  width: 40px !important;
+  height: 40px !important;
+  margin: 0 -8px 4px 0;
+  border: 3px solid var(--gruen);
+  font-size: 20px !important;
+  box-shadow: none !important;
+}
+
+.leiste-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.leiste-links .knopf-link {
+  padding: 4px;
+  color: #b9c8c3;
+  text-decoration: none;
+}
+
+.leiste-links .knopf-warnung {
+  color: #ffb4a8;
+}
+
+.leiste-einstellungen {
+  margin-left: auto;
+}
+
+/* =====================================================================
+   Hauptbereich und Seiten
+   ===================================================================== */
+
+.haupt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
 
 .seite {
   flex: 1;
@@ -246,35 +299,169 @@ body.hg-mint {
   gap: 16px;
 }
 
-.seite > .karte {
+.seite-heute {
   display: flex;
   flex-direction: column;
 }
 
-/* Startseite: oben groß Termine + Aufgaben (das Wichtigste), unten Einkauf + Essen */
-.seite-heute {
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1.55fr 1fr;
-}
-
-.heute-termine-karte  { grid-column: 1; grid-row: 1; }
-.heute-aufgaben-karte { grid-column: 2; grid-row: 1; }
-.heute-einkauf-karte  { grid-column: 1; grid-row: 2; }
-.heute-essen-karte    { grid-column: 2; grid-row: 2; }
-
-/* Hinweise im Dashboard nehmen nur Platz ein, wenn es etwas zu sagen gibt */
-.seite-heute .hinweis {
+.raster-heute {
+  flex: 1;
   min-height: 0;
-  margin: 0;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  grid-template-rows: 1.65fr 1fr;
+  gap: 16px;
 }
 
-/* Unterseiten: eine große Karte */
 .seite-einzeln {
   grid-template-columns: 1fr;
   grid-template-rows: 1fr;
 }
 
-/* Termine und Einkauf nutzen die Breite in zwei Spalten */
+/* Kennzahl-Kacheln */
+.kacheln {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.kachel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  overflow: hidden;
+  min-height: 92px;
+  padding: 14px 18px;
+  border: none;
+  border-radius: 22px;
+  background: var(--gruen-mittel);
+  box-shadow: var(--schatten);
+  color: #ffffff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kachel-senf   { background: var(--senf); }
+.kachel-dunkel { background: var(--gruen); }
+.kachel-hell   { background: var(--karte); color: var(--text); }
+
+.kachel-zahl {
+  position: relative;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.kachel-text {
+  position: relative;
+  font-size: 15px;
+  line-height: 1.25;
+  opacity: 0.92;
+}
+
+svg.kachel-deko {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  width: 52px;
+  height: 52px;
+  opacity: 0.22;
+}
+
+.kachel-ring {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kachel-inhalt {
+  display: flex;
+  flex-direction: column;
+}
+
+.ring {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.ring-innen {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--gruen);
+}
+
+/* Karten */
+.karte {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: 18px 22px;
+  background: var(--karte);
+  border-radius: var(--radius);
+  box-shadow: var(--schatten);
+}
+
+.karte h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.karte-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.karte-kopf h2,
+.karte-kopf .knopf-leise {
+  white-space: nowrap;
+}
+
+.titel-zusatz {
+  margin-left: 4px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-leise);
+}
+
+.titel-warnung {
+  color: var(--rot);
+  font-weight: 700;
+}
+
+.liste {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.leer,
+.platzhalter {
+  margin: 0;
+  padding: 8px 0;
+  color: var(--text-leise);
+}
+
+/* Unterseiten Termine und Einkauf nutzen zwei Spalten */
 .seite-termine .liste,
 .seite-einkauf #einkauf-liste {
   column-count: 2;
@@ -288,150 +475,29 @@ body.hg-mint {
   -webkit-column-break-inside: avoid;
 }
 
-.seite-termine .tag-heute {
-  margin: 0 0 14px;
+/* =====================================================================
+   Bedienelemente
+   ===================================================================== */
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* Kurzfassungen im Dashboard */
-.mehr-knopf {
-  padding: 8px 0;
-  border: none;
-  background: none;
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--blau-dunkel);
+button:active {
+  opacity: 0.75;
 }
-
-.karte-aufgaben .mehr-knopf {
-  color: #6d3fd6;
-}
-
-.einkauf-kurz {
-  position: relative;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  font-size: 19px;
-  line-height: 1.4;
-}
-
-.einkauf-kurz.leer {
-  padding: 0;
-}
-
-.essen-kurz {
-  position: relative;
-  display: flex;
-  gap: 12px;
-  padding: 2px 0;
-  font-size: 18px;
-}
-
-.essen-kurz-tag {
-  flex: none;
-  width: 32px;
-  font-weight: 700;
-  color: var(--orange-dunkel);
-}
-
-.heute-essen-karte h2,
-.heute-einkauf-karte h2 {
-  margin-bottom: 8px;
-}
-
-/* ---------- Navigation (Glas-Leiste unten) ---------- */
-
-.navigation {
-  align-self: center;
-  display: flex;
-  gap: 4px;
-  margin-top: 12px;
-  padding: 5px;
-  background: var(--glas);
-  -webkit-backdrop-filter: blur(20px) saturate(170%);
-  backdrop-filter: blur(20px) saturate(170%);
-  border: 1px solid var(--glas-rand);
-  border-radius: 999px;
-  box-shadow: var(--schatten);
-}
-
-.ohne-glas .navigation {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  background: rgba(255, 255, 255, 0.85);
-}
-
-.nav-knopf {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 48px;
-  padding: 0 20px;
-  border: none;
-  border-radius: 999px;
-  background: none;
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--text-leise);
-}
-
-.nav-knopf.aktiv {
-  background: rgba(255, 255, 255, 0.9);
-  color: var(--text);
-  box-shadow: 0 2px 10px rgba(42, 35, 64, 0.12);
-}
-
-.nav-symbol {
-  font-size: 22px;
-}
-
-.abzeichen {
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
-  border-radius: 11px;
-  background: rgba(42, 35, 64, 0.1);
-  font-size: 13px;
-  line-height: 22px;
-  text-align: center;
-  color: var(--text);
-}
-
-.abzeichen-warnung {
-  background: var(--rot);
-  color: #ffffff;
-}
-
-.liste {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-.leer,
-.platzhalter {
-  padding: 8px 4px;
-  margin: 0;
-  color: var(--text-leise);
-}
-
-/* ---------- Bedienelemente ---------- */
 
 input {
   flex: 1;
   min-width: 0;
-  height: 50px;
+  height: 48px;
   padding: 0 16px;
-  border: 1px solid rgba(42, 35, 64, 0.1);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid #dfe6e3;
+  border-radius: 14px;
+  background: var(--feld);
   color: var(--text);
   font: inherit;
   -webkit-user-select: text;
@@ -442,82 +508,70 @@ input {
 
 input:focus {
   outline: none;
-  border-color: var(--blau);
-  box-shadow: 0 0 0 3px rgba(61, 123, 253, 0.2);
-}
-
-button {
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-button:active {
-  transform: scale(0.97);
+  border-color: var(--gruen-mittel);
+  box-shadow: 0 0 0 3px rgba(87, 112, 106, 0.18);
 }
 
 .eingabe {
-  position: relative;
   display: flex;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 8px;
 }
 
 .knopf-plus {
   flex: none;
-  width: 50px;
-  height: 50px;
+  width: 48px;
+  height: 48px;
   border: none;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #3fcf93, var(--gruen));
-  box-shadow: 0 4px 12px rgba(31, 169, 113, 0.35);
+  border-radius: 14px;
+  background: var(--gruen);
   color: #ffffff;
-  font-size: 28px;
+  font-size: 26px;
   line-height: 1;
 }
 
+.knopf-lila {
+  background: var(--gruen);
+}
+
 .knopf-leise {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 0;
   border: none;
   background: none;
-  padding: 8px 0;
   font-size: 16px;
-  font-weight: 600;
-  color: var(--akzent);
+  font-weight: 700;
+  color: var(--gruen-mittel);
 }
-
-.karte-kopf h2,
-.karte-kopf .knopf-leise {
-  white-space: nowrap;             /* Kopfzeile der Karten nie umbrechen */
-}
-
-.karte-einkauf .knopf-leise { color: var(--gruen-dunkel); }
-.karte-essen .knopf-leise   { color: var(--orange-dunkel); }
 
 .knopf-link {
+  padding: 0 0 0 12px;
   border: none;
   background: none;
-  padding: 0 0 0 12px;
   font-size: 13px;
   color: var(--text-leise);
   text-decoration: underline;
 }
 
 .knopf-zweit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   height: 46px;
   padding: 0 18px;
-  border: 1px solid rgba(42, 35, 64, 0.1);
+  border: 1px solid #dfe6e3;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.72);
-  font-weight: 500;
+  background: var(--feld);
+  font-weight: 600;
 }
 
 .knopf-haupt {
-  height: 50px;
+  height: 48px;
   border: none;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #6b9bff, var(--blau));
-  box-shadow: 0 4px 12px rgba(61, 123, 253, 0.3);
+  border-radius: 14px;
+  background: var(--gruen);
   color: #ffffff;
   font-weight: 600;
 }
@@ -533,16 +587,22 @@ button:active {
 }
 
 .hinweis {
-  position: relative;
   min-height: 22px;
   margin: 0 0 4px;
   font-size: 16px;
   font-weight: 500;
-  color: var(--blau-dunkel);
+  color: var(--gruen-mittel);
 }
 
 .hinweis-fehler {
   color: var(--rot);
+}
+
+.seite-heute .hinweis,
+.karte-essen .hinweis,
+.karte-aufgaben .hinweis {
+  min-height: 0;
+  margin: 0;
 }
 
 .chips {
@@ -554,103 +614,144 @@ button:active {
 .chip {
   min-height: 44px;
   padding: 0 16px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  border: 1px solid #dfe6e3;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.7);
-  box-shadow: 0 2px 8px rgba(70, 50, 120, 0.08);
-  font-weight: 500;
-  color: var(--orange-dunkel);
+  background: var(--feld);
+  font-weight: 600;
+  color: var(--gruen);
 }
 
 .chip-loeschen {
-  border-color: rgba(217, 58, 63, 0.35);
+  border-color: rgba(196, 70, 58, 0.4);
   color: var(--rot) !important;
 }
 
-/* ---------- Einkaufsliste ---------- */
-
-.haeufig {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  max-height: 92px;
-  overflow: hidden;
-  margin-bottom: 4px;
-}
-
-.haeufig .chip {
-  min-height: 40px;
-  padding: 0 14px;
-  font-size: 17px;
-  color: var(--gruen-dunkel);
-}
-
-/* runder Stift-Knopf "Bearbeiten" – steht vorne, damit er nie abgeschnitten wird */
-.knopf-symbol {
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.7);
-  font-size: 17px;
-  color: var(--text-leise);
-}
-
-.knopf-symbol.an {
+.chip.gewaehlt,
+.datum-feld.gewaehlt {
   background: var(--gruen);
+  border-color: var(--gruen);
   color: #ffffff;
 }
 
-.eintrag {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 46px;
-  padding: 8px 4px;
-  border: none;
-  border-bottom: 1px solid var(--linie);
-  background: none;
-  text-align: left;
+.datum-feld {
+  flex: none;
+  width: 170px;
+  height: 44px;
+  border-radius: 999px;
 }
 
-/* runder Abhak-Kreis */
-.eintrag::before {
-  content: "";
+.mehr-knopf {
+  padding: 8px 0;
+  border: none;
+  background: none;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gruen-mittel);
+}
+
+/* =====================================================================
+   Termine
+   ===================================================================== */
+
+.stand {
+  font-size: 14px;
+  color: var(--text-leise);
+}
+
+.stand-fehler {
+  color: var(--rot);
+  font-weight: 700;
+}
+
+.tag {
+  margin-bottom: 6px;
+}
+
+.tag-titel {
+  margin: 6px 0 2px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-leise);
+}
+
+.tag-heute .tag-titel {
+  color: var(--senf-dunkel);
+}
+
+.termin {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--linie);
+  line-height: 1.3;
+}
+
+/* Uhrzeit als Senf-Pille */
+.termin-zeit {
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
-  border: 2px solid var(--gruen);
-  border-radius: 50%;
-  font-size: 15px;
+  width: 66px;
+  height: 34px;
+  border-radius: 17px;
+  background: var(--senf-hell);
+  color: var(--senf-dunkel);
+  font-size: 16px;
   font-weight: 700;
-  color: #ffffff;
+  font-variant-numeric: tabular-nums;
 }
 
-.eintrag.erledigt {
+.termin-zeit-ganztags {
+  background: var(--gruen-hell);
+  color: var(--gruen);
+  font-size: 12px;
+}
+
+.termin-titel {
+  flex: 1;
+  min-width: 0;
+}
+
+.termin-vorbei {
+  opacity: 0.4;
+}
+
+.termin-leer {
   color: var(--text-leise);
-  text-decoration: line-through;
+  border-bottom: none;
 }
 
-.eintrag.erledigt::before {
-  content: "✓";
-  background: var(--gruen);
+.etikett {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  vertical-align: 2px;
 }
 
-/* ---------- Aufgaben ---------- */
+.etikett-schule     { background: var(--gruen-hell); color: var(--gruen); }
+.etikett-feiertag   { background: var(--senf-hell); color: var(--senf-dunkel); }
+.etikett-geburtstag { background: var(--rose-hell); color: var(--rose-dunkel); }
 
-.karte-aufgaben .hinweis {
-  min-height: 0;
+.vorschau {
+  margin-bottom: 6px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--rose-hell);
+  color: var(--rose-dunkel);
+  font-size: 15px;
+  font-weight: 600;
 }
 
-.titel-warnung {
-  color: var(--rot);
-}
+/* =====================================================================
+   Aufgaben
+   ===================================================================== */
 
 .aufgabe {
   display: flex;
@@ -666,29 +767,29 @@ button:active {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;                      /* große Tippfläche ... */
+  width: 44px;
   height: 44px;
   padding: 0;
   border: none;
   background: none;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 700;
   color: #ffffff;
 }
 
-/* ... mit kleinem, leicht eckigem Kästchen (unterscheidet Aufgaben vom Einkauf) */
 .aufgabe-kreis::after {
   content: "";
   position: absolute;
   z-index: -1;
   width: 24px;
   height: 24px;
-  border: 2px solid var(--lila);
+  border: 2px solid var(--gruen-mittel);
   border-radius: 7px;
+  box-sizing: border-box;
 }
 
 .aufgabe.erledigt .aufgabe-kreis::after {
-  background: var(--lila);
+  background: var(--gruen-mittel);
 }
 
 .aufgabe-text {
@@ -698,7 +799,7 @@ button:active {
   align-items: center;
   gap: 10px;
   min-height: 46px;
-  padding: 6px 4px 6px 0;
+  padding: 6px 0;
   border: none;
   background: none;
   text-align: left;
@@ -716,55 +817,261 @@ button:active {
 
 .faellig {
   flex: none;
-  padding: 2px 10px;
+  padding: 2px 9px;
   border-radius: 999px;
-  font-size: 14px;
-  font-weight: 600;
+  background: #eef2f0;
+  font-size: 13px;
+  font-weight: 700;
   color: var(--text-leise);
-  background: rgba(42, 35, 64, 0.06);
 }
 
-.faellig-heute {
-  color: var(--orange-dunkel);
-  background: rgba(255, 138, 61, 0.2);
-}
+.faellig-heute        { background: var(--senf-hell); color: var(--senf-dunkel); }
+.faellig-bald         { background: var(--gruen-hell); color: var(--gruen); }
+.faellig-ueberfaellig { background: var(--rot); color: #ffffff; }
 
-.faellig-bald {
-  color: #6d3fd6;
-  background: rgba(139, 92, 246, 0.14);
-}
-
-.faellig-ueberfaellig {
-  color: #ffffff;
-  background: var(--rot);
-}
-
-/* Fälligkeit im Editor */
 .chip-lila {
-  color: #6d3fd6;
+  color: var(--gruen);
 }
 
-.chip.gewaehlt,
-.datum-feld.gewaehlt {
-  background: var(--lila);
-  border-color: var(--lila);
+/* =====================================================================
+   Einkauf
+   ===================================================================== */
+
+.haeufig {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 92px;
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+
+.haeufig .chip {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 17px;
+}
+
+.knopf-symbol {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #dfe6e3;
+  border-radius: 50%;
+  background: var(--feld);
+  font-size: 17px;
+  color: var(--text-leise);
+}
+
+.knopf-symbol.an {
+  background: var(--gruen);
+  border-color: var(--gruen);
   color: #ffffff;
 }
 
-.datum-feld {
+.eintrag {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 0;
+  border: none;
+  border-bottom: 1px solid var(--linie);
+  background: none;
+  text-align: left;
+}
+
+.eintrag::before {
+  content: "";
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--senf);
+  border-radius: 50%;
+  box-sizing: border-box;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.eintrag.erledigt {
+  color: var(--text-leise);
+  text-decoration: line-through;
+}
+
+.eintrag.erledigt::before {
+  content: "✓";
+  background: var(--senf);
+}
+
+.einkauf-kurz {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 18px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+/* =====================================================================
+   Essen
+   ===================================================================== */
+
+#essen-liste {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: minmax(90px, auto);
+  gap: 12px;
+  overflow: visible;
+}
+
+.mahlzeit {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  min-height: 80px;
+  padding: 10px 16px;
+  border: 1px solid #dfe6e3;
+  border-radius: 18px;
+  background: var(--feld);
+  text-align: left;
+}
+
+.mahlzeit-wann {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--senf-dunkel);
+}
+
+.mahlzeit-was {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.mahlzeit-leer {
+  border: 2px dashed rgba(211, 164, 58, 0.55);
+  background: #ffffff;
+}
+
+.mahlzeit-leer .mahlzeit-was {
+  color: var(--senf-dunkel);
+  font-weight: 500;
+}
+
+.essen-kurz {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  font-size: 18px;
+}
+
+.essen-kurz-tag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--gruen);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* =====================================================================
+   Fenster (Editor, Familie, Einstellungen)
+   ===================================================================== */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 40px;
+  background: rgba(36, 48, 45, 0.45);
+}
+
+.editor-box {
+  width: 640px;
+  max-width: 94vw;
+  max-height: 84vh;
+  overflow-y: auto;
+  padding: 22px 26px;
+  background: var(--karte);
+  border-radius: var(--radius);
+  box-shadow: 0 20px 60px rgba(36, 48, 45, 0.3);
+}
+
+.editor-box h2 {
+  margin: 0 0 12px;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.editor-box h3 {
+  margin: 18px 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-leise);
+}
+
+.editor-aktionen {
+  display: flex;
+  gap: 10px;
+}
+
+.abstand-oben {
+  margin-top: 10px;
+}
+
+.einstellung-info {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-leise);
+}
+
+.einstellung {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.einstellung input[type="checkbox"] {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  -webkit-appearance: checkbox;
+  appearance: auto;
+  accent-color: var(--gruen);
+}
+
+.einstellung input.zeit {
   flex: none;
   width: 170px;
-  height: 44px;
-  border-radius: 999px;
 }
 
-.knopf-lila {
-  background: linear-gradient(135deg, #a78bfa, var(--lila));
-  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.35);
-}
-
-/* ---------- Familie ---------- */
-
+/* Familie */
 .familie-liste {
   margin: 0;
   padding: 0;
@@ -777,7 +1084,7 @@ button:active {
   gap: 14px;
   width: 100%;
   min-height: 56px;
-  padding: 6px 4px;
+  padding: 6px 0;
   border: none;
   border-bottom: 1px solid var(--linie);
   background: none;
@@ -829,13 +1136,13 @@ button:active {
   height: 48px;
   border: 2px solid transparent;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--feld);
   font-size: 26px;
 }
 
 .symbol-wahl.gewaehlt {
-  border-color: var(--blau);
-  background: rgba(61, 123, 253, 0.12);
+  border-color: var(--gruen);
+  background: var(--gruen-hell);
 }
 
 .farb-reihe {
@@ -846,259 +1153,18 @@ button:active {
 .farb-wahl {
   width: 44px;
   height: 44px;
-  border: 3px solid rgba(255, 255, 255, 0.9);
+  border: 3px solid #ffffff;
   border-radius: 50%;
-  box-shadow: 0 2px 6px rgba(42, 35, 64, 0.15);
+  box-shadow: 0 2px 6px rgba(36, 48, 45, 0.2);
 }
 
 .farb-wahl.gewaehlt {
   box-shadow: 0 0 0 3px var(--text);
 }
 
-/* ---------- Termine ---------- */
-
-.stand {
-  font-size: 14px;
-  color: var(--text-leise);
-}
-
-.stand-fehler {
-  color: var(--rot);
-  font-weight: 600;
-}
-
-.tag {
-  margin-bottom: 12px;
-}
-
-.tag-titel {
-  margin-bottom: 4px;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-leise);
-}
-
-.tag-heute {
-  margin: 0 -10px 14px;
-  padding: 10px 12px;
-  border-radius: 20px;
-  background: linear-gradient(135deg, rgba(61, 123, 253, 0.16), rgba(139, 92, 246, 0.12));
-}
-
-.tag-heute .tag-titel {
-  color: var(--blau-dunkel);
-}
-
-.termin {
-  display: flex;
-  gap: 14px;
-  padding: 4px 0;
-  line-height: 1.3;
-}
-
-.termin-zeit {
-  flex: none;
-  width: 92px;
-  font-weight: 600;
-  color: var(--blau-dunkel);
-  font-variant-numeric: tabular-nums;
-}
-
-.termin-zeit-ganztags {
-  font-size: 15px;
-  padding-top: 3px;
-  color: var(--text-leise);
-}
-
-.termin-titel {
-  flex: 1;
-  min-width: 0;
-}
-
-.etikett {
-  display: inline-block;
-  margin-left: 8px;
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 700;
-  vertical-align: 2px;
-}
-
-.etikett-schule {
-  background: rgba(31, 169, 113, 0.16);
-  color: var(--gruen-dunkel);
-}
-
-.etikett-geburtstag {
-  background: rgba(236, 72, 153, 0.16);
-  color: #b0266e;
-}
-
-.vorschau {
-  margin-bottom: 10px;
-  padding: 6px 12px;
-  border-radius: 14px;
-  background: rgba(236, 72, 153, 0.1);
-  color: #b0266e;
-  font-size: 17px;
-  font-weight: 600;
-}
-
-.etikett-feiertag {
-  background: rgba(255, 138, 61, 0.2);
-  color: var(--orange-dunkel);
-}
-
-.termin-vorbei {
-  opacity: 0.4;
-}
-
-.termin-leer {
-  color: var(--text-leise);
-}
-
-/* ---------- Essensplan: vier Kacheln ---------- */
-
-#essen-liste {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-auto-rows: 1fr;
-  gap: 10px;
-  overflow: visible;
-}
-
-.karte-essen .hinweis {
-  min-height: 0;
-}
-
-.mahlzeit {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  width: 100%;
-  height: 100%;
-  min-height: 64px;
-  padding: 8px 14px;
-  border: 1px solid rgba(255, 138, 61, 0.18);
-  border-radius: 18px;
-  background: rgba(255, 138, 61, 0.1);
-  text-align: left;
-}
-
-.mahlzeit-wann {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--orange-dunkel);
-}
-
-.mahlzeit-was {
-  font-size: 19px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.mahlzeit-leer {
-  border: 2px dashed rgba(255, 138, 61, 0.45);
-  background: rgba(255, 255, 255, 0.35);
-}
-
-.mahlzeit-leer .mahlzeit-was {
-  color: var(--orange-dunkel);
-  font-weight: 500;
-}
-
-/* ---------- Fenster (Editor, Einstellungen) ---------- */
-
-.overlay {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding-top: 40px;
-  background: rgba(42, 35, 64, 0.3);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-}
-
-.editor-box {
-  width: 640px;
-  max-width: 94vw;
-  max-height: 80vh;
-  overflow-y: auto;
-  padding: 22px 26px;
-  background: var(--glas-stark);
-  -webkit-backdrop-filter: blur(24px) saturate(170%);
-  backdrop-filter: blur(24px) saturate(170%);
-  border: 1px solid var(--glas-rand);
-  border-radius: var(--radius);
-  box-shadow: 0 20px 60px rgba(42, 35, 64, 0.25);
-}
-
-.ohne-glas .editor-box {
-  background: rgba(255, 255, 255, 0.96);
-}
-
-.editor-box h2 {
-  margin: 0 0 12px;
-  font-family: var(--rund);
-  font-size: 25px;
-  font-weight: 700;
-}
-
-.editor-box h3 {
-  margin: 18px 0 8px;
-  font-family: var(--rund);
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--text-leise);
-}
-
-.editor-aktionen {
-  display: flex;
-  gap: 10px;
-}
-
-.abstand-oben {
-  margin-top: 10px;
-}
-
-/* ---------- Einstellungen ---------- */
-
-.einstellung-info {
-  margin: 0 0 12px;
-  font-size: 16px;
-  font-weight: 400;
-  color: var(--text-leise);
-}
-
-.einstellung {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.einstellung input[type="checkbox"] {
-  flex: none;
-  width: 28px;
-  height: 28px;
-  -webkit-appearance: checkbox;
-  appearance: auto;
-}
-
-.einstellung input.zeit {
-  flex: none;
-  width: 160px;
-}
-
-/* ---------- Nachtansicht ---------- */
+/* =====================================================================
+   Nachtansicht und Anmeldung
+   ===================================================================== */
 
 .nacht {
   position: fixed;
@@ -1111,24 +1177,20 @@ button:active {
 }
 
 .nacht-uhr {
-  font-family: var(--rund);
   font-size: 120px;
-  font-weight: 300;
+  font-weight: 200;
   color: #3a3a3a;
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Anmeldung ---------- */
-
 .login {
   position: fixed;
   inset: 0;
+  z-index: 40;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(244, 241, 251, 0.6);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
+  background: var(--hg);
 }
 
 .login-box {
@@ -1138,16 +1200,13 @@ button:active {
   width: 380px;
   max-width: 90vw;
   padding: 30px;
-  background: var(--glas-stark);
-  border: 1px solid var(--glas-rand);
+  background: var(--karte);
   border-radius: var(--radius);
   box-shadow: var(--schatten);
 }
 
 .login-box h2 {
   margin: 0;
-  font-family: var(--rund);
-  font-weight: 700;
 }
 
 .login-box p {
@@ -1161,59 +1220,139 @@ button:active {
 }
 
 .fehler {
-  color: var(--rot) !important;
   min-height: 1em;
+  color: var(--rot) !important;
 }
 
-/* ---------- Fußzeile ---------- */
-
+/* Fußzeile (klein, unter den Karten) */
 .fuss {
   display: flex;
   justify-content: space-between;
-  padding-top: 8px;
-  font-size: 13px;
+  gap: 10px;
+  padding-top: 6px;
+  font-size: 12px;
   color: var(--text-leise);
 }
 
-/* ---------- Schmale Bildschirme (iPhone, iPad hochkant) ---------- */
+/* =====================================================================
+   Schmale Bildschirme (iPhone, iPad hochkant)
+   ===================================================================== */
 
 @media (max-width: 700px) {
   body {
+    flex-direction: column;
+    gap: 12px;
     height: auto;
     min-height: 100vh;
-    padding: 12px 14px;
+    padding: 12px 12px 96px;            /* unten Platz für die feste Navigation */
+  }
+
+  /* Leiste wird zum Kopfbereich */
+  .leiste {
+    width: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    padding: 14px;
+    border-radius: 22px;
+  }
+
+  .leiste-kopf {
+    flex: 1;
+    padding: 0 4px;
   }
 
   .uhr {
-    font-size: 52px;
-  }
-
-  .datum {
-    font-size: 19px;
-  }
-
-  .kopf {
-    flex-wrap: wrap;
-    align-items: flex-start;
+    font-size: 44px;
   }
 
   .wetter {
-    font-size: 15px;
-    border-radius: 18px;
-    padding: 6px 12px;
+    flex: 1;
+    margin: 0;
+    font-size: 13px;
   }
 
-  .wetter-morgen {
-    display: block;
-    margin: 2px 0 0;
+  /* Unten in der Leiste: nur Zahnrad und Sicherungs-Hinweis, als eigene Zeile */
+  .leiste-fuss {
+    width: 100%;
+    margin-top: 6px;
+    padding: 0 4px;
+  }
+
+  .leiste-familie {
+    display: none;
+  }
+
+  .leiste-links {
+    margin-top: 0;
+  }
+
+  /* Navigation als feste Leiste unten */
+  .navigation {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    z-index: 20;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 6px;
+    background: var(--gruen);
+    border-radius: 22px;
+    box-shadow: 0 6px 20px rgba(36, 48, 45, 0.3);
+  }
+
+  .nav-knopf {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    height: 56px;
+    margin: 0;
     padding: 0;
-    border: none;
+    border-radius: 16px;
+    font-size: 10px;
+    letter-spacing: 0.04em;
   }
 
-  .seite {
+  .abzeichen {
+    position: absolute;
+    top: 4px;
+    right: 10px;
+    margin: 0;
+    min-width: 18px;
+    height: 18px;
+    font-size: 11px;
+    line-height: 18px;
+  }
+
+  .seite,
+  .seite-heute,
+  .raster-heute {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
+  }
+
+  .kacheln {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .kachel {
+    min-height: 80px;
+  }
+
+  .kachel-zahl {
+    font-size: 28px;
+  }
+
+  .karte {
+    padding: 16px 18px;
+  }
+
+  .liste {
+    overflow: visible;
   }
 
   .seite-termine .liste,
@@ -1221,53 +1360,9 @@ button:active {
     column-count: 1;
   }
 
-  /* Navigation klebt unten am Bildschirm */
-  .navigation {
-    position: -webkit-sticky;
-    position: sticky;
-    bottom: 10px;
-    z-index: 20;
-    align-self: stretch;
-    justify-content: space-between;
-  }
-
-  .nav-knopf {
-    flex: 1;
-    flex-direction: column;
-    gap: 0;
-    height: 54px;
-    padding: 0 4px;
-    font-size: 11px;
-  }
-
-  .abzeichen {
-    position: absolute;
-    top: 2px;
-    right: 8px;
-    min-width: 18px;
-    height: 18px;
-    font-size: 11px;
-    line-height: 18px;
-  }
-
-  .karte {
-    padding: 16px 18px;
-    border-radius: 24px;
-  }
-
-  .liste {
-    overflow: visible;
-  }
-
   .fuss {
     flex-wrap: wrap;
     gap: 4px 12px;
-    padding-top: 16px;
+    padding-top: 14px;
   }
-
-  .titel-zusatz {
-    font-size: 15px;
-  }
-
-
 }

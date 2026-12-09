@@ -1,6 +1,6 @@
 # Familienplaner – Backlog
 
-Stand: 8. Dezember 2026 · App-Version 1.3.0 · Familientest läuft bis ca. 17. Dezember
+Stand: 8. Dezember 2026 · App-Version 1.4.0 · Familientest läuft bis ca. 17. Dezember
 
 Priorisierung erfolgt **nach dem Familientest** anhand der Beobachtungen.
 Aufwand: S = klein (ein Abend), M = mittel (2–3 Etappen), L = groß.
@@ -50,7 +50,7 @@ Aufwand: S = klein (ein Abend), M = mittel (2–3 Etappen), L = groß.
 | W3 | Einkaufsliste nach Kategorien/Ladenroute | mittel | S | Obst & Gemüse, Kühlregal, Drogerie … |
 | W4 | Listen ohne Datum (Packlisten, Geschenkideen, Kita-Tasche) | mittel | S | Eintrag in Aufgabe umwandelbar. |
 | W5 | Erinnerungen per Mitteilung aufs iPhone | mittel | M | Web-Push für Home-Bildschirm-Apps; fällige Aufgaben, Routinen. |
-| W6 | Design-Feinschliff | mittel | S | Mit Foto vom iPad am Kühlschrank. |
+| W6 | ✅ Design „Waldgrün & Senf“ (v1.4.0) | mittel | S | Seitenleiste, Kennzahl-Kacheln, Linien-Symbole. Feinschliff ggf. mit Foto vom iPad am Kühlschrank. |
 
 ## Bewusst nicht geplant
 

@@ -15,21 +15,20 @@ var WETTER_URL = 'https://api.open-meteo.com/v1/forecast'
 var wetter = null;              // letzte Antwort von Open-Meteo
 var wetterStand = null;
 
-// WMO-Wettercodes -> Symbol und Text
+// WMO-Wettercodes -> Linien-Symbol (aus index.html) und Text
 function wetterBeschreibung(code) {
-  if (code === 0) return { symbol: '☀️', text: 'Sonnig' };
-  if (code === 1) return { symbol: '🌤️', text: 'Überwiegend klar' };
-  if (code === 2) return { symbol: '⛅', text: 'Teils bewölkt' };
-  if (code === 3) return { symbol: '☁️', text: 'Bedeckt' };
-  if (code === 45 || code === 48) return { symbol: '🌫️', text: 'Nebel' };
-  if (code >= 51 && code <= 57) return { symbol: '🌦️', text: 'Nieselregen' };
-  if (code === 66 || code === 67) return { symbol: '🧊', text: 'Glatteisregen' };
-  if (code >= 61 && code <= 65) return { symbol: '🌧️', text: 'Regen' };
-  if (code >= 71 && code <= 77) return { symbol: '❄️', text: 'Schnee' };
-  if (code >= 80 && code <= 82) return { symbol: '🌦️', text: 'Schauer' };
-  if (code === 85 || code === 86) return { symbol: '🌨️', text: 'Schneeschauer' };
-  if (code >= 95) return { symbol: '⛈️', text: 'Gewitter' };
-  return { symbol: '🌡️', text: '' };
+  if (code === 0) return { ikon: 'w-sonne', text: 'Sonnig' };
+  if (code === 1 || code === 2) return { ikon: 'w-sonne-wolke', text: code === 1 ? 'Überwiegend klar' : 'Teils bewölkt' };
+  if (code === 3) return { ikon: 'w-wolke', text: 'Bedeckt' };
+  if (code === 45 || code === 48) return { ikon: 'w-nebel', text: 'Nebel' };
+  if (code >= 51 && code <= 57) return { ikon: 'w-regen', text: 'Nieselregen' };
+  if (code === 66 || code === 67) return { ikon: 'w-regen', text: 'Glatteisregen' };
+  if (code >= 61 && code <= 65) return { ikon: 'w-regen', text: 'Regen' };
+  if (code >= 71 && code <= 77) return { ikon: 'w-schnee', text: 'Schnee' };
+  if (code >= 80 && code <= 82) return { ikon: 'w-regen', text: 'Schauer' };
+  if (code === 85 || code === 86) return { ikon: 'w-schnee', text: 'Schneeschauer' };
+  if (code >= 95) return { ikon: 'w-gewitter', text: 'Gewitter' };
+  return { ikon: 'w-wolke', text: '' };
 }
 
 // Kleiner Kleidungs-Tipp für Kita und Schule
@@ -62,13 +61,13 @@ function regenAb() {
     if (stunden[i].slice(0, 10) !== heuteText) continue;
     var stunde = Number(stunden[i].slice(11, 13));
     if (stunde < jetzt.getHours()) continue;        // Vergangenes überspringen
-    if (werte[i] >= 50) return stunde === jetzt.getHours() ? 'jetzt' : 'ab ' + stunde + ' Uhr';
+    if (werte[i] >= 50) return stunde === jetzt.getHours() ? 'Regen schon jetzt' : 'Regen ab ' + stunde + ' Uhr';
   }
   return '';
 }
 
 function regenText(prozent) {
-  return '💧 ' + Math.round(prozent) + ' %';
+  return 'Regen ' + Math.round(prozent) + ' %';
 }
 
 function ladeWetterAusSpeicher() {
@@ -111,14 +110,18 @@ function zeichneWetter() {
   var morgen = wetterBeschreibung(d.weather_code[1]);
   var aktuell = wetter.current ? Math.round(wetter.current.temperature_2m) : null;
 
-  el('wetter-heute').textContent = heute.symbol + ' ' + (aktuell !== null ? aktuell + '°' : '');
+  // Symbole kommen als feste SVG-Bausteine; alle Zahlen werden vorher gerundet
+  el('wetter-heute').innerHTML = '<svg class="ikon wetter-ikon"><use href="#' + heute.ikon + '"/></svg>'
+    + '<span class="wetter-grad">' + (aktuell !== null ? aktuell + '°' : '') + '</span>'
+    + '<span class="wetter-text">' + heute.text + '</span>';
+
   var ab = regenAb();
   el('wetter-heute-details').textContent =
     Math.round(d.temperature_2m_min[0]) + '° / ' + Math.round(d.temperature_2m_max[0]) + '°'
-    + ' · ' + regenText(d.precipitation_probability_max[0]) + (ab ? ' ' + ab : '');
-  el('wetter-morgen').textContent = 'Morgen ' + morgen.symbol + ' '
-    + Math.round(d.temperature_2m_min[1]) + '° / ' + Math.round(d.temperature_2m_max[1]) + '°'
-    + ' · ' + regenText(d.precipitation_probability_max[1]);
+    + ' · ' + Math.round(d.precipitation_probability_max[0]) + '\u00a0% Regen' + (ab ? '\n' + ab : '');
+  el('wetter-morgen').innerHTML = 'Morgen <svg class="ikon ikon-klein"><use href="#' + morgen.ikon + '"/></svg> '
+    + Math.round(d.temperature_2m_min[1]) + '°/' + Math.round(d.temperature_2m_max[1]) + '°'
+    + ' · ' + Math.round(d.precipitation_probability_max[1]) + '\u00a0%';
 
   // Ab 15 Uhr zeigt der Tipp schon auf morgen (Sachen für den nächsten Tag rauslegen)
   var abends = new Date().getHours() >= 15;

@@ -32,7 +32,43 @@ async function ladePersonen() {
     console.log('Fehler beim Laden der Familie:', fehler);
   }
   zeichneFamilie();
+  zeichneLeisteFamilie();
   zeichneTermine();                     // Geburtstage erscheinen bei den Terminen
+}
+
+// Familien-Symbole unten in der Seitenleiste (nur Haushalt)
+function zeichneLeisteFamilie() {
+  var box = el('leiste-avatare');
+  if (!box) return;
+  box.innerHTML = '';
+  var haushalt = personen.filter(function (p) { return p.im_haushalt; });
+  if (haushalt.length === 0) {
+    box.textContent = '+ eintragen';
+    box.className = 'avatare avatare-leer';
+    return;
+  }
+  box.className = 'avatare';
+  haushalt.forEach(function (p) {
+    var a = document.createElement('span');
+    a.className = 'avatar avatar-leiste';
+    a.style.background = p.farbe;
+    a.textContent = p.symbol;
+    a.title = p.name;
+    box.appendChild(a);
+  });
+}
+
+// Nächster Geburtstag innerhalb von "maxTage" (0 = heute) – für die Countdown-Kachel
+function naechsterGeburtstagInfo(maxTage) {
+  var heute = heuteBeginn();
+  var beste = null;
+  personen.forEach(function (p) {
+    if (!p.geburtstag) return;
+    var n = naechsterGeburtstag(p, heute);
+    var tage = Math.round((n.tag - heute) / (24 * 60 * 60 * 1000));
+    if (tage <= maxTage && (!beste || tage < beste.tage)) beste = { person: p, tage: tage, alter: n.alter };
+  });
+  return beste;
 }
 
 // =====================================================================
@@ -275,6 +311,8 @@ async function personLoeschen() {
 function richtePersonenEin() {
   ladePersonenAusSpeicher();
   el('familie-oeffnen').addEventListener('click', oeffneFamilie);
+  el('leiste-familie').addEventListener('click', oeffneFamilie);
+  zeichneLeisteFamilie();
   el('familie-schliessen').addEventListener('click', schliesseFamilie);
   el('person-neu').addEventListener('click', function () { oeffnePerson(null); });
   el('person-form').addEventListener('submit', personSpeichern);
