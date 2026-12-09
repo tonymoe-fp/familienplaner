@@ -17,6 +17,10 @@ function automatischZurueck() {
 
 function zeigeSeite(name) {
   aktuelleSeite = name;
+  if (name !== 'aufgaben' && typeof aufgabenFilter !== 'undefined' && aufgabenFilter) {
+    aufgabenFilter = null;              // Personen-Filter gilt nur, solange man auf der Aufgaben-Seite ist
+    zeichneAufgaben();
+  }
   Array.prototype.forEach.call(document.querySelectorAll('.seite'), function (s) {
     s.hidden = s.getAttribute('data-seite') !== name;
   });

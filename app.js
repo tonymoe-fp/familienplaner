@@ -10,7 +10,7 @@
 //          Dashboard "Heute" und Untermenüs (dashboard.js)
 // Etappe 3: Termine aus dem iCloud-Kalender (über die Supabase-Funktion "kalender")
 
-var APP_VERSION = '1.4.0';
+var APP_VERSION = '1.5.0';
 
 var db = null;               // Verbindung zu Supabase
 var einkaufListe = [];       // aktueller Stand der Einkaufsliste

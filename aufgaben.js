@@ -7,6 +7,8 @@ var aufgabenGeladen = false;
 var aufgabeImEditor = null;      // null = neue Aufgabe, sonst die bearbeitete
 var aufgabeFaellig = null;       // im Editor gewähltes Datum "2026-12-05" oder null
 var aufgabeTimer = null;
+var aufgabeWer = [];             // im Editor gewählte zuständige Personen (IDs)
+var aufgabenFilter = null;       // Aufgaben-Seite: nur Aufgaben dieser Person (ID) oder null = alle
 
 // =====================================================================
 // Datum-Helfer
@@ -78,15 +80,18 @@ function zeichneAufgaben() {
   liste.innerHTML = '';
   if (!aufgabenGeladen) return;
 
+  zeichneAufgabenFilter();
   var sichtbar = aufgaben.filter(function (a) {
     // Erledigtes von gestern ausblenden (falls die App über Mitternacht offen ist)
-    return !a.erledigt || new Date(a.erledigt_am) >= heuteBeginn();
+    if (a.erledigt && new Date(a.erledigt_am) < heuteBeginn()) return false;
+    // Filter nach Person
+    return !aufgabenFilter || (a.zustaendig || []).indexOf(aufgabenFilter) !== -1;
   }).sort(aufgabenSortieren);
 
   if (sichtbar.length === 0) {
     var leer = document.createElement('li');
     leer.className = 'leer';
-    leer.textContent = 'Nichts zu tun 🎉';
+    leer.textContent = aufgabenFilter ? 'Für ' + personName(aufgabenFilter) + ' gibt es gerade nichts zu tun 🎉' : 'Nichts zu tun 🎉';
     liste.appendChild(leer);
   }
 
@@ -122,6 +127,22 @@ function aufgabeZeile(aufgabe) {
   titel.className = 'aufgabe-titel';
   titel.textContent = aufgabe.titel;
   text.appendChild(titel);
+
+  // Wer ist zuständig? Kleine Familien-Symbole
+  var wer = zustaendigePersonen(aufgabe);
+  if (wer.length) {
+    var gruppe = document.createElement('span');
+    gruppe.className = 'zustaendig';
+    wer.forEach(function (p) {
+      var a = document.createElement('span');
+      a.className = 'avatar avatar-mini';
+      a.style.background = p.farbe;
+      a.textContent = p.symbol;
+      a.title = p.name;
+      gruppe.appendChild(a);
+    });
+    text.appendChild(gruppe);
+  }
 
   var f = faelligAnzeige(aufgabe);
   if (f.text && !aufgabe.erledigt) {
@@ -172,6 +193,9 @@ function oeffneAufgabe(aufgabe) {
   el('aufgabe-eingabe').value = aufgabe ? aufgabe.titel : '';
   el('aufgabe-loeschen').hidden = !aufgabe;
   waehleFaellig(aufgabe ? aufgabe.faellig : null);
+  // Neue Aufgabe aus einer gefilterten Ansicht: Person schon vorwählen
+  aufgabeWer = aufgabe ? (aufgabe.zustaendig || []).slice() : (aufgabenFilter ? [aufgabenFilter] : []);
+  zeichneWerAuswahl();
   zeigeHinweis('', 'info', 'aufgabe-hinweis');
   el('aufgabe-editor').hidden = false;
   if (!aufgabe) el('aufgabe-eingabe').focus();
@@ -218,7 +242,7 @@ async function aufgabeSpeichern(ereignis) {
     zeigeHinweis('Bitte eintragen, was zu tun ist', 'info', 'aufgabe-hinweis');
     return;
   }
-  var daten = { titel: titel, faellig: aufgabeFaellig };
+  var daten = { titel: titel, faellig: aufgabeFaellig, zustaendig: aufgabeWer };
   var bestehend = aufgabeImEditor;
 
   zeigeHinweis('Speichere …', 'info', 'aufgabe-hinweis');
@@ -274,4 +298,89 @@ function richteAufgabenEin() {
     aufgabeAktivitaet();
     waehleFaellig(el('aufgabe-datum').value || null);
   });
+}
+
+// =====================================================================
+// Zuständigkeit
+// =====================================================================
+
+function haushalt() {
+  return (typeof personen !== 'undefined' ? personen : []).filter(function (p) { return p.im_haushalt; });
+}
+
+function personName(id) {
+  var p = haushalt().filter(function (x) { return x.id === id; })[0];
+  return p ? p.name : '';
+}
+
+// Zuständige Personen einer Aufgabe (gelöschte Personen werden ignoriert)
+function zustaendigePersonen(aufgabe) {
+  var ids = aufgabe.zustaendig || [];
+  return haushalt().filter(function (p) { return ids.indexOf(p.id) !== -1; });
+}
+
+// Auswahl im Editor: Familien-Symbole zum An- und Abwählen (mehrere möglich)
+function zeichneWerAuswahl() {
+  var box = el('wer-auswahl');
+  box.innerHTML = '';
+  var leute = haushalt();
+  if (leute.length === 0) {
+    var hinweis = document.createElement('p');
+    hinweis.className = 'einstellung-info';
+    hinweis.textContent = 'Tragt unter „Familie“ eure Familienmitglieder ein, dann könnt ihr hier zuweisen.';
+    box.appendChild(hinweis);
+    return;
+  }
+  leute.forEach(function (p) {
+    var k = document.createElement('button');
+    k.type = 'button';
+    var gewaehlt = aufgabeWer.indexOf(p.id) !== -1;
+    k.className = 'chip wer-chip' + (gewaehlt ? ' gewaehlt' : '');
+    var a = document.createElement('span');
+    a.className = 'avatar avatar-mini';
+    a.style.background = p.farbe;
+    a.textContent = p.symbol;
+    k.appendChild(a);
+    k.appendChild(document.createTextNode(p.name));
+    k.addEventListener('click', function () {
+      aufgabeAktivitaet();
+      if (gewaehlt) aufgabeWer = aufgabeWer.filter(function (id) { return id !== p.id; });
+      else aufgabeWer.push(p.id);
+      zeichneWerAuswahl();
+    });
+    box.appendChild(k);
+  });
+}
+
+// Filter-Reihe oben auf der Aufgaben-Seite: Alle | Personen
+function zeichneAufgabenFilter() {
+  var box = el('aufgaben-filter');
+  if (!box) return;
+  var leute = haushalt();
+  box.hidden = leute.length === 0;
+  box.innerHTML = '';
+  if (box.hidden) return;
+
+  function knopf(id, inhalt, avatarPerson) {
+    var k = document.createElement('button');
+    k.type = 'button';
+    k.className = 'chip wer-chip' + (aufgabenFilter === id ? ' gewaehlt' : '');
+    if (avatarPerson) {
+      var a = document.createElement('span');
+      a.className = 'avatar avatar-mini';
+      a.style.background = avatarPerson.farbe;
+      a.textContent = avatarPerson.symbol;
+      k.appendChild(a);
+    }
+    k.appendChild(document.createTextNode(inhalt));
+    k.addEventListener('click', function () { setzeAufgabenFilter(id); });
+    box.appendChild(k);
+  }
+  knopf(null, 'Alle');
+  leute.forEach(function (p) { knopf(p.id, p.name, p); });
+}
+
+function setzeAufgabenFilter(id) {
+  aufgabenFilter = id;
+  zeichneAufgaben();
 }

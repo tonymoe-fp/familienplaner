@@ -234,6 +234,9 @@ svg.ikon-klein {
 .leiste-titel {
   display: block;
   margin-bottom: 8px;
+  padding: 0;
+  border: none;
+  background: none;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -254,7 +257,8 @@ svg.ikon-klein {
 .avatar-leiste {
   width: 40px !important;
   height: 40px !important;
-  margin: 0 -8px 4px 0;
+  margin: 0 -6px 4px 0;
+  padding: 0;
   border: 3px solid var(--gruen);
   font-size: 20px !important;
   box-shadow: none !important;
@@ -262,8 +266,9 @@ svg.ikon-klein {
 
 .leiste-links {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
   margin-top: 10px;
 }
 
@@ -278,7 +283,10 @@ svg.ikon-klein {
 }
 
 .leiste-einstellungen {
-  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px !important;
 }
 
 /* =====================================================================
@@ -833,6 +841,39 @@ input:focus {
   color: var(--gruen);
 }
 
+/* Zuständigkeit */
+.zustaendig {
+  flex: none;
+  display: inline-flex;
+  padding-left: 6px;
+}
+
+.avatar-mini {
+  width: 28px !important;
+  height: 28px !important;
+  margin-left: -6px;
+  font-size: 15px !important;
+  box-shadow: 0 0 0 2px #ffffff !important;
+}
+
+.wer-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 8px;
+}
+
+.wer-chip .avatar-mini {
+  margin-left: 0;
+}
+
+.filter-reihe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
 /* =====================================================================
    Einkauf
    ===================================================================== */
@@ -1284,6 +1325,9 @@ input:focus {
   }
 
   .leiste-links {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
     margin-top: 0;
   }
 

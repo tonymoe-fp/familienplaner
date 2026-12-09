@@ -34,6 +34,7 @@ async function ladePersonen() {
   zeichneFamilie();
   zeichneLeisteFamilie();
   zeichneTermine();                     // Geburtstage erscheinen bei den Terminen
+  if (typeof zeichneAufgaben === 'function') zeichneAufgaben();   // Symbole an den Aufgaben
 }
 
 // Familien-Symbole unten in der Seitenleiste (nur Haushalt)
@@ -43,14 +44,20 @@ function zeichneLeisteFamilie() {
   box.innerHTML = '';
   var haushalt = personen.filter(function (p) { return p.im_haushalt; });
   if (haushalt.length === 0) {
-    box.textContent = '+ eintragen';
+    box.textContent = 'Noch niemand eingetragen';
     box.className = 'avatare avatare-leer';
     return;
   }
   box.className = 'avatare';
   haushalt.forEach(function (p) {
-    var a = document.createElement('span');
+    var a = document.createElement('button');
+    a.type = 'button';
     a.className = 'avatar avatar-leiste';
+    a.setAttribute('aria-label', 'Aufgaben von ' + p.name);
+    a.addEventListener('click', function () {
+      zeigeSeite('aufgaben');
+      setzeAufgabenFilter(p.id);
+    });
     a.style.background = p.farbe;
     a.textContent = p.symbol;
     a.title = p.name;
