@@ -13,7 +13,7 @@
 //          Ausflüge und Veranstaltungstipps (tipps.js)
 // Etappe 3: Termine aus dem iCloud-Kalender (über die Supabase-Funktion "kalender")
 
-var APP_VERSION = '1.9.1';
+var APP_VERSION = '1.10.0';
 
 var db = null;               // Verbindung zu Supabase
 var einkaufListe = [];       // aktueller Stand der Einkaufsliste
@@ -372,7 +372,7 @@ function zeichneTermine() {
   var heute = new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate());
 
   // Geburtstage aus der Familienliste dazunehmen
-  var alleTermine = termine.concat(geburtstagsTermine(7)).concat(ausflugTermine());
+  var alleTermine = ohneAusflugDoppel(termine).concat(geburtstagsTermine(7)).concat(ausflugTermine());
 
   // Vorschau auf den nächsten Geburtstag (in 1–4 Wochen)
   var vorschau = geburtstagsVorschau();

@@ -1,6 +1,6 @@
 # Familienplaner – Backlog
 
-Stand: 9. Dezember 2026 · App-Version 1.9.0 · Familientest läuft bis ca. 17. Dezember
+Stand: 10. Dezember 2026 · App-Version 1.10.0 · Familientest läuft bis ca. 17. Dezember
 
 Priorisierung erfolgt **nach dem Familientest** anhand der Beobachtungen.
 Aufwand: S = klein (ein Abend), M = mittel (2–3 Etappen), L = groß.
@@ -49,8 +49,8 @@ Grundsatz: Vorschläge stehen nur auf der Seite „Tipps“. Im Kalender erschei
 |---|---|---|---|---|
 | T1 | ✅ **Veranstaltungstipps aus LipzKidz** (v1.9.0) | hoch | M | Öffentliches Kalender-Abo, 3 Wochen, über die Funktion „kalender“. Filter Familientage/alle Tage, Alterskennzeichnung, Merken/Ausblenden/Annehmen, Abzeichen für neue Tipps. |
 | T2 | ✅ **Eigene Ausflugsziele mit Wettervorschlag** (v1.9.0) | hoch | M | Startliste mit 18 Leipziger Zielen; Sortierung nach Wetter, Alter und „lange nicht da gewesen“; Würfel. |
-| T3 | **„+ Tipp“ per Link** für andere Quellen (Ahoi, Kindaling, Kind+Kegel, Rosa Krokodil, L-IZ) | mittel | S | Kein automatisches Auslesen fremder Webseiten. |
-| T4 | **Angenommene Ausflüge direkt in den iCloud-Kalender** | mittel | M–L | Wunsch statt eigenem Abo. Braucht Schreibzugriff (CalDAV mit app-spezifischem Passwort als Supabase-Secret). Vorher Sicherheit und Aufwand prüfen. |
+| T3 | **Zurückgestellt (10.12.):** „+ Tipp“ per Link für andere Quellen (Ahoi, Kindaling, Kind+Kegel, Rosa Krokodil, L-IZ) | mittel | S | Kein automatisches Auslesen fremder Webseiten. |
+| T4 | ✅ **Ausflüge in den iPhone-Kalender übernehmen** (v1.10.0) | mittel | S–M | Variante C: Knopf öffnet Kalenderdatei (Funktion „ausflug-ics“), Übernahme per „Hinzufügen“. Kein Apple-Passwort. Planer merkt sich Übernahme und warnt bei Änderungen/Absage. Automatisches Eintragen per CalDAV (eigene Apple-ID) bewusst nicht umgesetzt. |
 
 ## Weitere Ideen (aus Wettbewerbsanalyse, zu bewerten)
 
@@ -78,5 +78,5 @@ Eigene Logins pro Person – erhöht Aufwand und Pflege stark; „wer" wird stat
 4. ✅ **K2 Wochenübersicht** (v1.7.0; K1 Kalender pro Person später)
 5. ✅ **R1 Routinen** + **F4 Kinder-Visualisierung** (v1.6.0)
 6. ✅ **E1–E2 Essen** (v1.8.0) · **E3 KI-Vorschläge** zurückgestellt
-7. ✅ **T1–T2 Ausflüge & Tipps** (v1.9.0) · T3/T4 offen
+7. ✅ **T1–T2 Ausflüge & Tipps** (v1.9.0) · ✅ **T4** (v1.10.0) · T3 zurückgestellt
 8. Weitere Ideen je nach Testergebnis

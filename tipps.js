@@ -217,6 +217,96 @@ function aufraeumenTippStatus(liste) {
 }
 
 // =====================================================================
+// Übernahme in den iPhone-Kalender (Kalenderdatei über die Funktion "ausflug-ics")
+// =====================================================================
+
+function neueId() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+    var r = Math.random() * 16 | 0;
+    return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+  });
+}
+
+// Fingerabdruck eines Ausflugs: ändert sich, sobald Titel, Tag, Zeit oder Ort geändert werden
+function ausflugStand(a) {
+  return [a.titel, a.datum, a.start_zeit || '', a.ende_zeit || '', a.ort || ''].join('|');
+}
+
+// 'nein' = noch nicht übernommen, 'ja' = übernommen und aktuell, 'geaendert' = seitdem geändert
+function kalenderStatus(a) {
+  if (!a.im_kalender) return 'nein';
+  return a.im_kalender === ausflugStand(a) ? 'ja' : 'geaendert';
+}
+
+function kalenderLink(a) {
+  return SUPABASE_URL.replace(/\/$/, '') + '/functions/v1/ausflug-ics?id=' + encodeURIComponent(a.id);
+}
+
+// Merkt sich (für alle Geräte), dass der Ausflug übernommen wurde
+function alsUebernommenMerken(a) {
+  var stand = ausflugStand(a);
+  a.im_kalender = stand;
+  speichere(function () { return db.from('ausfluege').update({ im_kalender: stand }).eq('id', a.id); });
+  zeichneTipps();
+  if (ausflugImEditor && ausflugImEditor.id === a.id) zeichneAusflugKalender();
+}
+
+// Link-Knopf "In iPhone-Kalender übernehmen" (ein echter Link, damit Safari die Datei öffnet)
+function kalenderKnopf(a, text, klasse) {
+  var link = document.createElement('a');
+  link.className = klasse || 'knopf-zweit knopf-link';
+  link.href = kalenderLink(a);
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.innerHTML = '<svg class="ikon ikon-klein"><use href="#i-kal"/></svg> ';
+  link.appendChild(document.createTextNode(text));
+  link.addEventListener('click', function () { alsUebernommenMerken(a); });
+  return link;
+}
+
+// Nach dem Annehmen: Hinweis mit Angebot zur Übernahme
+function zeigeKalenderAngebot(a, text) {
+  var hinweis = el('tipps-hinweis');
+  clearTimeout(hinweisTimer['tipps-hinweis']);
+  clearTimeout(rueckgaengigTimer);
+  hinweis.className = 'hinweis hinweis-angebot';
+  hinweis.textContent = text + ' ';
+  hinweis.appendChild(kalenderKnopf(a, 'Ins iPhone übernehmen', 'knopf-leise knopf-inline'));
+  rueckgaengigTimer = setTimeout(function () { hinweis.textContent = ''; }, 15000);
+}
+
+function zeichneAusflugKalender() {
+  var bereich = el('ausflug-ics-bereich');
+  var a = ausflugImEditor;
+  bereich.hidden = !a;
+  if (!a) return;
+  var status = kalenderStatus(a);
+  var box = el('ausflug-ics-knopf');
+  box.innerHTML = '';
+  box.appendChild(kalenderKnopf(a, status === 'nein' ? 'In iPhone-Kalender übernehmen' : 'Erneut übernehmen'));
+  var info = el('ausflug-ics-status');
+  info.className = 'einstellung-info' + (status === 'geaendert' ? ' ics-warnung' : '');
+  info.textContent = {
+    nein: 'Öffnet den Termin – dann auf „Hinzufügen“ tippen und euren Familienkalender wählen.',
+    ja: '✓ Schon im iPhone-Kalender.',
+    geaendert: '⚠ Seit der Übernahme geändert. Bitte den Termin im iPhone-Kalender anpassen – oder alten Eintrag dort löschen und erneut übernehmen.'
+  }[status];
+}
+
+// Termine aus dem Familienkalender, die einem Ausflug entsprechen, nicht doppelt zeigen
+function ohneAusflugDoppel(liste) {
+  if (!ausfluege.length) return liste;
+  return liste.filter(function (t) {
+    if (t.quelle && t.quelle !== 'familie') return true;
+    var titel = (t.titel || '').trim().toLowerCase();
+    return !ausfluege.some(function (a) {
+      return a.datum === t.start.slice(0, 10) && a.titel.trim().toLowerCase() === titel;
+    });
+  });
+}
+
+// =====================================================================
 // Angenommene Ausflüge als Termine (für Termine, Woche, Startseite)
 // =====================================================================
 
@@ -275,6 +365,14 @@ function zeichneGeplant() {
     wann.textContent = (a.datum === heute ? 'Heute' : WOCHENTAG_KURZ[tag.getDay()] + ' ' + tag.getDate() + '.') + ' ';
     k.appendChild(wann);
     k.appendChild(document.createTextNode(a.titel));
+    var status = kalenderStatus(a);
+    if (status !== 'nein') {
+      var zeichen = document.createElement('span');
+      zeichen.className = 'geplant-ics' + (status === 'geaendert' ? ' ics-warnung' : '');
+      zeichen.innerHTML = status === 'ja' ? ' <svg class="ikon ikon-klein"><use href="#i-kal"/></svg>' : ' ⚠';
+      zeichen.title = status === 'ja' ? 'Im iPhone-Kalender' : 'Im iPhone-Kalender anpassen';
+      k.appendChild(zeichen);
+    }
     k.addEventListener('click', function () { oeffneAusflug(null, a); });
     box.appendChild(k);
   });
@@ -557,9 +655,10 @@ function entwurfAusTipp(t) {
 async function tippAnnehmen(t) {
   var entwurf = entwurfAusTipp(t);
   if (!entwurf.datum) { oeffneAusflug(entwurf, null); return; }
-  if (await ausflugSpeichernDaten(entwurf, null)) {
+  var a = await ausflugSpeichernDaten(entwurf, null);
+  if (a) {
     var tag = textZuTag(entwurf.datum);
-    tippHinweis('✓ Steht im Kalender: ' + tagKurz(tag) + (entwurf.von ? ', ' + entwurf.von + ' Uhr' : ''), 'info');
+    zeigeKalenderAngebot(a, '✓ Steht im Planer: ' + tagKurz(tag) + (entwurf.von ? ', ' + entwurf.von + ' Uhr' : '') + '.');
     schliesseTippDetails();
   }
 }
@@ -577,6 +676,7 @@ async function ausflugSpeichernDaten(entwurf, bestehend) {
     tipp_uid: entwurf.tipp_uid || null,
     ziel_id: entwurf.ziel_id || null
   };
+  if (!bestehend) daten.id = neueId();
   var geklappt = await speichere(function () {
     return bestehend
       ? db.from('ausfluege').update(daten).eq('id', bestehend.id)
@@ -584,7 +684,7 @@ async function ausflugSpeichernDaten(entwurf, bestehend) {
   });
   if (!geklappt) {
     tippHinweis('Nicht gespeichert – keine Internetverbindung?', 'fehler');
-    return false;
+    return null;
   }
   if (daten.tipp_uid) {
     await speichere(function () {
@@ -598,7 +698,8 @@ async function ausflugSpeichernDaten(entwurf, bestehend) {
     }
   }
   await ladeAusfluege();
-  return true;
+  var id = bestehend ? bestehend.id : daten.id;
+  return ausfluege.filter(function (x) { return x.id === id; })[0] || daten;
 }
 
 // =====================================================================
@@ -663,6 +764,9 @@ function oeffneAusflug(entwurf, bestehend) {
   link.hidden = !sichererLink(entwurf.link);
   if (!link.hidden) link.href = entwurf.link;
   el('ausflug-loeschen').hidden = !bestehend;
+  el('ausflug-loeschen').textContent = 'Ausflug absagen';
+  ausflugAbsageBestaetigt = false;
+  zeichneAusflugKalender();
   el('ausflug-speichern').textContent = bestehend ? 'Speichern' : 'In den Kalender';
   zeigeHinweis('', 'info', 'ausflug-hinweis');
   zeichneAusflugTage();
@@ -715,18 +819,30 @@ async function ausflugSpeichern() {
 
   zeigeHinweis('Speichere …', 'info', 'ausflug-hinweis');
   var neu = !ausflugImEditor;
-  if (await ausflugSpeichernDaten(entwurf, ausflugImEditor)) {
+  var gespeichert = await ausflugSpeichernDaten(entwurf, ausflugImEditor);
+  if (gespeichert) {
+    var warUebernommen = !neu && kalenderStatus(gespeichert) === 'geaendert';
     schliesseAusflug();
     schliesseTippDetails();
-    if (neu) tippHinweis('✓ Steht im Kalender: ' + tagKurz(textZuTag(entwurf.datum)) + (von ? ', ' + von + ' Uhr' : ''), 'info');
+    if (neu) zeigeKalenderAngebot(gespeichert, '✓ Steht im Planer: ' + tagKurz(textZuTag(entwurf.datum)) + (von ? ', ' + von + ' Uhr' : '') + '.');
+    else if (warUebernommen) zeigeKalenderAngebot(gespeichert, '⚠ Geändert – bitte auch im iPhone-Kalender anpassen.');
   } else {
     zeigeHinweis('Nicht gespeichert – keine Internetverbindung?', 'fehler', 'ausflug-hinweis');
   }
 }
 
+var ausflugAbsageBestaetigt = false;
+
 async function ausflugLoeschen() {
   var a = ausflugImEditor;
   if (!a) return;
+  // Schon im iPhone-Kalender? Dort muss der Termin von Hand gelöscht werden – erst darauf hinweisen
+  if (a.im_kalender && !ausflugAbsageBestaetigt) {
+    ausflugAbsageBestaetigt = true;
+    el('ausflug-loeschen').textContent = 'Ja, absagen';
+    zeigeHinweis('Der Ausflug steht auch im iPhone-Kalender – dort bitte selbst löschen. Zum Absagen nochmal tippen.', 'fehler', 'ausflug-hinweis');
+    return;
+  }
   var geklappt = await speichere(function () { return db.from('ausfluege').delete().eq('id', a.id); });
   if (!geklappt) { zeigeHinweis('Nicht gelöscht – keine Internetverbindung?', 'fehler', 'ausflug-hinweis'); return; }
   if (a.tipp_uid) {

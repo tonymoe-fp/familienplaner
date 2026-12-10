@@ -95,7 +95,7 @@ function zeichneWoche() {
   el('woche-heute').hidden = wocheVersatz === 0;
 
   raster.innerHTML = '';
-  var alleTermine = (termineStand ? termine : []).concat(geburtstageImZeitraum(montag, naechsterMontag)).concat(ausflugTermine());
+  var alleTermine = ohneAusflugDoppel(termineStand ? termine : []).concat(geburtstageImZeitraum(montag, naechsterMontag)).concat(ausflugTermine());
   var jetzt = new Date();
   var heute = new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate());
 

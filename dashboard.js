@@ -88,7 +88,7 @@ function heuteTermine() {
 
   var jetzt = new Date();
   var heute = new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate());
-  var alleTermine = termine.concat(geburtstagsTermine(7)).concat(ausflugTermine());
+  var alleTermine = ohneAusflugDoppel(termine).concat(geburtstagsTermine(7)).concat(ausflugTermine());
 
   var vorschau = geburtstagsVorschau();
   if (vorschau) {
@@ -256,7 +256,7 @@ function zeichneKacheln() {
 
   // 1. Termine heute (inkl. Geburtstage und Feiertage)
   el('kachel-termine').textContent = termineStand
-    ? termineFuerTag(termine.concat(geburtstagsTermine(1)).concat(ausflugTermine()), heute, morgen).length
+    ? termineFuerTag(ohneAusflugDoppel(termine).concat(geburtstagsTermine(1)).concat(ausflugTermine()), heute, morgen).length
     : '–';
 
   // 2. Heute geschafft: Aufgaben (heute erledigt / heute fällig oder überfällig) + heutige Routinen

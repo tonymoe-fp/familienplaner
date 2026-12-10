@@ -286,6 +286,8 @@ function termineImZeitraum(ics, von, bis, mitDetails = false) {
   const ergebnis = [];
   for (const t of alle) {
     if (t.status === 'CANCELLED') continue;
+    // Vom Planer übernommene Ausflüge zeigt die App selbst an (als "Ausflug") – hier überspringen
+    if (!mitDetails && /@familienplaner$/i.test(t.uid || '')) continue;
     const zone = t.start.zone;
     const ganztags = t.start.ganztags;
 

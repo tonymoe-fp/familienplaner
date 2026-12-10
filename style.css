@@ -2338,6 +2338,47 @@ input:focus {
   width: 90px !important;
 }
 
+.ausflug-ics {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--ausflug-hell);
+}
+
+.ausflug-ics h3 {
+  margin-top: 0;
+}
+
+.ausflug-ics .einstellung-info {
+  margin: 8px 0 0;
+}
+
+.knopf-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+
+.ics-warnung {
+  color: #a8571c !important;
+  font-weight: 600;
+}
+
+.hinweis-angebot .knopf-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  color: var(--ausflug);
+}
+
+.geplant-ics .ikon-klein {
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+}
+
 /* =====================================================================
    Schmale Bildschirme (iPhone, iPad hochkant)
    ===================================================================== */
@@ -2534,5 +2575,16 @@ input:focus {
   #ziele-wuerfeln {
     width: 100%;
     justify-content: center;
+  }
+
+  /* Zwei Zeitfelder nebeneinander (Ausflug von/bis, Alter ab/bis) passen aufs Handy */
+  .editor-box .einstellung {
+    gap: 8px;
+  }
+
+  .editor-box .einstellung input.zeit {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
   }
 }
