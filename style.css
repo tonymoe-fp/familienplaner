@@ -1108,14 +1108,27 @@ input:focus {
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(var(--spalten, 4), minmax(0, 1fr));
-  gap: 14px;
+  gap: 12px;
+}
+
+/* Mehr Personen als Spalten: Reihen in natürlicher Höhe, die Seite scrollt */
+.plan-spalten.plan-mehrzeilig {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  align-content: start;
+}
+
+.plan-mehrzeilig .plan-liste {
+  flex: none;
+  overflow: visible;
 }
 
 .plan-spalte {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  padding: 12px;
+  container-type: inline-size;     /* Karten passen sich der Spaltenbreite an */
+  padding: 12px 10px;
   border-radius: 20px;
   background: var(--feld);
 }
@@ -1209,6 +1222,32 @@ input:focus {
   font-size: 17px;
   font-weight: 600;
   line-height: 1.2;
+  overflow-wrap: break-word;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+}
+
+/* Schmale Spalten (z. B. 5 Personen): Bild und Haken oben, Text darunter in voller Breite */
+@container (max-width: 210px) {
+  .bild-karte {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas: "bild haken" "text text";
+    row-gap: 6px;
+    padding: 8px 10px 10px;
+  }
+
+  .bild-symbol { grid-area: bild; }
+  .bild-haken  { grid-area: haken; justify-self: end; }
+
+  .bild-text {
+    grid-area: text;
+    font-size: 16px;
+  }
+
+  .plan-kind .bild-symbol {
+    font-size: 32px;
+  }
 }
 
 .bild-haken {

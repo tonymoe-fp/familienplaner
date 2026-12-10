@@ -31,6 +31,7 @@ function zeigeSeite(name) {
     else k.removeAttribute('aria-current');
   });
   window.scrollTo(0, 0);
+  if (name === 'tagesplan') zeichneTagesplan();       // Spaltenbreite erst bei sichtbarer Seite messbar
   if (name === 'tipps' && typeof tippsGeoeffnet === 'function') tippsGeoeffnet();
   else if (typeof tippsAbzeichen === 'function') tippsAbzeichen();
   bedienung();

@@ -104,6 +104,13 @@ async function ladeRoutinen() {
 // Tagesplan: eine Spalte pro Person
 // =====================================================================
 
+// Beim Drehen des iPads Spalten neu verteilen
+var tagesplanDrehTimer = null;
+window.addEventListener('resize', function () {
+  clearTimeout(tagesplanDrehTimer);
+  tagesplanDrehTimer = setTimeout(zeichneTagesplan, 200);
+});
+
 function zeichneTagesplan() {
   var box = el('tagesplan-spalten');
   if (!box) return;
@@ -196,7 +203,13 @@ function zeichneTagesplan() {
   });
 
   el('tagesplan-leer').hidden = spalten > 0;
-  box.style.setProperty('--spalten', Math.max(1, Math.min(spalten, 4)));
+  // So viele Spalten nebeneinander, wie bei mind. 128 px Breite passen (höchstens 6).
+  // Reicht der Platz nicht für alle, scrollt die ganze Seite statt jeder einzelnen Spalte.
+  var breite = box.clientWidth || (window.innerWidth - 320);
+  var maxSpalten = Math.max(1, Math.min(6, Math.floor((breite + 12) / (128 + 12))));
+  var anzahl = Math.max(1, Math.min(spalten, maxSpalten));
+  box.style.setProperty('--spalten', anzahl);
+  box.classList.toggle('plan-mehrzeilig', spalten > anzahl);
   setzeAbzeichen('tagesplan', offenGesamt, false);
   setTimeout(zeichneKacheln, 0);
 }

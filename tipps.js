@@ -290,8 +290,13 @@ function zeichneTippsStand() {
   stand.className = 'stand' + (tippsFehler ? ' stand-fehler' : '');
 }
 
+// Bereits begonnene Veranstaltungen ausblenden; ganztägige gelten bis Tagesende,
+// mehrtägige Angebote (Ausstellungen, Kurse) bis zu ihrem Ende
 function tippVorbei(t) {
-  return textZuDatum(t.ende) < new Date() && !(t.ganztags && t.ende.slice(0, 10) > datumText(tagPlus(0)));
+  var jetzt = new Date();
+  if (t.lang) return textZuDatum(t.ende) < jetzt;
+  if (t.ganztags) return t.ende.slice(0, 10) <= datumText(tagPlus(0));
+  return textZuDatum(t.start) < jetzt;
 }
 
 function statusVon(t) {
