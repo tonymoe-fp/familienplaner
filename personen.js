@@ -35,6 +35,7 @@ async function ladePersonen() {
   zeichneLeisteFamilie();
   zeichneTermine();                     // Geburtstage erscheinen bei den Terminen
   if (typeof zeichneTipps === 'function') zeichneTipps();   // Alter der Kinder für die Tipps
+  if (typeof zeichneCountdowns === 'function') zeichneCountdowns();   // Geburtstags-Countdown
   if (typeof zeichneAufgaben === 'function') zeichneAufgaben();   // Symbole an den Aufgaben (zeichnet auch den Tagesplan)
 }
 

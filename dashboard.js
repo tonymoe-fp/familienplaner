@@ -284,25 +284,6 @@ function zeichneKacheln() {
   // 3. Einkauf
   el('kachel-einkauf').textContent = einkaufListe.filter(function (e) { return !e.erledigt; }).length;
 
-  // 4. Countdown: nächster Geburtstag (bis 60 Tage), sonst Stand des Wochenendplans
-  var g = naechsterGeburtstagInfo(60);
-  var kachel = el('kachel-countdown');
-  if (g) {
-    el('kachel-countdown-zahl').textContent = g.tage === 0 ? 'Heute' : g.tage;
-    el('kachel-countdown-text').textContent = g.tage === 0
-      ? g.person.name + ' wird ' + g.alter + '!'
-      : (g.tage === 1 ? 'Tag' : 'Tage') + ' bis ' + g.person.name + ' ' + g.alter + ' wird';
-    kachel.setAttribute('data-ziel', 'termine');
-    el('kachel-countdown-ikon').innerHTML = '<use href="#i-torte"/>';
-  } else {
-    var geplant = 0;
-    var tage = familientage();
-    tage.forEach(function (tag) {
-      ['mittag', 'abend'].forEach(function (m) { if (planEintrag(datumText(tag), m)) geplant++; });
-    });
-    el('kachel-countdown-zahl').textContent = geplant + '/' + tage.length * 2;
-    el('kachel-countdown-text').textContent = 'Mahlzeiten an Familientagen geplant';
-    kachel.setAttribute('data-ziel', 'essen');
-    el('kachel-countdown-ikon').innerHTML = '<use href="#i-essen"/>';
-  }
+  // 4. Countdown: nächster besonderer Tag oder Geburtstag (countdown.js)
+  zeichneCountdownKachel();
 }

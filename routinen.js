@@ -117,6 +117,7 @@ function zeichneTagesplan() {
   box.innerHTML = '';
   var heute = new Date();
   el('tagesplan-zusatz').textContent = TAGNAME_LANG[heute.getDay()];
+  if (typeof zeichneTagesplanVorfreude === 'function') zeichneTagesplanVorfreude();
 
   var karten = heutigeRoutinenKarten();
   var offenGesamt = 0;

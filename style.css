@@ -2380,6 +2380,118 @@ input:focus {
 }
 
 /* =====================================================================
+   Countdown / Vorfreude
+   ===================================================================== */
+
+.tagesplan-vorfreude {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.vorfreude-streifen {
+  flex: 1 1 320px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 56px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 18px;
+  background: var(--senf-hell);
+  color: var(--text);
+  font-size: 18px;
+  text-align: left;
+}
+
+.vorfreude-streifen .vorfreude-symbol {
+  grid-row: span 2;
+  font-size: 30px;
+}
+
+.vorfreude-streifen .mond-reihe {
+  grid-column: 2;
+}
+
+.vorfreude-text b {
+  color: var(--senf-dunkel);
+}
+
+.vorfreude-heute {
+  background: #ffe9a8;
+}
+
+.mond-reihe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.vorfreude-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vorfreude-karte {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid #e6e1d6;
+  border-radius: 18px;
+  background: var(--feld);
+  text-align: left;
+}
+
+.vorfreude-karte .vorfreude-symbol {
+  flex: none;
+  font-size: 38px;
+}
+
+.vorfreude-mitte {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.vorfreude-titel {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.vorfreude-wann {
+  font-size: 14px;
+  color: var(--text-leise);
+}
+
+.vorfreude-zahl {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 84px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--senf-dunkel);
+  text-align: center;
+}
+
+.vorfreude-zahl b {
+  font-size: 34px;
+  line-height: 1;
+  color: var(--gruen);
+}
+
+/* =====================================================================
    Schmale Bildschirme (iPhone, iPad hochkant)
    ===================================================================== */
 

@@ -1,6 +1,6 @@
 # Familienplaner – Backlog
 
-Stand: 10. Dezember 2026 · App-Version 1.10.0 · Familientest läuft bis ca. 17. Dezember
+Stand: 11. Dezember 2026 · App-Version 1.11.0 · Familientest läuft bis ca. 17. Dezember
 
 Priorisierung erfolgt **nach dem Familientest** anhand der Beobachtungen.
 Aufwand: S = klein (ein Abend), M = mittel (2–3 Etappen), L = groß.
@@ -31,7 +31,7 @@ Aufwand: S = klein (ein Abend), M = mittel (2–3 Etappen), L = groß.
 | K1 | **Kalender pro Familienmitglied** | später | M | **Zurückgestellt (8.12.):** derzeit laufen alle Termine über den gemeinsamen Kalender. Wird relevant, wenn die Kinder eigene Termine haben. Dann: je Person ein eigener iCloud-Kalender, per Link eingebunden, in der Farbe der Person. |
 | K2 | ✅ **Wochenübersicht** (v1.7.0) | hoch | M | Spalten = Tage, Farben = Personen. Als Untermenü (N1). |
 | K3 | **Stundenplan & Kita-Schließtage pro Kind** | mittel | M | Idee aus NestPlan; inkl. A/B-Wochen. Schulferien kommen bereits über den Schulkalender. |
-| K4 | **Countdown für besondere Tage** | mittel | S | Urlaub, Weihnachten, Geburtstage („noch 3 Mal schlafen"). |
+| K4 | ✅ **Countdown für besondere Tage** (v1.11.0) | mittel | S | Eigene Tage (einmalig, mehrtägig, jährlich) + Geburtstage; Kachel, Fenster „Vorfreude“, Streifen im Tagesplan mit Monden zum Abzählen. |
 
 ## Essen (bisher Paket B)
 
@@ -79,4 +79,5 @@ Eigene Logins pro Person – erhöht Aufwand und Pflege stark; „wer" wird stat
 5. ✅ **R1 Routinen** + **F4 Kinder-Visualisierung** (v1.6.0)
 6. ✅ **E1–E2 Essen** (v1.8.0) · **E3 KI-Vorschläge** zurückgestellt
 7. ✅ **T1–T2 Ausflüge & Tipps** (v1.9.0) · ✅ **T4** (v1.10.0) · T3 zurückgestellt
-8. Weitere Ideen je nach Testergebnis
+8. ✅ **Neues App-Icon** (v1.10.1): Kalender mit Familie und Einhorn auf Senf-Gelb
+9. Weitere Ideen je nach Testergebnis

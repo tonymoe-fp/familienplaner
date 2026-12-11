@@ -92,7 +92,7 @@
         <span class="kachel-zahl" id="kachel-einkauf">–</span><span class="kachel-text">Dinge einkaufen</span>
         <svg class="ikon kachel-deko"><use href="#i-korb"/></svg>
       </button>
-      <button class="kachel kachel-hell" type="button" id="kachel-countdown" data-ziel="termine">
+      <button class="kachel kachel-hell" type="button" id="kachel-countdown">
         <span class="kachel-zahl" id="kachel-countdown-zahl">–</span><span class="kachel-text" id="kachel-countdown-text"></span>
         <svg class="ikon kachel-deko" id="kachel-countdown-ikon"><use href="#i-torte"/></svg>
       </button>
@@ -180,6 +180,7 @@
         <h2>Tagesplan <span id="tagesplan-zusatz" class="titel-zusatz"></span></h2>
         <button id="routinen-verwalten" class="knopf-leise" type="button">Routinen verwalten</button>
       </div>
+      <div id="tagesplan-vorfreude" class="tagesplan-vorfreude" hidden></div>
       <p id="tagesplan-hinweis" class="hinweis"></p>
       <p id="tagesplan-leer" class="leer">Heute steht nichts an. Unter „Routinen verwalten“ legt ihr feste Abläufe an – z. B. Zähne putzen, Ranzen packen, Tisch decken.</p>
       <div id="tagesplan-spalten" class="plan-spalten"></div>
@@ -577,6 +578,53 @@
     </div>
   </div>
 
+  <!-- Vorfreude: alle Countdowns -->
+  <div id="vorfreude" class="overlay" hidden>
+    <div class="editor-box">
+      <div class="karte-kopf">
+        <h2>Vorfreude <span class="titel-zusatz">Wie oft noch schlafen?</span></h2>
+        <button id="vorfreude-schliessen" class="knopf-leise" type="button">Schließen</button>
+      </div>
+      <p id="vorfreude-hinweis" class="hinweis"></p>
+      <div id="vorfreude-liste" class="vorfreude-liste"></div>
+      <div class="editor-aktionen abstand-oben">
+        <button id="vorfreude-neu" class="knopf-zweit" type="button">+ Besonderer Tag</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Besonderen Tag anlegen oder bearbeiten (liegt über der Vorfreude) -->
+  <div id="besonder-editor" class="overlay overlay-oben" hidden>
+    <div class="editor-box">
+      <div class="karte-kopf">
+        <h2 id="besonder-kopf">Besonderer Tag</h2>
+        <button id="besonder-schliessen" class="knopf-leise" type="button">Schließen</button>
+      </div>
+      <input id="besonder-titel" type="text" maxlength="40" placeholder="z. B. Weihnachten, Urlaub an der Ostsee" aria-label="Name" class="feld-voll">
+      <p id="besonder-hinweis" class="hinweis"></p>
+      <h3>Symbol</h3>
+      <div id="besonder-symbole" class="symbol-raster"></div>
+      <h3>Wann?</h3>
+      <div class="einstellung">
+        <span>am</span>
+        <input id="besonder-datum" type="date" class="zeit" aria-label="Datum">
+      </div>
+      <div class="einstellung">
+        <span>bis</span>
+        <input id="besonder-bis" type="date" class="zeit" aria-label="Bis (optional)">
+        <span class="einstellung-info">optional, z. B. für Urlaub</span>
+      </div>
+      <label class="einstellung">
+        <input id="besonder-jaehrlich" type="checkbox">
+        <span>Jedes Jahr wieder</span>
+      </label>
+      <div class="editor-aktionen abstand-oben">
+        <button id="besonder-speichern" class="knopf-haupt knopf-klein" type="button">Speichern</button>
+        <button id="besonder-loeschen" class="knopf-zweit knopf-warnung" type="button" hidden>Löschen</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Einstellungen für dieses Gerät -->
   <div id="einstellungen" class="overlay" hidden>
     <div class="editor-box">
@@ -644,6 +692,7 @@
   <script src="woche.js"></script>
   <script src="zutaten.js"></script>
   <script src="tipps.js"></script>
+  <script src="countdown.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

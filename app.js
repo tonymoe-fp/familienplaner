@@ -13,7 +13,7 @@
 //          Ausflüge und Veranstaltungstipps (tipps.js)
 // Etappe 3: Termine aus dem iCloud-Kalender (über die Supabase-Funktion "kalender")
 
-var APP_VERSION = '1.10.1';
+var APP_VERSION = '1.11.0';
 
 var db = null;               // Verbindung zu Supabase
 var einkaufListe = [];       // aktueller Stand der Einkaufsliste
@@ -140,6 +140,7 @@ function nachAnmeldung() {
   ladePersonen();
   ladeRoutinen();
   ladeAusfluege();
+  ladeBesondereTage();
   ladeTipps(false);                     // für das Abzeichen „neue Tipps“
   pruefeSicherung();
   starteLiveAbgleich();
@@ -509,6 +510,9 @@ function starteLiveAbgleich() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'ausflugsziele' }, function () {
       ladeAusfluege();
     })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'besondere_tage' }, function () {
+      ladeBesondereTage();
+    })
     .subscribe();
 
   // 2. Sicherheitsnetz: jede Minute neu laden, falls eine Nachricht verloren ging
@@ -518,6 +522,7 @@ function starteLiveAbgleich() {
     ladeAufgaben();
     ladeRoutinen();
     ladeAusfluege();
+    ladeBesondereTage();
   }, 60 * 1000);
 
   // 3. Beim Zurückkehren in die App (z. B. iPhone) sofort neu laden
@@ -530,6 +535,7 @@ function starteLiveAbgleich() {
       ladePersonen();
       ladeRoutinen();
       ladeAusfluege();
+      ladeBesondereTage();
     }
   });
 
@@ -570,6 +576,7 @@ function start() {
 
   ladeTermineAusSpeicher();
   ladeTippsAusSpeicher();
+  ladeBesondereTageAusSpeicher();
   zeichneTermine();
 
   el('login-form').addEventListener('submit', anmelden);
@@ -584,6 +591,7 @@ function start() {
   richteWocheEin();
   richteZutatenEin();
   richteTippsEin();
+  richteCountdownEin();
   richteNavigationEin();
 
   pruefeAnmeldung();
