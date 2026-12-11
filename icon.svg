@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8bd55"/><stop offset="1" stop-color="#d09a2c"/></linearGradient></defs>
+  <rect width="1024" height="1024" fill="url(#g)"/>
+  <rect x="190" y="250" width="644" height="600" rx="96" fill="#fbf7ef"/>
+  <path d="M190 346a96 96 0 0 1 96-96h452a96 96 0 0 1 96 96v74H190z" fill="#3d524c"/>
+  <rect x="330" y="190" width="56" height="130" rx="28" fill="#fbf7ef" stroke="#3d524c" stroke-width="18"/>
+  <rect x="638" y="190" width="56" height="130" rx="28" fill="#fbf7ef" stroke="#3d524c" stroke-width="18"/>
+  <!-- Einhorn -->
+  <g transform="translate(419,466) scale(0.75)">
+    <!-- Mähne -->
+    <circle cx="70" cy="62" r="30" fill="#ef7f9a"/>
+    <circle cx="52" cy="104" r="30" fill="#9a6fe0"/>
+    <circle cx="44" cy="148" r="30" fill="#5b8def"/>
+    <circle cx="46" cy="190" r="28" fill="#55b3a7"/>
+    <!-- Kopf und Hals -->
+    <path d="M70 230 C62 170 66 110 98 72 C116 50 146 42 166 54 L214 92 C230 104 228 128 208 134 L170 142 C156 166 154 200 162 230 Z" fill="#f4eefc" stroke="#3d524c" stroke-width="10" stroke-linejoin="round"/>
+    <!-- Horn -->
+    <path d="M128 52 L172 -26 L158 62 Z" fill="#e8bd55" stroke="#3d524c" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M142 36 L160 30 M150 12 L166 8" stroke="#3d524c" stroke-width="7" stroke-linecap="round"/>
+    <!-- Ohr -->
+    <path d="M108 64 L104 22 L134 50 Z" fill="#f4eefc" stroke="#3d524c" stroke-width="10" stroke-linejoin="round"/>
+    <!-- Stirnlocke -->
+    <circle cx="114" cy="70" r="16" fill="#ef7f9a"/>
+    <!-- Auge, Wange, Nüster -->
+    <path d="M146 92 q10 10 20 0" stroke="#3d524c" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <circle cx="176" cy="116" r="12" fill="#f6b3c4"/>
+    <circle cx="206" cy="112" r="5" fill="#3d524c"/>
+  </g>
+  <!-- Familie -->
+  <g>
+    <circle cx="300" cy="660" r="48" fill="#4fa56f"/><path d="M236 850v-80a64 64 0 0 1 128 0v80z" fill="#4fa56f"/>
+    <circle cx="410" cy="712" r="36" fill="#55b3a7"/><path d="M362 850v-54a48 48 0 0 1 96 0v54z" fill="#55b3a7"/>
+    <circle cx="512" cy="740" r="30" fill="#9a6fe0"/><path d="M472 850v-36a40 40 0 0 1 80 0v36z" fill="#9a6fe0"/>
+    <circle cx="614" cy="712" r="36" fill="#5b8def"/><path d="M566 850v-54a48 48 0 0 1 96 0v54z" fill="#5b8def"/>
+    <circle cx="724" cy="660" r="48" fill="#ef8a45"/><path d="M660 850v-80a64 64 0 0 1 128 0v80z" fill="#ef8a45"/>
+  </g>
+</svg>

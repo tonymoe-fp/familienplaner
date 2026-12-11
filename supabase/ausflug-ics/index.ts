@@ -7,8 +7,9 @@
 // Die Funktion läuft OHNE Anmeldung (ein Link aus Safari kann keine Anmeldung mitschicken).
 // Schutz: Die Ausflug-ID ist eine zufällige, nicht erratbare UUID. Wer den Link kennt,
 // sieht genau diesen einen Ausflug (Titel, Tag, Uhrzeit, Ort) – nichts sonst.
-// Gelesen wird mit dem Dienstschlüssel, den Supabase der Funktion automatisch mitgibt.
-// Er verlässt den Server nie.
+// Gelesen wird mit dem geheimen Schlüssel, den Supabase der Funktion automatisch mitgibt
+// (neu: SUPABASE_SECRET_KEYS, alt: SUPABASE_SERVICE_ROLE_KEY). Er verlässt den Server nie.
+// Hinweis: Supabase-Funktionen dürfen kein HTML ausliefern – Meldungen sind deshalb reiner Text.
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const STANDARD_DAUER_MIN = 120;          // Ausflug mit Startzeit, aber ohne Ende: 2 Stunden
@@ -110,12 +111,27 @@ function icsAusflug(a, jetzt) {
 }
 
 function seite(text, status) {
-  const html = '<!DOCTYPE html><html lang="de"><meta charset="utf-8">'
-    + '<meta name="viewport" content="width=device-width, initial-scale=1">'
-    + '<title>Familienplaner</title>'
-    + '<body style="font-family:-apple-system,sans-serif;padding:32px;font-size:18px;color:#24302d">'
-    + '<p>' + text + '</p></body></html>';
-  return new Response(html, { status, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  return new Response('Familienplaner\n\n' + text + '\n', {
+    status,
+    headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+  });
+}
+
+// Geheimen Schlüssel finden: zuerst die neuen Schlüssel (sb_secret_…), sonst den alten service_role-Schlüssel
+function geheimerSchluessel() {
+  try {
+    const neue = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') || '{}');
+    const schluessel = neue.default || Object.values(neue)[0];
+    if (schluessel) return schluessel;
+  } catch (_) { /* nicht vorhanden */ }
+  return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+}
+
+// Neue Schlüssel nur im Kopf "apikey"; alte (JWT) zusätzlich als Bearer
+function kopfzeilen(schluessel) {
+  const kopf = { apikey: schluessel, Accept: 'application/json' };
+  if (!schluessel.startsWith('sb_')) kopf.Authorization = 'Bearer ' + schluessel;
+  return kopf;
 }
 
 if (typeof Deno !== 'undefined' && Deno.serve) {
@@ -126,13 +142,17 @@ if (typeof Deno !== 'undefined' && Deno.serve) {
       if (!UUID.test(id)) return seite('Dieser Link ist ungültig.', 400);
 
       const basis = Deno.env.get('SUPABASE_URL');
-      const schluessel = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-      if (!basis || !schluessel) return seite('Die Funktion ist nicht vollständig eingerichtet.', 500);
+      const schluessel = geheimerSchluessel();
+      if (!basis || !schluessel) return seite('Die Funktion ist nicht vollständig eingerichtet (kein Schlüssel).', 500);
 
-      const r = await fetch(basis + '/rest/v1/ausfluege?id=eq.' + id + '&select=*', {
-        headers: { apikey: schluessel, Authorization: 'Bearer ' + schluessel },
-      });
-      if (!r.ok) return seite('Der Ausflug konnte nicht geladen werden.', 502);
+      const r = await fetch(basis + '/rest/v1/ausfluege?id=eq.' + id + '&select=*', { headers: kopfzeilen(schluessel) });
+      if (!r.ok) {
+        // Fehlercode und Kurzgrund anzeigen (enthält keine Geheimnisse), damit wir die Ursache finden
+        let grund = '';
+        try { grund = ((await r.json()) || {}).message || ''; } catch (_) { /* egal */ }
+        console.error('REST-Fehler', r.status, grund);
+        return seite('Der Ausflug konnte nicht geladen werden (Fehler ' + r.status + (grund ? ': ' + grund : '') + ').', 502);
+      }
       const treffer = await r.json();
       if (!treffer.length) return seite('Diesen Ausflug gibt es nicht mehr – vielleicht wurde er abgesagt.', 404);
 
