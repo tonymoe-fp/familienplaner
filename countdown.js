@@ -87,15 +87,18 @@ function datumSchoen(c) {
   return text;
 }
 
-// Monde zum Abzählen für die Kinder (bis 14 Nächte)
+// Monde zum Abzählen für die Kinder (bis MONDE_MAX Nächte), in Siebenergruppen (= Wochen)
+var MONDE_MAX = 31;
+
 function mondReihe(naechte) {
   var reihe = document.createElement('div');
   reihe.className = 'mond-reihe';
   reihe.setAttribute('aria-hidden', 'true');
-  for (var i = 0; i < naechte; i++) {
-    var m = document.createElement('span');
-    m.textContent = '🌙';
-    reihe.appendChild(m);
+  for (var w = 0; w < naechte; w += 7) {
+    var woche = document.createElement('span');
+    woche.className = 'mond-woche';
+    woche.textContent = new Array(Math.min(7, naechte - w) + 1).join('🌙');
+    reihe.appendChild(woche);
   }
   return reihe;
 }
@@ -177,7 +180,7 @@ function zeichneTagesplanVorfreude() {
     text.appendChild(document.createTextNode(c.naechte > 0 ? (c.art === 'geburtstag' ? ', dann wird ' + c.person.name + ' ' + c.alter : ' bis ' + c.titel) : ' ' + c.titel));
     eintrag.appendChild(symbol);
     eintrag.appendChild(text);
-    if (c.naechte > 0 && c.naechte <= 10) eintrag.appendChild(mondReihe(c.naechte));
+    if (c.naechte > 0 && c.naechte <= MONDE_MAX) eintrag.appendChild(mondReihe(c.naechte));
     eintrag.addEventListener('click', oeffneVorfreude);
     box.appendChild(eintrag);
   });
@@ -224,7 +227,7 @@ function zeichneVorfreude() {
     wann.textContent = datumSchoen(c) + (c.art === 'tag' && c.eintrag.jaehrlich ? ' · jedes Jahr' : '');
     mitte.appendChild(titel);
     mitte.appendChild(wann);
-    if (c.naechte > 0 && c.naechte <= 14) mitte.appendChild(mondReihe(c.naechte));
+    if (c.naechte > 0 && c.naechte <= MONDE_MAX) mitte.appendChild(mondReihe(c.naechte));
     var zahl = document.createElement('span');
     zahl.className = 'vorfreude-zahl';
     if (c.laeuft || c.naechte === 0) {

@@ -1,6 +1,6 @@
 # Familienplaner – Backlog
 
-Stand: 11. Dezember 2026 · App-Version 1.11.0 · Familientest läuft bis ca. 17. Dezember
+Stand: 11. Dezember 2026 · App-Version 1.12.0 · Familientest läuft bis ca. 17. Dezember
 
 Priorisierung erfolgt **nach dem Familientest** anhand der Beobachtungen.
 Aufwand: S = klein (ein Abend), M = mittel (2–3 Etappen), L = groß.
@@ -58,7 +58,7 @@ Grundsatz: Vorschläge stehen nur auf der Seite „Tipps“. Im Kalender erschei
 |---|---|---|---|---|
 | W1 | Pinnwand / kurze Familien-Notizen | mittel | S | „Turnbeutel nicht vergessen!" |
 | W2 | Familien-Infos: Notfallnummern, Kinderarzt, Allergien | mittel | S | Achtung: Wanddisplay ist für Besucher sichtbar – keine Codes/PINs dort. |
-| W3 | Einkaufsliste nach Kategorien/Ladenroute | mittel | S | Obst & Gemüse, Kühlregal, Drogerie … |
+| W3 | ✅ Einkaufsliste nach Bereichen/Ladenroute (v1.12.0) | mittel | S | 11 Bereiche, automatische Zuordnung, Korrektur wird gemerkt, Reihenfolge anpassbar. |
 | W4 | Listen ohne Datum (Packlisten, Geschenkideen, Kita-Tasche) | mittel | S | Eintrag in Aufgabe umwandelbar. |
 | W5 | Erinnerungen per Mitteilung aufs iPhone | mittel | M | Web-Push für Home-Bildschirm-Apps; fällige Aufgaben, Routinen. |
 | W6 | ✅ Design „Waldgrün & Senf“ (v1.4.0) | mittel | S | Seitenleiste, Kennzahl-Kacheln, Linien-Symbole. Feinschliff ggf. mit Foto vom iPad am Kühlschrank. |

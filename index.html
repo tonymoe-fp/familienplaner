@@ -191,7 +191,10 @@
     <section class="karte karte-einkauf">
       <div class="karte-kopf">
         <h2>Einkauf</h2>
-        <button id="aufraeumen" class="knopf-leise" type="button" hidden>Abgehakte löschen</button>
+        <div class="kopf-aktionen">
+          <button id="einkauf-sortieren" class="knopf-leise" type="button" hidden>Sortieren</button>
+          <button id="aufraeumen" class="knopf-leise" type="button" hidden>Abgehakte löschen</button>
+        </div>
       </div>
       <form id="einkauf-form" class="eingabe" autocomplete="off">
         <input id="einkauf-eingabe" type="text" maxlength="100"
@@ -578,6 +581,18 @@
     </div>
   </div>
 
+  <!-- Einkauf: Bereich für einen Eintrag wählen -->
+  <div id="bereich-wahl" class="overlay" hidden>
+    <div class="editor-box">
+      <div class="karte-kopf">
+        <h2>Bereich <span id="bereich-wahl-titel" class="titel-zusatz"></span></h2>
+        <button id="bereich-wahl-schliessen" class="knopf-leise" type="button">Schließen</button>
+      </div>
+      <p class="einstellung-info">Die App merkt sich eure Wahl – auch für das nächste Mal.</p>
+      <div id="bereich-wahl-liste" class="chips"></div>
+    </div>
+  </div>
+
   <!-- Vorfreude: alle Countdowns -->
   <div id="vorfreude" class="overlay" hidden>
     <div class="editor-box">
@@ -693,6 +708,7 @@
   <script src="zutaten.js"></script>
   <script src="tipps.js"></script>
   <script src="countdown.js"></script>
+  <script src="einkauf-bereiche.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

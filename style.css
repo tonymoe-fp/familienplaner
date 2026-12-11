@@ -2380,6 +2380,68 @@ input:focus {
 }
 
 /* =====================================================================
+   Einkauf nach Bereichen
+   ===================================================================== */
+
+.bereich-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 4px 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--senf-dunkel);
+  break-after: avoid;
+  -webkit-column-break-after: avoid;
+}
+
+.seite-einkauf #einkauf-liste .bereich-kopf:first-child {
+  margin-top: 0;
+}
+
+.bereich-titel {
+  min-width: 0;
+}
+
+.bereich-zahl {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--senf-hell);
+  text-align: center;
+  letter-spacing: 0;
+}
+
+.bereich-pfeile {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.bereich-pfeile button:disabled {
+  opacity: 0.3;
+}
+
+.bereich-erledigt {
+  color: var(--text-leise);
+}
+
+.eintrag-sortieren::after {
+  content: "Bereich ›";
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-leise);
+}
+
+#einkauf-sortieren.aktiv {
+  color: var(--senf-dunkel);
+}
+
+/* =====================================================================
    Countdown / Vorfreude
    ===================================================================== */
 
@@ -2426,9 +2488,14 @@ input:focus {
 .mond-reihe {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px;
+  gap: 4px 12px;                    /* Abstand zwischen den Wochen */
   font-size: 18px;
-  line-height: 1;
+  line-height: 1.1;
+}
+
+.mond-woche {
+  white-space: nowrap;
+  letter-spacing: 1px;
 }
 
 .vorfreude-liste {

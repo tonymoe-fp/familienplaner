@@ -194,7 +194,7 @@ function heuteEinkauf() {
   setzeAbzeichen('einkauf', offen.length, false);
   el('heute-einkauf-zusatz').textContent = offen.length ? offen.length + ' offen' : '';
   box.textContent = offen.length
-    ? offen.map(function (e) { return e.text; }).join(' · ')
+    ? einkaufSortiert(offen).map(function (e) { return e.text; }).join(' · ')   // in Ladenreihenfolge
     : 'Alles da.';
   box.className = 'einkauf-kurz' + (offen.length ? '' : ' leer');
 }

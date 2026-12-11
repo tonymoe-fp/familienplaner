@@ -13,7 +13,7 @@
 //          Ausflüge und Veranstaltungstipps (tipps.js)
 // Etappe 3: Termine aus dem iCloud-Kalender (über die Supabase-Funktion "kalender")
 
-var APP_VERSION = '1.11.0';
+var APP_VERSION = '1.12.0';
 
 var db = null;               // Verbindung zu Supabase
 var einkaufListe = [];       // aktueller Stand der Einkaufsliste
@@ -141,6 +141,7 @@ function nachAnmeldung() {
   ladeRoutinen();
   ladeAusfluege();
   ladeBesondereTage();
+  ladeBereiche();
   ladeTipps(false);                     // für das Abzeichen „neue Tipps“
   pruefeSicherung();
   starteLiveAbgleich();
@@ -188,16 +189,34 @@ function zeichneEinkauf() {
     liste.appendChild(leer);
   }
 
-  offen.concat(erledigt).forEach(function (eintrag) {
+  function zeileFuer(eintrag) {
     var zeile = document.createElement('li');
     var knopf = document.createElement('button');
     knopf.type = 'button';
-    knopf.className = 'eintrag' + (eintrag.erledigt ? ' erledigt' : '');
+    knopf.className = 'eintrag' + (eintrag.erledigt ? ' erledigt' : '') + (einkaufSortieren && !eintrag.erledigt ? ' eintrag-sortieren' : '');
     knopf.textContent = eintrag.text;   // Abhak-Kreis kommt aus der Gestaltung; textContent = sicher gegen eingeschleusten Code
-    knopf.addEventListener('click', function () { umschalten(eintrag); });
+    knopf.addEventListener('click', function () {
+      if (einkaufSortieren && !eintrag.erledigt) oeffneBereichWahl(eintrag);   // Bereich ändern
+      else umschalten(eintrag);
+    });
     zeile.appendChild(knopf);
     liste.appendChild(zeile);
+  }
+
+  // Offene Einträge nach Bereichen in Ladenreihenfolge (einkauf-bereiche.js)
+  var gruppen = einkaufNachBereichen(offen);
+  gruppen.forEach(function (g, i) {
+    liste.appendChild(bereichKopf(g.bereich, g.eintraege.length, i === 0, i === gruppen.length - 1));
+    g.eintraege.forEach(zeileFuer);
   });
+  if (erledigt.length) {
+    var kopf = document.createElement('li');
+    kopf.className = 'bereich-kopf bereich-erledigt';
+    kopf.textContent = 'Erledigt';
+    liste.appendChild(kopf);
+    erledigt.forEach(zeileFuer);
+  }
+  el('einkauf-sortieren').hidden = offen.length === 0 && !einkaufSortieren;
 
   el('aufraeumen').hidden = erledigt.length === 0;
 }
@@ -513,6 +532,9 @@ function starteLiveAbgleich() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'besondere_tage' }, function () {
       ladeBesondereTage();
     })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'einkauf_bereiche' }, function () {
+      ladeBereiche();
+    })
     .subscribe();
 
   // 2. Sicherheitsnetz: jede Minute neu laden, falls eine Nachricht verloren ging
@@ -523,6 +545,7 @@ function starteLiveAbgleich() {
     ladeRoutinen();
     ladeAusfluege();
     ladeBesondereTage();
+    ladeBereiche();
   }, 60 * 1000);
 
   // 3. Beim Zurückkehren in die App (z. B. iPhone) sofort neu laden
@@ -536,6 +559,7 @@ function starteLiveAbgleich() {
       ladeRoutinen();
       ladeAusfluege();
       ladeBesondereTage();
+      ladeBereiche();
     }
   });
 
@@ -577,6 +601,7 @@ function start() {
   ladeTermineAusSpeicher();
   ladeTippsAusSpeicher();
   ladeBesondereTageAusSpeicher();
+  ladeBereicheAusSpeicher();
   zeichneTermine();
 
   el('login-form').addEventListener('submit', anmelden);
@@ -592,6 +617,7 @@ function start() {
   richteZutatenEin();
   richteTippsEin();
   richteCountdownEin();
+  richteBereicheEin();
   richteNavigationEin();
 
   pruefeAnmeldung();
