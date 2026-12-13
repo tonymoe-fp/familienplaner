@@ -31,9 +31,7 @@ function fachSymbol(fach) {
   return '📗';
 }
 
-function isoWochentag(tag) {
-  return tag.getDay() === 0 ? 7 : tag.getDay();
-}
+// isoWochentag(tag) kommt aus routinen.js (Montag = 1 … Sonntag = 7)
 
 // =====================================================================
 // Laden

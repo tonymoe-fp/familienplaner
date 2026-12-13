@@ -13,7 +13,19 @@
 //          Ausflüge und Veranstaltungstipps (tipps.js)
 // Etappe 3: Termine aus dem iCloud-Kalender (über die Supabase-Funktion "kalender")
 
-var APP_VERSION = '1.15.1';
+var APP_VERSION = '1.15.2';
+
+// Unerwartete Fehler in der Fußzeile anzeigen, damit man sie sieht (und per Screenshot melden kann)
+window.addEventListener('error', function (e) {
+  try {
+    var datei = (e.filename || '').split('/').pop().split('?')[0];
+    var ziel = document.getElementById('status');
+    if (ziel) {
+      ziel.textContent = '⚠ Fehler: ' + e.message + (datei ? ' (' + datei + ':' + e.lineno + ')' : '');
+      ziel.className = 'stand-fehler';
+    }
+  } catch (_) { /* nichts weiter tun */ }
+});
 
 var db = null;               // Verbindung zu Supabase
 var einkaufListe = [];       // aktueller Stand der Einkaufsliste
