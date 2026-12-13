@@ -317,9 +317,38 @@ svg.ikon-klein {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  grid-template-rows: 1.65fr 1fr;
+  grid-template-columns: 1.15fr 1fr;
+  grid-template-rows: minmax(140px, 1fr) auto auto;
+  grid-template-areas:
+    "termine aufgaben"
+    "termine einkauf"
+    "termine essen";
   gap: 16px;
+}
+
+/* Termine über die volle Höhe, rechts Aufgaben (wächst), Einkauf und Essen (kompakt) */
+.heute-termine-karte  { grid-area: termine; }
+.heute-aufgaben-karte { grid-area: aufgaben; }
+.heute-einkauf-karte  { grid-area: einkauf; }
+.heute-essen-karte    { grid-area: essen; }
+
+.heute-einkauf-karte .einkauf-kurz {
+  -webkit-line-clamp: 2;
+}
+
+.heute-einkauf-karte .hinweis:empty,
+.heute-aufgaben-karte .hinweis:empty {
+  display: none;
+}
+
+.tag-frei .tag-titel {
+  margin-bottom: 8px;
+}
+
+.tag-frei-text {
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .seite-einzeln {
@@ -2439,6 +2468,41 @@ input:focus {
 
 #einkauf-sortieren.aktiv {
   color: var(--senf-dunkel);
+}
+
+/* Auto-Vervollständigung */
+.vorschlaege {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 0;
+}
+
+/* Startseite: Vorschläge in einer Zeile statt der Kurzliste – die Karte springt nicht */
+.heute-einkauf-karte .vorschlaege {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.heute-einkauf-karte .vorschlaege .chip {
+  flex: none;
+}
+
+.heute-einkauf-karte .vorschlaege:not([hidden]) ~ .einkauf-kurz {
+  display: none;
+}
+
+.chip-vorschlag {
+  background: var(--senf-hell);
+  color: var(--senf-dunkel);
+  font-weight: 700;
+}
+
+.chip-vorschlag::before {
+  content: "↵ ";
+  opacity: 0.6;
 }
 
 /* =====================================================================

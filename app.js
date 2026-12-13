@@ -13,7 +13,7 @@
 //          Ausflüge und Veranstaltungstipps (tipps.js)
 // Etappe 3: Termine aus dem iCloud-Kalender (über die Supabase-Funktion "kalender")
 
-var APP_VERSION = '1.13.0';
+var APP_VERSION = '1.14.0';
 
 var db = null;               // Verbindung zu Supabase
 var einkaufListe = [];       // aktueller Stand der Einkaufsliste
@@ -616,6 +616,8 @@ function start() {
 
   el('login-form').addEventListener('submit', anmelden);
   el('einkauf-form').addEventListener('submit', hinzufuegen);
+  richteVorschlaegeEin('einkauf-eingabe', 'einkauf-vorschlaege', 'einkauf-hinweis');
+  richteVorschlaegeEin('heute-einkauf-eingabe', 'heute-einkauf-vorschlaege', 'heute-einkauf-hinweis');
   el('aufraeumen').addEventListener('click', aufraeumen);
   el('abmelden').addEventListener('click', abmelden);
   richteEssenEin();

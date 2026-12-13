@@ -32,6 +32,7 @@ function zeigeSeite(name) {
   });
   window.scrollTo(0, 0);
   if (name === 'tagesplan') zeichneTagesplan();       // Spaltenbreite erst bei sichtbarer Seite messbar
+  if (name === 'heute') heuteTermine();               // Termine in die sichtbare Karte einpassen
   if (name === 'tipps' && typeof tippsGeoeffnet === 'function') tippsGeoeffnet();
   else if (typeof tippsAbzeichen === 'function') tippsAbzeichen();
   bedienung();
@@ -77,6 +78,10 @@ function setzeAbzeichen(ziel, anzahl, warnung) {
 // Dashboard: Termine (heute + morgen)
 // =====================================================================
 
+var HEUTE_TERMINE_TAGE = 14;            // so weit schaut die Startseite höchstens voraus
+
+// Termine auf der Startseite: heute und morgen immer, danach alle Tage mit Terminen
+// (bis 14 Tage) – so viele, wie in die Karte passen. Der Rest steckt hinter "weitere Termine".
 function heuteTermine() {
   setTimeout(zeichneKacheln, 0);       // Kennzahlen oben mitziehen
   var liste = el('heute-termine');
@@ -88,7 +93,7 @@ function heuteTermine() {
 
   var jetzt = new Date();
   var heute = new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate());
-  var alleTermine = ohneAusflugDoppel(termine).concat(geburtstagsTermine(7)).concat(ausflugTermine()).concat(kitaTermine());
+  var alleTermine = ohneAusflugDoppel(termine).concat(geburtstagsTermine(HEUTE_TERMINE_TAGE)).concat(ausflugTermine()).concat(kitaTermine());
 
   var vorschau = geburtstagsVorschau();
   if (vorschau) {
@@ -98,44 +103,68 @@ function heuteTermine() {
     liste.appendChild(v);
   }
 
-  var weitere = 0;
-  for (var i = 0; i < 7; i++) {
+  var tage = [];                        // [{ element, anzahl, kuerzbar }]
+  for (var i = 0; i < HEUTE_TERMINE_TAGE; i++) {
     var tagBeginn = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate() + i);
     var tagEnde = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate() + i + 1);
     var amTag = termineFuerTag(alleTermine, tagBeginn, tagEnde);
-
-    if (i >= 2) { weitere += amTag.length; continue; }   // Dashboard: nur heute und morgen
+    if (i >= 2 && amTag.length === 0) continue;          // leere spätere Tage überspringen
 
     var tag = document.createElement('li');
-    tag.className = 'tag' + (i === 0 ? ' tag-heute' : '');
+    tag.className = 'tag' + (i === 0 ? ' tag-heute' : '') + (amTag.length === 0 ? ' tag-frei' : '');
     var titel = document.createElement('div');
     titel.className = 'tag-titel';
     titel.textContent = tagesUeberschrift(tagBeginn, i);
-    tag.appendChild(titel);
-
     if (amTag.length === 0) {
-      var leer = document.createElement('div');
-      leer.className = 'termin termin-leer';
-      leer.textContent = i === 0 ? 'Heute keine Termine' : 'Keine Termine';
-      tag.appendChild(leer);
+      var frei = document.createElement('span');
+      frei.className = 'tag-frei-text';
+      frei.textContent = ' · keine Termine';
+      titel.appendChild(frei);
     }
+    tag.appendChild(titel);
     amTag.forEach(function (t) {
       tag.appendChild(terminZeile(t, tagBeginn, i === 0, jetzt));
     });
     liste.appendChild(tag);
+    tage.push({ element: tag, anzahl: amTag.length, kuerzbar: i >= 2 });
   }
 
-  if (weitere) {
-    var mehr = document.createElement('li');
-    var knopf = document.createElement('button');
-    knopf.type = 'button';
-    knopf.className = 'mehr-knopf';
-    knopf.textContent = weitere + (weitere === 1 ? ' weiterer Termin' : ' weitere Termine') + ' diese Woche →';
-    knopf.addEventListener('click', function () { zeigeSeite('termine'); });
-    mehr.appendChild(knopf);
-    liste.appendChild(mehr);
+  // Link zu allen Terminen; zählt, was nicht mehr in die Karte passt
+  var mehr = document.createElement('li');
+  var knopf = document.createElement('button');
+  knopf.type = 'button';
+  knopf.className = 'mehr-knopf';
+  knopf.addEventListener('click', function () { zeigeSeite('termine'); });
+  mehr.appendChild(knopf);
+  liste.appendChild(mehr);
+
+  var ausgeblendet = 0;
+  function mehrText() {
+    knopf.textContent = ausgeblendet
+      ? '+ ' + ausgeblendet + (ausgeblendet === 1 ? ' weiterer Termin' : ' weitere Termine') + ' →'
+      : 'Alle Termine →';
+  }
+  mehrText();
+
+  // Nur kürzen, wenn die Karte sichtbar ist (sonst ist ihre Höhe unbekannt)
+  if (liste.clientHeight > 0) {
+    while (liste.scrollHeight > liste.clientHeight + 1) {
+      var letzter = tage[tage.length - 1];
+      if (!letzter || !letzter.kuerzbar) break;
+      liste.removeChild(letzter.element);
+      ausgeblendet += letzter.anzahl;
+      tage.pop();
+      mehrText();
+    }
   }
 }
+
+// Beim Drehen oder Zurückkehren zur Startseite neu einpassen
+var heuteTermineTimer = null;
+window.addEventListener('resize', function () {
+  clearTimeout(heuteTermineTimer);
+  heuteTermineTimer = setTimeout(heuteTermine, 200);
+});
 
 // =====================================================================
 // Dashboard: Aufgaben (überfällig, heute, morgen)
