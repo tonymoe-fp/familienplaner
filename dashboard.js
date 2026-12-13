@@ -32,7 +32,7 @@ function zeigeSeite(name) {
   });
   window.scrollTo(0, 0);
   if (name === 'tagesplan') zeichneTagesplan();       // Spaltenbreite erst bei sichtbarer Seite messbar
-  if (name === 'heute') heuteTermine();               // Termine in die sichtbare Karte einpassen
+  if (name === 'heute') { heuteTermineOffen = false; heuteTermine(); }   // einpassen, auf dem Handy zugeklappt
   if (name === 'tipps' && typeof tippsGeoeffnet === 'function') tippsGeoeffnet();
   else if (typeof tippsAbzeichen === 'function') tippsAbzeichen();
   bedienung();
@@ -79,6 +79,12 @@ function setzeAbzeichen(ziel, anzahl, warnung) {
 // =====================================================================
 
 var HEUTE_TERMINE_TAGE = 14;            // so weit schaut die Startseite höchstens voraus
+var HANDY_TERMINE_MAX = 6;              // Handy: so viele Termine, bevor "weitere anzeigen" kommt
+var heuteTermineOffen = false;          // Handy: Liste aufgeklappt?
+
+function istHandy() {
+  return window.innerWidth <= 700;      // gleiche Grenze wie im Stylesheet
+}
 
 // Termine auf der Startseite: heute und morgen immer, danach alle Tage mit Terminen
 // (bis 14 Tage) – so viele, wie in die Karte passen. Der Rest steckt hinter "weitere Termine".
@@ -130,26 +136,56 @@ function heuteTermine() {
   }
 
   // Link zu allen Terminen; zählt, was nicht mehr in die Karte passt
+  var handy = istHandy();
   var mehr = document.createElement('li');
+  mehr.className = 'mehr-zeile';
   var knopf = document.createElement('button');
   knopf.type = 'button';
   knopf.className = 'mehr-knopf';
-  knopf.addEventListener('click', function () { zeigeSeite('termine'); });
   mehr.appendChild(knopf);
   liste.appendChild(mehr);
 
   var ausgeblendet = 0;
   function mehrText() {
-    knopf.textContent = ausgeblendet
-      ? '+ ' + ausgeblendet + (ausgeblendet === 1 ? ' weiterer Termin' : ' weitere Termine') + ' →'
-      : 'Alle Termine →';
+    if (handy) {
+      knopf.textContent = heuteTermineOffen ? '▴ Weniger anzeigen'
+        : ausgeblendet ? '▾ ' + ausgeblendet + ' weitere anzeigen' : 'Alle Termine →';
+    } else {
+      knopf.textContent = ausgeblendet
+        ? '+ ' + ausgeblendet + (ausgeblendet === 1 ? ' weiterer Termin' : ' weitere Termine') + ' →'
+        : 'Alle Termine →';
+    }
+  }
+  knopf.addEventListener('click', function () {
+    if (handy && (heuteTermineOffen || ausgeblendet)) {
+      heuteTermineOffen = !heuteTermineOffen;      // Handy: auf- und zuklappen
+      heuteTermine();
+    } else {
+      zeigeSeite('termine');
+    }
+  });
+  if (handy && heuteTermineOffen) {                // aufgeklappt: zusätzlich Weg zu allen Terminen
+    var alle = document.createElement('button');
+    alle.type = 'button';
+    alle.className = 'mehr-knopf';
+    alle.textContent = 'Alle Termine →';
+    alle.addEventListener('click', function () { zeigeSeite('termine'); });
+    mehr.appendChild(alle);
   }
   mehrText();
 
-  // Nur kürzen, wenn die Karte sichtbar ist (sonst ist ihre Höhe unbekannt)
-  if (liste.clientHeight > 0) {
+  function zeilenGesamt() {
+    return tage.reduce(function (n, t) { return n + t.zeilen; }, 0);
+  }
+  function zuViel() {
+    if (handy) return !heuteTermineOffen && zeilenGesamt() > HANDY_TERMINE_MAX;
+    return liste.clientHeight > 0 && liste.scrollHeight > liste.clientHeight + 1;
+  }
+
+  // Kürzen: Handy nach Anzahl, sonst nach Platz (nur wenn die Karte sichtbar ist)
+  {
     // Erst einzelne Termine vom letzten Tag entfernen, dann den ganzen Tag (Überschrift ohne Termine lohnt nicht)
-    while (liste.scrollHeight > liste.clientHeight + 1) {
+    while (zuViel()) {
       var letzter = tage[tage.length - 1];
       if (!letzter || !letzter.kuerzbar) break;
       if (letzter.zeilen > 1) {
