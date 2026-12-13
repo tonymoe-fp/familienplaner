@@ -88,3 +88,4 @@ Eigene Logins pro Person – erhöht Aufwand und Pflege stark; „wer" wird stat
 7. ✅ **T1–T2 Ausflüge & Tipps** (v1.9.0) · ✅ **T4** (v1.10.0) · T3 zurückgestellt
 8. ✅ **Neues App-Icon** (v1.10.1): Kalender mit Familie und Einhorn auf Senf-Gelb
 9. Weitere Ideen je nach Testergebnis
+
