@@ -151,6 +151,12 @@ function zeichneCountdownKachel() {
     text.textContent = '× schlafen bis ' + (c.art === 'geburtstag' ? c.person.name + ' ' + c.alter + ' wird' : c.titel) + ' ' + c.symbol;
   }
   el('kachel-countdown-ikon').innerHTML = '<use href="#' + (c && c.art === 'geburtstag' ? 'i-torte' : 'i-stern') + '"/>';
+  // Monde zum Abzählen auch hier
+  var monde = el('kachel-countdown-monde');
+  if (monde) {
+    monde.innerHTML = '';
+    if (c && c.naechte > 0 && c.naechte <= MONDE_MAX) monde.appendChild(mondReihe(c.naechte));
+  }
 }
 
 // =====================================================================

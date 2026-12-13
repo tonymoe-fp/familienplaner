@@ -79,25 +79,8 @@
 
   <!-- Startseite "Heute": das Wichtigste auf einen Blick -->
   <main class="seite seite-heute" data-seite="heute">
-    <div class="kacheln">
-      <button class="kachel kachel-senf" type="button" data-ziel="termine">
-        <span class="kachel-zahl" id="kachel-termine">–</span><span class="kachel-text">Termine heute</span>
-        <svg class="ikon kachel-deko"><use href="#i-kal"/></svg>
-      </button>
-      <button class="kachel kachel-dunkel kachel-ring" type="button" data-ziel="tagesplan">
-        <span class="kachel-inhalt"><span class="kachel-zahl" id="kachel-geschafft">–</span><span class="kachel-text" id="kachel-geschafft-text">heute geschafft</span></span>
-        <span class="ring" id="kachel-ring"><span class="ring-innen"></span></span>
-      </button>
-      <button class="kachel kachel-dunkel" type="button" data-ziel="einkauf">
-        <span class="kachel-zahl" id="kachel-einkauf">–</span><span class="kachel-text">Dinge einkaufen</span>
-        <svg class="ikon kachel-deko"><use href="#i-korb"/></svg>
-      </button>
-      <button class="kachel kachel-hell" type="button" id="kachel-countdown">
-        <span class="kachel-zahl" id="kachel-countdown-zahl">–</span><span class="kachel-text" id="kachel-countdown-text"></span>
-        <svg class="ikon kachel-deko" id="kachel-countdown-ikon"><use href="#i-torte"/></svg>
-      </button>
-    </div>
     <div class="raster-heute">
+    <div class="heute-spalte heute-links">
     <section class="karte karte-termine heute-termine-karte">
       <div class="karte-kopf">
         <h2>Termine</h2>
@@ -105,6 +88,17 @@
       </div>
       <ul id="heute-termine" class="liste"></ul>
     </section>
+
+    <!-- Countdown (Vorfreude) direkt unter den Terminen -->
+    <button class="kachel kachel-hell countdown-karte" type="button" id="kachel-countdown">
+      <span class="countdown-oben">
+        <span class="kachel-zahl" id="kachel-countdown-zahl">–</span><span class="kachel-text" id="kachel-countdown-text"></span>
+      </span>
+      <span class="countdown-monde" id="kachel-countdown-monde"></span>
+      <svg class="ikon kachel-deko" id="kachel-countdown-ikon"><use href="#i-stern"/></svg>
+    </button>
+    </div>
+    <div class="heute-spalte heute-rechts">
 
     <section class="karte karte-aufgaben heute-aufgaben-karte">
       <div class="karte-kopf">
@@ -137,6 +131,7 @@
       </div>
       <div id="heute-essen"></div>
     </section>
+    </div>
     </div>
   </main>
 

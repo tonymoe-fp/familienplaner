@@ -1,6 +1,6 @@
 # Familienplaner – Backlog
 
-Stand: 11. Dezember 2026 · App-Version 1.14.0 · Familientest läuft bis ca. 17. Dezember
+Stand: 11. Dezember 2026 · App-Version 1.15.0 · Familientest läuft bis ca. 17. Dezember
 
 Priorisierung erfolgt **nach dem Familientest** anhand der Beobachtungen.
 Aufwand: S = klein (ein Abend), M = mittel (2–3 Etappen), L = groß.
@@ -56,7 +56,7 @@ Grundsatz: Vorschläge stehen nur auf der Seite „Tipps“. Im Kalender erschei
 
 | # | Feature | Nutzen | Aufwand | Notizen |
 |---|---|---|---|---|
-| D1 | ✅ **Dashboard überarbeiten** (v1.14.0), Kalender-Karte nutzt den Platz besser | hoch | M | Heute leer → trotzdem die nächsten Termine zeigen. |
+| D1 | ✅ **Dashboard überarbeiten** (v1.14.0, v1.15.0: Kennzahl-Kacheln entfernt, Countdown unter den Terminen), Kalender-Karte nutzt den Platz besser | hoch | M | Heute leer → trotzdem die nächsten Termine zeigen. |
 | W7 | ✅ **Auto-Vervollständigung** (v1.14.0) in der Einkaufsliste | mittel | S | Vorschläge aus früheren Einträgen beim Tippen. |
 
 ## Weitere Ideen (aus Wettbewerbsanalyse, zu bewerten)

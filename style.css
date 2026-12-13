@@ -317,20 +317,84 @@ svg.ikon-klein {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  grid-template-rows: minmax(140px, 1fr) auto auto;
-  grid-template-areas:
-    "termine aufgaben"
-    "termine einkauf"
-    "termine essen";
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   gap: 16px;
 }
 
-/* Termine über die volle Höhe, rechts Aufgaben (wächst), Einkauf und Essen (kompakt) */
-.heute-termine-karte  { grid-area: termine; }
-.heute-aufgaben-karte { grid-area: aufgaben; }
-.heute-einkauf-karte  { grid-area: einkauf; }
-.heute-essen-karte    { grid-area: essen; }
+/* Zwei unabhängige Spalten: links Termine (wächst) + Countdown, rechts Aufgaben (wächst), Einkauf, Essen */
+.heute-spalte {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+}
+
+.heute-termine-karte,
+.heute-aufgaben-karte {
+  flex: 1 1 0;
+  min-height: 140px;
+}
+
+.heute-einkauf-karte,
+.heute-essen-karte,
+.countdown-karte {
+  flex: none;
+}
+
+.heute-einkauf-karte .einkauf-kurz {
+  -webkit-line-clamp: 2;
+}
+
+.heute-einkauf-karte .hinweis:empty,
+.heute-aufgaben-karte .hinweis:empty {
+  display: none;
+}
+
+.tag-frei .tag-titel {
+  margin-bottom: 8px;
+}
+
+.tag-frei-text {
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Countdown-Karte unter den Terminen */
+.countdown-karte {
+  justify-content: center;
+  min-height: 0;
+  padding: 12px 22px;
+  border-radius: var(--radius);
+  box-shadow: var(--schatten);
+}
+
+.countdown-oben {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-right: 60px;
+}
+
+.countdown-karte .kachel-zahl {
+  font-size: 38px;
+}
+
+.countdown-karte .kachel-text {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.countdown-monde {
+  position: relative;
+  margin-top: 6px;
+  padding-right: 60px;
+}
+
+.countdown-monde .mond-reihe {
+  font-size: 20px;
+}
 
 .heute-einkauf-karte .einkauf-kurz {
   -webkit-line-clamp: 2;
@@ -2900,7 +2964,8 @@ input:focus {
 
   .seite,
   .seite-heute,
-  .raster-heute {
+  .raster-heute,
+  .heute-spalte {
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -3016,4 +3081,19 @@ input:focus {
   .stundenplan-zeit { width: 62px; white-space: normal; font-size: 11px; }
   .stundenplan-tabelle td { padding: 6px 2px; }
   .kita-wann { width: 110px; }
+
+  /* Startseite auf dem Handy: Karten in natürlicher Höhe, die Seite scrollt */
+  .heute-termine-karte,
+  .heute-aufgaben-karte {
+    flex: none;
+    min-height: 0;
+  }
+}
+
+/* Niedrige Fenster (z. B. Mac-Browser): Seitenleiste scrollbar, damit Familie und Einstellungen erreichbar bleiben */
+@media (min-width: 701px) and (max-height: 720px) {
+  .leiste {
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
 }

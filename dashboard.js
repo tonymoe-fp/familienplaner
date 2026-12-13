@@ -126,7 +126,7 @@ function heuteTermine() {
       tag.appendChild(terminZeile(t, tagBeginn, i === 0, jetzt));
     });
     liste.appendChild(tag);
-    tage.push({ element: tag, anzahl: amTag.length, kuerzbar: i >= 2 });
+    tage.push({ element: tag, anzahl: amTag.length, kuerzbar: i >= 2, zeilen: amTag.length });
   }
 
   // Link zu allen Terminen; zählt, was nicht mehr in die Karte passt
@@ -148,12 +148,19 @@ function heuteTermine() {
 
   // Nur kürzen, wenn die Karte sichtbar ist (sonst ist ihre Höhe unbekannt)
   if (liste.clientHeight > 0) {
+    // Erst einzelne Termine vom letzten Tag entfernen, dann den ganzen Tag (Überschrift ohne Termine lohnt nicht)
     while (liste.scrollHeight > liste.clientHeight + 1) {
       var letzter = tage[tage.length - 1];
       if (!letzter || !letzter.kuerzbar) break;
-      liste.removeChild(letzter.element);
-      ausgeblendet += letzter.anzahl;
-      tage.pop();
+      if (letzter.zeilen > 1) {
+        letzter.element.removeChild(letzter.element.lastChild);
+        letzter.zeilen--;
+        ausgeblendet++;
+      } else {
+        liste.removeChild(letzter.element);
+        ausgeblendet += letzter.zeilen;
+        tage.pop();
+      }
       mehrText();
     }
   }
@@ -277,42 +284,8 @@ function heuteEssen() {
 // Kennzahl-Kacheln oben auf der Startseite
 // =====================================================================
 
+// Früher vier Kennzahl-Kacheln; geblieben ist der Countdown unter den Terminen (countdown.js)
 function zeichneKacheln() {
-  if (!el('kachel-termine')) return;
-  var jetzt = new Date();
-  var heute = new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate());
-  var morgen = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate() + 1);
-
-  // 1. Termine heute (inkl. Geburtstage und Feiertage)
-  el('kachel-termine').textContent = termineStand
-    ? termineFuerTag(ohneAusflugDoppel(termine).concat(geburtstagsTermine(1)).concat(ausflugTermine()).concat(kitaTermine()), heute, morgen).length
-    : '–';
-
-  // 2. Heute geschafft: Aufgaben (heute erledigt / heute fällig oder überfällig) + heutige Routinen
-  var erledigtHeute = aufgaben.filter(function (a) {
-    return a.erledigt && a.erledigt_am && new Date(a.erledigt_am) >= heute;
-  }).length;
-  var offenHeute = aufgaben.filter(function (a) {
-    return !a.erledigt && a.faellig && tageBis(a.faellig) <= 0;
-  }).length;
-  if (typeof heutigeRoutinenKarten === 'function') {
-    heutigeRoutinenKarten().forEach(function (k) {
-      if (k.erledigt) erledigtHeute++;
-      else offenHeute++;
-    });
-  }
-  var gesamt = erledigtHeute + offenHeute;
-  var anteil = gesamt ? Math.round(erledigtHeute / gesamt * 100) : 100;
-  el('kachel-geschafft').textContent = gesamt ? erledigtHeute + '/' + gesamt : '✓';
-  el('kachel-geschafft-text').textContent = gesamt
-    ? (offenHeute ? 'heute geschafft' : 'alles geschafft!')
-    : 'heute nichts fällig';
-  el('kachel-ring').style.background =
-    'conic-gradient(var(--senf) 0 ' + anteil + '%, rgba(255, 255, 255, 0.18) ' + anteil + '% 100%)';
-
-  // 3. Einkauf
-  el('kachel-einkauf').textContent = einkaufListe.filter(function (e) { return !e.erledigt; }).length;
-
-  // 4. Countdown: nächster besonderer Tag oder Geburtstag (countdown.js)
+  if (!el('kachel-countdown')) return;
   zeichneCountdownKachel();
 }
