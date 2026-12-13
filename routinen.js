@@ -137,7 +137,8 @@ function zeichneTagesplan() {
       return a.faellig && tageBis(a.faellig) <= 0;
     });
     var gesamt = meineRoutinen.length + meineAufgaben.length;
-    if (gesamt === 0) return;                         // wer heute nichts hat, bekommt keine Spalte
+    var schulKasten = typeof stundenplanKasten === 'function' ? stundenplanKasten(p) : null;
+    if (gesamt === 0 && !schulKasten) return;         // wer heute nichts hat, bekommt keine Spalte
     spalten++;
 
     var geschafft = meineRoutinen.filter(function (k) { return k.erledigt; }).length
@@ -160,17 +161,19 @@ function zeichneTagesplan() {
     var sterne = document.createElement('div');
     sterne.className = 'plan-sterne' + (geschafft === gesamt ? ' plan-fertig' : '');
     sterne.textContent = geschafft === gesamt ? 'Alles geschafft! 🎉' : '⭐ ' + geschafft + ' / ' + gesamt;
+    if (gesamt === 0) sterne.textContent = '';
     var balken = document.createElement('div');
     balken.className = 'plan-balken';
     var fuellung = document.createElement('span');
-    fuellung.style.width = Math.round(geschafft / gesamt * 100) + '%';
+    fuellung.style.width = (gesamt ? Math.round(geschafft / gesamt * 100) : 0) + '%';
     fuellung.style.background = p.farbe;
     balken.appendChild(fuellung);
     kopf.appendChild(avatar);
     kopf.appendChild(name);
     kopf.appendChild(sterne);
-    kopf.appendChild(balken);
+    if (gesamt) kopf.appendChild(balken);
     spalte.appendChild(kopf);
+    if (schulKasten) spalte.appendChild(schulKasten);   // Schule / Kita heute (stundenplan.js)
 
     var liste = document.createElement('div');
     liste.className = 'plan-liste';

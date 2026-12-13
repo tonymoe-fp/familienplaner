@@ -376,6 +376,7 @@
         <span>Gehört zum Haushalt</span>
       </label>
       <div class="editor-aktionen">
+        <button id="person-stundenplan" class="knopf-zweit" type="button" hidden>🏫 Schule &amp; Kita</button>
         <button id="person-loeschen" class="knopf-zweit knopf-warnung" type="button" hidden>Person löschen</button>
       </div>
     </div>
@@ -593,6 +594,45 @@
     </div>
   </div>
 
+  <!-- Stundenplan / Kita eines Kindes -->
+  <div id="stundenplan" class="overlay overlay-oben" hidden>
+    <div class="editor-box editor-breit">
+      <div class="karte-kopf">
+        <h2><span id="stundenplan-titel"></span> <span id="stundenplan-zusatz" class="titel-zusatz"></span></h2>
+        <div class="kopf-aktionen">
+          <button id="stundenplan-bearbeiten" class="knopf-leise" type="button">Bearbeiten</button>
+          <button id="stundenplan-schliessen" class="knopf-leise" type="button">Schließen</button>
+        </div>
+      </div>
+      <p id="stundenplan-hinweis" class="hinweis"></p>
+      <div id="stundenplan-inhalt"></div>
+    </div>
+  </div>
+
+  <!-- Kita-Termin anlegen oder bearbeiten -->
+  <div id="kita-termin-editor" class="overlay overlay-oben overlay-ganz-oben" hidden>
+    <div class="editor-box">
+      <div class="karte-kopf">
+        <h2 id="kita-termin-kopf">Kita-Termin</h2>
+        <button id="kita-termin-schliessen" class="knopf-leise" type="button">Schließen</button>
+      </div>
+      <input id="kita-termin-titel" type="text" maxlength="80" placeholder="z. B. Sommerfest, Pädagogischer Tag" aria-label="Name" class="feld-voll">
+      <p id="kita-termin-hinweis" class="hinweis"></p>
+      <div id="kita-termin-art" class="chips"></div>
+      <h3>Wann?</h3>
+      <div class="einstellung"><span>am</span><input id="kita-termin-datum" type="date" class="zeit" aria-label="Datum"></div>
+      <div class="einstellung"><span>bis</span><input id="kita-termin-bis" type="date" class="zeit" aria-label="Bis (optional)"><span class="einstellung-info">optional</span></div>
+      <h3>Für wen?</h3>
+      <div id="kita-termin-fuer" class="chips"></div>
+      <h3>Hinweis <span class="einstellung-info">· optional</span></h3>
+      <input id="kita-termin-hinweis-feld" type="text" maxlength="120" placeholder="z. B. Abholung bis 15:00 Uhr" aria-label="Hinweis" class="feld-voll">
+      <div class="editor-aktionen abstand-oben">
+        <button id="kita-termin-speichern" class="knopf-haupt knopf-klein" type="button">Speichern</button>
+        <button id="kita-termin-loeschen" class="knopf-zweit knopf-warnung" type="button" hidden>Löschen</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Vorfreude: alle Countdowns -->
   <div id="vorfreude" class="overlay" hidden>
     <div class="editor-box">
@@ -708,6 +748,7 @@
   <script src="zutaten.js"></script>
   <script src="tipps.js"></script>
   <script src="countdown.js"></script>
+  <script src="stundenplan.js"></script>
   <script src="einkauf-bereiche.js"></script>
   <script src="app.js"></script>
 </body>

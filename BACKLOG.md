@@ -1,6 +1,6 @@
 # Familienplaner – Backlog
 
-Stand: 11. Dezember 2026 · App-Version 1.12.0 · Familientest läuft bis ca. 17. Dezember
+Stand: 11. Dezember 2026 · App-Version 1.13.0 · Familientest läuft bis ca. 17. Dezember
 
 Priorisierung erfolgt **nach dem Familientest** anhand der Beobachtungen.
 Aufwand: S = klein (ein Abend), M = mittel (2–3 Etappen), L = groß.
@@ -51,6 +51,13 @@ Grundsatz: Vorschläge stehen nur auf der Seite „Tipps“. Im Kalender erschei
 | T2 | ✅ **Eigene Ausflugsziele mit Wettervorschlag** (v1.9.0) | hoch | M | Startliste mit 18 Leipziger Zielen; Sortierung nach Wetter, Alter und „lange nicht da gewesen“; Würfel. |
 | T3 | **Zurückgestellt (10.12.):** „+ Tipp“ per Link für andere Quellen (Ahoi, Kindaling, Kind+Kegel, Rosa Krokodil, L-IZ) | mittel | S | Kein automatisches Auslesen fremder Webseiten. |
 | T4 | ✅ **Ausflüge in den iPhone-Kalender übernehmen** (v1.10.0) | mittel | S–M | Variante C: Knopf öffnet Kalenderdatei (Funktion „ausflug-ics“), Übernahme per „Hinzufügen“. Kein Apple-Passwort. Planer merkt sich Übernahme und warnt bei Änderungen/Absage. Automatisches Eintragen per CalDAV (eigene Apple-ID) bewusst nicht umgesetzt. |
+
+## Nächste Wünsche (13.12.)
+
+| # | Feature | Nutzen | Aufwand | Notizen |
+|---|---|---|---|---|
+| D1 | **Dashboard überarbeiten**, Kalender-Karte nutzt den Platz besser | hoch | M | Heute leer → trotzdem die nächsten Termine zeigen. |
+| W7 | **Auto-Vervollständigung** in der Einkaufsliste | mittel | S | Vorschläge aus früheren Einträgen beim Tippen. |
 
 ## Weitere Ideen (aus Wettbewerbsanalyse, zu bewerten)
 

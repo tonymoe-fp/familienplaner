@@ -212,6 +212,7 @@ function oeffnePerson(person) {
   el('person-kind').checked = person ? person.rolle === 'kind' : false;
   el('person-haushalt').checked = person ? person.im_haushalt : true;
   el('person-loeschen').hidden = !person;
+  el('person-stundenplan').hidden = !person;
   personAuswahl = {
     symbol: person ? person.symbol : SYMBOLE[0],
     farbe: person ? person.farbe : FARBEN[personen.length % FARBEN.length]

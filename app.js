@@ -13,7 +13,7 @@
 //          Ausflüge und Veranstaltungstipps (tipps.js)
 // Etappe 3: Termine aus dem iCloud-Kalender (über die Supabase-Funktion "kalender")
 
-var APP_VERSION = '1.12.0';
+var APP_VERSION = '1.13.0';
 
 var db = null;               // Verbindung zu Supabase
 var einkaufListe = [];       // aktueller Stand der Einkaufsliste
@@ -142,6 +142,7 @@ function nachAnmeldung() {
   ladeAusfluege();
   ladeBesondereTage();
   ladeBereiche();
+  ladeStundenplaene();
   ladeTipps(false);                     // für das Abzeichen „neue Tipps“
   pruefeSicherung();
   starteLiveAbgleich();
@@ -392,7 +393,7 @@ function zeichneTermine() {
   var heute = new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate());
 
   // Geburtstage aus der Familienliste dazunehmen
-  var alleTermine = ohneAusflugDoppel(termine).concat(geburtstagsTermine(7)).concat(ausflugTermine());
+  var alleTermine = ohneAusflugDoppel(termine).concat(geburtstagsTermine(7)).concat(ausflugTermine()).concat(kitaTermine());
 
   // Vorschau auf den nächsten Geburtstag (in 1–4 Wochen)
   var vorschau = geburtstagsVorschau();
@@ -466,7 +467,7 @@ function terminZeile(t, tagBeginn, istHeute, jetzt) {
   titel.textContent = t.titel;
 
   // Herkunft kennzeichnen: Schule, Feiertage und Geburtstage bekommen ein Etikett
-  var ETIKETTEN = { schule: 'Schule', feiertag: 'Feiertag', geburtstag: 'Geburtstag', ausflug: 'Ausflug' };
+  var ETIKETTEN = { schule: 'Schule', feiertag: 'Feiertag', geburtstag: 'Geburtstag', ausflug: 'Ausflug', kita: 'Kita' };
   if (ETIKETTEN[t.quelle]) {
     var etikett = document.createElement('span');
     etikett.className = 'etikett etikett-' + t.quelle;
@@ -535,6 +536,12 @@ function starteLiveAbgleich() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'einkauf_bereiche' }, function () {
       ladeBereiche();
     })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'stundenplaene' }, function () {
+      ladeStundenplaene();
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'kita_termine' }, function () {
+      ladeStundenplaene();
+    })
     .subscribe();
 
   // 2. Sicherheitsnetz: jede Minute neu laden, falls eine Nachricht verloren ging
@@ -546,6 +553,7 @@ function starteLiveAbgleich() {
     ladeAusfluege();
     ladeBesondereTage();
     ladeBereiche();
+    ladeStundenplaene();
   }, 60 * 1000);
 
   // 3. Beim Zurückkehren in die App (z. B. iPhone) sofort neu laden
@@ -560,6 +568,7 @@ function starteLiveAbgleich() {
       ladeAusfluege();
       ladeBesondereTage();
       ladeBereiche();
+      ladeStundenplaene();
     }
   });
 
@@ -602,6 +611,7 @@ function start() {
   ladeTippsAusSpeicher();
   ladeBesondereTageAusSpeicher();
   ladeBereicheAusSpeicher();
+  ladeStundenplaeneAusSpeicher();
   zeichneTermine();
 
   el('login-form').addEventListener('submit', anmelden);
@@ -618,6 +628,7 @@ function start() {
   richteTippsEin();
   richteCountdownEin();
   richteBereicheEin();
+  richteStundenplanEin();
   richteNavigationEin();
 
   pruefeAnmeldung();
