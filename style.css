@@ -2576,6 +2576,20 @@ input:focus {
   opacity: 0.6;
 }
 
+/* Mitteilungen (Einstellungen) */
+.auswahl {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--linie);
+  border-radius: 10px;
+  background: var(--feld);
+  font-size: 16px;
+}
+
+#push-an-bereich .editor-aktionen {
+  flex-wrap: wrap;
+}
+
 /* =====================================================================
    Stundenplan & Kita (K3)
    ===================================================================== */

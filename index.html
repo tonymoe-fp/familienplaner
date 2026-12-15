@@ -17,7 +17,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icon-v2-192.png">
   <link rel="manifest" href="manifest.json">
 
-  <link rel="stylesheet" href="style.css?v=1.15.3">
+  <link rel="stylesheet" href="style.css?v=1.16.0">
 </head>
 <body>
 
@@ -697,6 +697,33 @@
       </div>
       <button id="nacht-testen" class="knopf-zweit" type="button">Nachtmodus 10 Sekunden testen</button>
 
+      <h3>Mitteilungen <span class="einstellung-info">· gilt nur für dieses Gerät</span></h3>
+      <p id="push-info" class="einstellung-info"></p>
+      <div id="push-aus-bereich" hidden>
+        <button id="push-einschalten" class="knopf-haupt knopf-klein" type="button">🔔 Mitteilungen einschalten</button>
+      </div>
+      <div id="push-an-bereich" hidden>
+        <label class="einstellung">
+          <input id="push-abend" type="checkbox">
+          <span>Abend-Vorschau um 20:00 <span class="einstellung-info">· was morgen ansteht</span></span>
+        </label>
+        <label class="einstellung">
+          <input id="push-aufgaben" type="checkbox">
+          <span>Aufgaben um 6:30 <span class="einstellung-info">· was heute fällig ist</span></span>
+        </label>
+        <div class="einstellung">
+          <span>Aufgaben für</span>
+          <select id="push-person" class="auswahl" aria-label="Aufgaben für"></select>
+        </div>
+        <div class="editor-aktionen">
+          <button id="push-test" class="knopf-zweit" type="button">Test senden</button>
+          <button id="push-test-abend" class="knopf-zweit" type="button">Abend-Vorschau jetzt</button>
+          <button id="push-test-aufgaben" class="knopf-zweit" type="button">Aufgaben jetzt</button>
+          <button id="push-ausschalten" class="knopf-zweit knopf-warnung" type="button">Ausschalten</button>
+        </div>
+      </div>
+      <p id="push-hinweis" class="hinweis" aria-live="polite"></p>
+
       <h3>Datensicherung</h3>
       <p id="sicherung-stand" class="einstellung-info"></p>
       <div class="editor-aktionen">
@@ -731,22 +758,23 @@
 
   <!-- Supabase-Bibliothek, danach unsere Dateien -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-  <script src="config.js?v=1.15.3"></script>
-  <script src="essen.js?v=1.15.3"></script>
-  <script src="nacht.js?v=1.15.3"></script>
-  <script src="wetter.js?v=1.15.3"></script>
-  <script src="haeufig.js?v=1.15.3"></script>
-  <script src="sicherung.js?v=1.15.3"></script>
-  <script src="aufgaben.js?v=1.15.3"></script>
-  <script src="personen.js?v=1.15.3"></script>
-  <script src="dashboard.js?v=1.15.3"></script>
-  <script src="routinen.js?v=1.15.3"></script>
-  <script src="woche.js?v=1.15.3"></script>
-  <script src="zutaten.js?v=1.15.3"></script>
-  <script src="tipps.js?v=1.15.3"></script>
-  <script src="countdown.js?v=1.15.3"></script>
-  <script src="stundenplan.js?v=1.15.3"></script>
-  <script src="einkauf-bereiche.js?v=1.15.3"></script>
-  <script src="app.js?v=1.15.3"></script>
+  <script src="config.js?v=1.16.0"></script>
+  <script src="essen.js?v=1.16.0"></script>
+  <script src="nacht.js?v=1.16.0"></script>
+  <script src="wetter.js?v=1.16.0"></script>
+  <script src="haeufig.js?v=1.16.0"></script>
+  <script src="sicherung.js?v=1.16.0"></script>
+  <script src="aufgaben.js?v=1.16.0"></script>
+  <script src="personen.js?v=1.16.0"></script>
+  <script src="dashboard.js?v=1.16.0"></script>
+  <script src="routinen.js?v=1.16.0"></script>
+  <script src="woche.js?v=1.16.0"></script>
+  <script src="zutaten.js?v=1.16.0"></script>
+  <script src="tipps.js?v=1.16.0"></script>
+  <script src="countdown.js?v=1.16.0"></script>
+  <script src="stundenplan.js?v=1.16.0"></script>
+  <script src="einkauf-bereiche.js?v=1.16.0"></script>
+  <script src="mitteilungen.js?v=1.16.0"></script>
+  <script src="app.js?v=1.16.0"></script>
 </body>
 </html>

@@ -8,6 +8,11 @@
 // (Sachsen) und liefert die Termine der nächsten Tage an die App.
 // Auf Anfrage { art: 'tipps' } liefert sie stattdessen Veranstaltungstipps
 // aus dem öffentlichen LipzKidz-Kalender (nächste 3 Wochen).
+// Außerdem verschickt sie Mitteilungen aufs iPhone (Web Push):
+//   - vom Zeitplan (pg_cron, alle 5 Minuten, mit Kopfzeile x-cron-token): Abend-Vorschau 20:00, Aufgaben 6:30
+//   - von der App: { art: 'push-schluessel' } und { art: 'push-test', endpoint, inhalt }
+// WICHTIG: In Supabase bei dieser Funktion "Verify JWT" ausschalten – die Funktion prüft selbst
+// (Familienkonto-Anmeldung bzw. geheimes Zeitplan-Token).
 // Die Links verlassen dabei nie die Cloud.
 // =====================================================================
 
@@ -492,6 +497,312 @@ async function holeText(link) {
 // Anfrage beantworten
 // ---------------------------------------------------------------------
 
+// ---------------------------------------------------------------------
+// Web Push (RFC 8291 Verschlüsselung "aes128gcm" + RFC 8292 VAPID)
+// nur mit Web-Standard-Krypto (crypto.subtle) – läuft in Deno/Supabase
+// ---------------------------------------------------------------------
+
+const textKodierer = new TextEncoder();
+
+function b64uZuBytes(text) {
+  const b64 = text.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((text.length + 3) % 4);
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+function bytesZuB64u(bytes) {
+  let bin = '';
+  const b = new Uint8Array(bytes);
+  for (let i = 0; i < b.length; i++) bin += String.fromCharCode(b[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function verbinden(...teile) {
+  const laenge = teile.reduce((n, t) => n + t.length, 0);
+  const ergebnis = new Uint8Array(laenge);
+  let pos = 0;
+  for (const t of teile) { ergebnis.set(t, pos); pos += t.length; }
+  return ergebnis;
+}
+
+async function hmac(schluessel, daten) {
+  const k = await crypto.subtle.importKey('raw', schluessel, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return new Uint8Array(await crypto.subtle.sign('HMAC', k, daten));
+}
+
+// Öffentlichen P-256-Schlüssel (65 Bytes, unkomprimiert) in JWK-Teile zerlegen
+function rohZuJwk(roh, d) {
+  const jwk = { kty: 'EC', crv: 'P-256', x: bytesZuB64u(roh.slice(1, 33)), y: bytesZuB64u(roh.slice(33, 65)), ext: true };
+  if (d) jwk.d = d;
+  return jwk;
+}
+
+// Neues Schlüsselpaar: { oeffentlich: b64u (65 Bytes roh), privatJwk }
+async function schluesselpaarErzeugen() {
+  const paar = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const roh = new Uint8Array(await crypto.subtle.exportKey('raw', paar.publicKey));
+  const privatJwk = await crypto.subtle.exportKey('jwk', paar.privateKey);
+  return { oeffentlich: bytesZuB64u(roh), privatJwk };
+}
+
+// Inhalt verschlüsseln (RFC 8291). Für Tests lassen sich Sender-Schlüssel und Salt vorgeben.
+async function verschluesseln(klartext, p256dh, authGeheimnis, test) {
+  const uaOeffentlich = b64uZuBytes(p256dh);
+  const auth = b64uZuBytes(authGeheimnis);
+
+  let asPrivat, asOeffentlich;
+  if (test) {
+    asOeffentlich = b64uZuBytes(test.asOeffentlich);
+    asPrivat = await crypto.subtle.importKey('jwk', rohZuJwk(asOeffentlich, test.asPrivat), { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']);
+  } else {
+    const paar = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+    asPrivat = paar.privateKey;
+    asOeffentlich = new Uint8Array(await crypto.subtle.exportKey('raw', paar.publicKey));
+  }
+  const uaSchluessel = await crypto.subtle.importKey('raw', uaOeffentlich, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const ecdhGeheimnis = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: uaSchluessel }, asPrivat, 256));
+
+  // Schlüsselableitung (HKDF mit HMAC-SHA-256)
+  const prkSchluessel = await hmac(auth, ecdhGeheimnis);
+  const schluesselInfo = verbinden(textKodierer.encode('WebPush: info\0'), uaOeffentlich, asOeffentlich, new Uint8Array([1]));
+  const ikm = await hmac(prkSchluessel, schluesselInfo);
+  const salt = test ? b64uZuBytes(test.salt) : crypto.getRandomValues(new Uint8Array(16));
+  const prk = await hmac(salt, ikm);
+  const cek = (await hmac(prk, textKodierer.encode('Content-Encoding: aes128gcm\0\x01'))).slice(0, 16);
+  const nonce = (await hmac(prk, textKodierer.encode('Content-Encoding: nonce\0\x01'))).slice(0, 12);
+
+  // Ein Datensatz: Klartext + Trennzeichen 0x02, verschlüsselt mit AES-128-GCM
+  const aes = await crypto.subtle.importKey('raw', cek, { name: 'AES-GCM' }, false, ['encrypt']);
+  const gepolstert = verbinden(textKodierer.encode(klartext), new Uint8Array([2]));
+  const chiffre = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce }, aes, gepolstert));
+
+  // Kopf: Salt (16) | Datensatzgröße 4096 (4) | Länge Schlüssel (1) | Sender-Schlüssel (65)
+  const kopf = verbinden(salt, new Uint8Array([0, 0, 16, 0]), new Uint8Array([asOeffentlich.length]), asOeffentlich);
+  return verbinden(kopf, chiffre);
+}
+
+// VAPID-Anmeldung (RFC 8292): signiertes JWT für den Push-Dienst des Endgeräts
+async function vapidKopf(endpunkt, vapid) {
+  const aud = new URL(endpunkt).origin;
+  const kopf = bytesZuB64u(textKodierer.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
+  const inhalt = bytesZuB64u(textKodierer.encode(JSON.stringify({
+    aud, exp: Math.floor(Date.now() / 1000) + 12 * 60 * 60, sub: vapid.absender,
+  })));
+  const schluessel = await crypto.subtle.importKey('jwk', vapid.privatJwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const signatur = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, schluessel, textKodierer.encode(kopf + '.' + inhalt));
+  return 'vapid t=' + kopf + '.' + inhalt + '.' + bytesZuB64u(signatur) + ', k=' + vapid.oeffentlich;
+}
+
+// Eine Mitteilung an ein Abo schicken. Ergebnis: { ok, status, weg (Abo ungültig) }
+async function pushSenden(abo, nachricht, vapid) {
+  const koerper = await verschluesseln(JSON.stringify(nachricht), abo.p256dh, abo.auth);
+  const r = await fetch(abo.endpoint, {
+    method: 'POST',
+    headers: {
+      Authorization: await vapidKopf(abo.endpoint, vapid),
+      'Content-Encoding': 'aes128gcm',
+      'Content-Type': 'application/octet-stream',
+      TTL: String(12 * 60 * 60),
+      Urgency: 'normal',
+    },
+    body: koerper,
+  });
+  let text = '';
+  try { text = await r.text(); } catch (_) { /* egal */ }
+  return { ok: r.ok, status: r.status, weg: r.status === 404 || r.status === 410, text: text.slice(0, 200) };
+}
+
+
+// ---------------------------------------------------------------------
+// Datenbank (mit dem geheimen Schlüssel, den Supabase der Funktion mitgibt)
+// ---------------------------------------------------------------------
+
+function geheimerSchluessel() {
+  try {
+    const neue = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') || '{}');
+    const schluessel = neue.default || Object.values(neue)[0];
+    if (schluessel) return schluessel;
+  } catch (_) { /* nicht vorhanden */ }
+  return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+}
+
+async function db(pfad, optionen = {}) {
+  const schluessel = geheimerSchluessel();
+  const kopf = { apikey: schluessel, 'Content-Type': 'application/json', ...(optionen.kopf || {}) };
+  if (!schluessel.startsWith('sb_')) kopf.Authorization = 'Bearer ' + schluessel;
+  const r = await fetch(Deno.env.get('SUPABASE_URL') + '/rest/v1/' + pfad, {
+    method: optionen.methode || 'GET', headers: kopf,
+    body: optionen.daten ? JSON.stringify(optionen.daten) : undefined,
+  });
+  if (!r.ok) throw new Error('Datenbank ' + r.status + ': ' + (await r.text()).slice(0, 160));
+  const text = await r.text();
+  return text ? JSON.parse(text) : null;
+}
+
+// Schlüsselpaar für Mitteilungen + Zeitplan-Token: werden beim ersten Bedarf erzeugt und
+// nur in der Tabelle push_schluessel gespeichert (für die App unsichtbar)
+async function pushEinstellungen() {
+  const vorhanden = await db('push_schluessel?id=eq.1&select=*');
+  if (vorhanden && vorhanden.length) return vorhanden[0];
+  const paar = await schluesselpaarErzeugen();
+  const token = bytesZuB64u(crypto.getRandomValues(new Uint8Array(24)));
+  const neu = { id: 1, oeffentlich: paar.oeffentlich, privat_jwk: paar.privatJwk, cron_token: token, projekt_url: Deno.env.get('SUPABASE_URL') };
+  await db('push_schluessel', { methode: 'POST', daten: neu, kopf: { Prefer: 'resolution=ignore-duplicates' } });
+  return (await db('push_schluessel?id=eq.1&select=*'))[0];
+}
+
+function vapidAus(einst) {
+  return { oeffentlich: einst.oeffentlich, privatJwk: einst.privat_jwk, absender: 'https://tonymoe-fp.github.io/familienplaner/' };
+}
+
+// ---------------------------------------------------------------------
+// Inhalte der Mitteilungen
+// ---------------------------------------------------------------------
+
+const WOCHENTAG_LANG = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+
+function datumTextB(ms) { return new Date(ms).toISOString().slice(0, 10); }
+
+function tagTitel(ms) {
+  const d = new Date(ms);
+  return WOCHENTAG_LANG[d.getUTCDay()] + ' ' + d.getUTCDate() + '.' + (d.getUTCMonth() + 1) + '.';
+}
+
+// Abend-Vorschau für den nächsten Tag (für alle gleich)
+async function abendVorschau(morgenB) {
+  const morgen = datumTextB(morgenB);
+  const zeilen = [];
+  const { termine } = await kalenderTermine(morgenB, morgenB + TAG);
+  const schulfrei = termine.some((t) => t.quelle === 'feiertag' ||
+    (t.quelle === 'schule' && t.ganztags && /ferien|unterrichtsfrei|schließ/i.test(t.titel)));
+
+  // Termine aus Familien- und Schulkalender (ganztägige zuerst)
+  const amTag = termine.filter((t) => t.start.slice(0, 10) <= morgen && (t.ganztags ? t.ende.slice(0, 10) > morgen : t.start.slice(0, 10) === morgen));
+  amTag.sort((a, b) => (a.ganztags === b.ganztags ? (a.start < b.start ? -1 : 1) : a.ganztags ? -1 : 1));
+  for (const t of amTag.slice(0, 6)) zeilen.push('• ' + (t.ganztags ? '' : t.start.slice(11, 16) + ' ') + t.titel);
+  if (amTag.length > 6) zeilen.push('• … und ' + (amTag.length - 6) + ' weitere Termine');
+
+  const [personen, plaene, kita, ausfluege, aufgaben] = await Promise.all([
+    db('personen?select=id,name,geburtstag,im_haushalt'),
+    db('stundenplaene?select=*'),
+    db('kita_termine?select=*&datum=lte.' + morgen),
+    db('ausfluege?select=*&datum=eq.' + morgen),
+    db('aufgaben?select=titel&erledigt=eq.false&faellig=eq.' + morgen),
+  ]);
+  const name = (id) => (personen.find((p) => p.id === id) || {}).name || '';
+  const wt = (new Date(morgenB).getUTCDay() + 6) % 7 + 1;        // Montag = 1
+
+  // Kita
+  const gruppen = plaene.filter((s) => s.art === 'kita');
+  for (const k of kita.filter((k) => (k.bis || k.datum) >= morgen)) {
+    const kinder = gruppen.filter((s) => k.fuer === 'alle' || s.gruppe === k.fuer).map((s) => name(s.person)).filter(Boolean);
+    if (!kinder.length) continue;
+    zeilen.push('• ' + (k.schliesstag ? '🔒 Kita zu: ' : '🧸 Kita: ') + k.titel + (k.fuer !== 'alle' ? ' (' + kinder.join(', ') + ')' : '') + (k.hinweis ? ' – ' + k.hinweis : ''));
+  }
+  // Schule (nur an Schultagen)
+  if (wt <= 5 && !schulfrei) {
+    for (const s of plaene.filter((s) => s.art === 'schule')) {
+      const faecher = ((s.plan.faecher || {})[wt] || []).filter((f) => (f || '').trim());
+      if (faecher.some((f) => /sport|schwimm/i.test(f))) zeilen.push('• 🏃 ' + name(s.person) + ' hat Sport – Sportsachen einpacken');
+    }
+  }
+  for (const a of ausfluege) zeilen.push('• 🧭 Ausflug: ' + a.titel + (a.start_zeit ? ' ' + a.start_zeit : ''));
+  for (const p of personen) {
+    if (p.geburtstag && p.im_haushalt !== false && p.geburtstag.slice(5) === morgen.slice(5)) zeilen.push('• 🎂 ' + p.name + ' hat Geburtstag');
+  }
+  if (aufgaben.length) zeilen.push('• ✅ ' + aufgaben.length + (aufgaben.length === 1 ? ' Aufgabe' : ' Aufgaben') + ' fällig: ' + aufgaben.map((a) => a.titel).slice(0, 3).join(', ') + (aufgaben.length > 3 ? ' …' : ''));
+
+  return { titel: 'Morgen, ' + tagTitel(morgenB), text: zeilen.join('\n'), url: '?seite=termine', tag: 'abend-' + morgen, leer: zeilen.length === 0 };
+}
+
+// Morgens: fällige und überfällige Aufgaben (gefiltert nach Person des Geräts, wenn gewählt)
+async function aufgabenMorgens(heuteB, person) {
+  const heute = datumTextB(heuteB);
+  const alle = await db('aufgaben?select=titel,faellig,zustaendig&erledigt=eq.false&faellig=lte.' + heute + '&order=faellig.asc');
+  const meine = alle.filter((a) => !person || !a.zustaendig || !a.zustaendig.length || a.zustaendig.indexOf(person) !== -1);
+  const heuteFaellig = meine.filter((a) => a.faellig === heute);
+  const ueberfaellig = meine.length - heuteFaellig.length;
+  const namen = heuteFaellig.concat(meine.filter((a) => a.faellig !== heute)).map((a) => a.titel);
+  let text = namen.slice(0, 5).join(', ') + (namen.length > 5 ? ' …' : '');
+  if (ueberfaellig) text += '\n(' + ueberfaellig + ' davon überfällig)';
+  return { titel: meine.length === 1 ? 'Heute 1 Aufgabe' : 'Heute ' + meine.length + ' Aufgaben', text, url: '?seite=aufgaben', tag: 'aufgaben-' + heute, leer: meine.length === 0 };
+}
+
+// ---------------------------------------------------------------------
+// Zeitplan-Lauf (alle 5 Minuten): verschickt fällige Mitteilungen genau einmal pro Tag
+// ---------------------------------------------------------------------
+
+const ZEITFENSTER = [
+  { art: 'aufgaben', ab: 6 * 60 + 30 },     // 6:30
+  { art: 'abend', ab: 20 * 60 },            // 20:00
+];
+const FENSTER_MINUTEN = 60;                 // so lange darf eine Mitteilung nachgeholt werden
+
+async function mitteilungenLauf(einst) {
+  const jetztB = wanduhrIn(ZEITZONE, Date.now());
+  const heuteB = jetztB - (jetztB % TAG);
+  const minuten = Math.floor((jetztB - heuteB) / 60000);
+  const faellig = ZEITFENSTER.filter((f) => minuten >= f.ab && minuten < f.ab + FENSTER_MINUTEN);
+  if (!faellig.length) return { faellig: [] };
+
+  const abos = await db('push_abos?select=*');
+  const heute = datumTextB(heuteB);
+  const gesendet = await db('push_gesendet?select=endpoint,art&datum=eq.' + heute);
+  const schonDa = new Set(gesendet.map((g) => g.endpoint + '|' + g.art));
+  const vapid = vapidAus(einst);
+  const bericht = [];
+  let vorschau = null;
+
+  for (const f of faellig) {
+    for (const abo of abos.filter((a) => a[f.art] && !schonDa.has(a.endpoint + '|' + f.art))) {
+      let nachricht;
+      if (f.art === 'abend') nachricht = vorschau || (vorschau = await abendVorschau(heuteB + TAG));
+      else nachricht = await aufgabenMorgens(heuteB, abo.person);
+      // als erledigt merken – auch wenn es nichts zu melden gibt
+      await db('push_gesendet', { methode: 'POST', daten: { endpoint: abo.endpoint, art: f.art, datum: heute }, kopf: { Prefer: 'resolution=ignore-duplicates' } });
+      if (nachricht.leer) { bericht.push(f.art + ': nichts'); continue; }
+      const e = await pushSenden(abo, nachricht, vapid);
+      bericht.push(f.art + ': ' + e.status);
+      if (e.weg) await db('push_abos?endpoint=eq.' + encodeURIComponent(abo.endpoint), { methode: 'DELETE' });
+      else await db('push_abos?endpoint=eq.' + encodeURIComponent(abo.endpoint), { methode: 'PATCH', daten: { zuletzt_status: e.status, zuletzt_am: new Date().toISOString() } });
+    }
+  }
+  // Alte Einträge aufräumen (älter als 7 Tage)
+  await db('push_gesendet?datum=lt.' + datumTextB(heuteB - 7 * TAG), { methode: 'DELETE' });
+  return { faellig: faellig.map((f) => f.art), bericht };
+}
+
+// Termine aus Familien- und Schulkalender plus Feiertage für einen Zeitraum
+async function kalenderTermine(von, bis) {
+  const quellen = [
+    { name: 'familie', secret: 'KALENDER_URL', pflicht: true },
+    { name: 'schule', secret: 'KALENDER_SCHULE_URL', pflicht: false },
+  ];
+  let termine = feiertageImZeitraum(von, bis);
+  const warnungen = [];
+  for (const quelle of quellen) {
+    const links = (Deno.env.get(quelle.secret) || '')
+      .split(/[\s,]+/).filter(Boolean)
+      .map((l) => l.replace(/^webcal:\/\//i, 'https://'));
+    for (const link of links) {
+      try {
+        const r = await fetch(link, { headers: { 'User-Agent': 'Mozilla/5.0 (Familienplaner)' } });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const gefunden = termineImZeitraum(await r.text(), von, bis);
+        for (const t of gefunden) t.quelle = quelle.name;
+        termine = termine.concat(gefunden);
+      } catch (fehler) {
+        if (quelle.pflicht) return { termine: [], warnungen, fehler: 'Kalender nicht erreichbar (' + fehler.message + ')' };
+        warnungen.push(quelle.name + ': ' + fehler.message);   // Schulkalender kaputt? Rest trotzdem zeigen
+      }
+    }
+  }
+  termine.sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
+  return { termine, warnungen, fehler: null };
+}
+
 function antwort(daten, status = 200) {
   return new Response(JSON.stringify(daten), {
     status,
@@ -515,11 +826,41 @@ if (typeof Deno !== 'undefined' && Deno.serve) {
     if (anfrage.method === 'OPTIONS') return new Response('ok', { headers: CORS });
 
     try {
+      // Zeitplan (pg_cron): geheimes Token statt Anmeldung
+      const cronToken = anfrage.headers.get('x-cron-token');
+      if (cronToken) {
+        const einst = await pushEinstellungen();
+        if (cronToken !== einst.cron_token) return antwort({ fehler: 'Falsches Token' }, 401);
+        return antwort(await mitteilungenLauf(einst));
+      }
+
       if (!(await istAngemeldet(anfrage))) return antwort({ fehler: 'Nicht angemeldet' }, 401);
 
       // Was wird gewünscht? { art: 'tipps' } = Veranstaltungstipps, sonst Termine
       let art = '';
-      try { art = ((await anfrage.json()) || {}).art || ''; } catch (_) { /* kein Inhalt = Termine */ }
+      let anfrageDaten = {};
+      try { anfrageDaten = (await anfrage.json()) || {}; art = anfrageDaten.art || ''; } catch (_) { /* kein Inhalt = Termine */ }
+
+      // Mitteilungen: öffentlichen Schlüssel für die App liefern (erzeugt ihn beim ersten Mal)
+      if (art === 'push-schluessel') {
+        const einst = await pushEinstellungen();
+        return antwort({ schluessel: einst.oeffentlich });
+      }
+
+      // Mitteilungen: Test an ein Gerät ('test', 'abend' = Vorschau für morgen, 'aufgaben')
+      if (art === 'push-test') {
+        const einst = await pushEinstellungen();
+        const abos = await db('push_abos?select=*&endpoint=eq.' + encodeURIComponent(anfrageDaten.endpoint || ''));
+        if (!abos.length) return antwort({ fehler: 'Dieses Gerät ist nicht angemeldet' }, 404);
+        const jetztB = wanduhrIn(ZEITZONE, Date.now());
+        const heuteB = jetztB - (jetztB % TAG);
+        let nachricht = { titel: 'Familienplaner', text: '✓ Mitteilungen funktionieren auf diesem Gerät.', url: './', tag: 'test' };
+        if (anfrageDaten.inhalt === 'abend') nachricht = await abendVorschau(heuteB + TAG);
+        if (anfrageDaten.inhalt === 'aufgaben') nachricht = await aufgabenMorgens(heuteB, abos[0].person);
+        if (nachricht.leer) nachricht.text = 'Nichts Besonderes – zu diesem Zeitpunkt käme keine Mitteilung.';
+        const e = await pushSenden(abos[0], nachricht, vapidAus(einst));
+        return antwort({ ok: e.ok, status: e.status, text: e.text });
+      }
 
       if (art === 'tipps') {
         const jetztB = wanduhrIn(ZEITZONE, Date.now());
@@ -532,11 +873,6 @@ if (typeof Deno !== 'undefined' && Deno.serve) {
         }
       }
 
-      // Kalenderquellen: Familie (Pflicht) und Schule (optional)
-      const quellen = [
-        { name: 'familie', secret: 'KALENDER_URL', pflicht: true },
-        { name: 'schule', secret: 'KALENDER_SCHULE_URL', pflicht: false },
-      ];
       if (!Deno.env.get('KALENDER_URL')) return antwort({ fehler: 'Secret KALENDER_URL fehlt' }, 500);
 
       const jetzt = wanduhrIn(ZEITZONE, Date.now());
@@ -545,28 +881,8 @@ if (typeof Deno !== 'undefined' && Deno.serve) {
       const von = heute - wochentag * TAG;              // Montag dieser Woche
       const bis = von + WOCHEN * 7 * TAG;
 
-      let termine = feiertageImZeitraum(von, bis);
-      const warnungen = [];
-
-      for (const quelle of quellen) {
-        const links = (Deno.env.get(quelle.secret) || '')
-          .split(/[\s,]+/).filter(Boolean)
-          .map((l) => l.replace(/^webcal:\/\//i, 'https://'));
-        for (const link of links) {
-          try {
-            const r = await fetch(link, { headers: { 'User-Agent': 'Mozilla/5.0 (Familienplaner)' } });
-            if (!r.ok) throw new Error('HTTP ' + r.status);
-            const gefunden = termineImZeitraum(await r.text(), von, bis);
-            for (const t of gefunden) t.quelle = quelle.name;
-            termine = termine.concat(gefunden);
-          } catch (fehler) {
-            if (quelle.pflicht) return antwort({ fehler: 'Kalender nicht erreichbar (' + fehler.message + ')' }, 502);
-            warnungen.push(quelle.name + ': ' + fehler.message);   // Schulkalender kaputt? Rest trotzdem zeigen
-          }
-        }
-      }
-      termine.sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
-
+      const { termine, warnungen, fehler } = await kalenderTermine(von, bis);
+      if (fehler) return antwort({ fehler }, 502);
       return antwort({ termine, warnungen, stand: new Date().toISOString() });
     } catch (fehler) {
       console.error(fehler);
@@ -575,4 +891,4 @@ if (typeof Deno !== 'undefined' && Deno.serve) {
   });
 }
 
-export { termineImZeitraum, wanduhrIn, feiertageSachsen, alterLesen, tippsHolen };
+export { termineImZeitraum, wanduhrIn, feiertageSachsen, alterLesen, tippsHolen, verschluesseln, abendVorschau, aufgabenMorgens, mitteilungenLauf };
