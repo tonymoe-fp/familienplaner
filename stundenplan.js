@@ -138,7 +138,6 @@ function tagInfo(person, tag) {
     var belegt = schulZeiten(plan, wt);
     if (!belegt.length) return null;
     var zeile = '🏫 Schule ' + belegt[0].stunde.von + '–' + belegt[belegt.length - 1].stunde.bis;
-    if (plan.danach && plan.danach.titel) zeile += ' · ' + plan.danach.titel + (plan.danach.bis ? ' bis ' + plan.danach.bis : '');
     return { art: 'schule', frei: false, zeile: zeile, faecher: belegt.map(function (b) { return b.fach; }), termine: [] };
   }
 
@@ -177,9 +176,13 @@ function stundenplanKasten(person) {
   var kasten = document.createElement('button');
   kasten.type = 'button';
   kasten.className = 'plan-schule' + (info.frei ? ' plan-schule-frei' : '');
+  var wann = document.createElement('div');
+  wann.className = 'plan-schule-wann';
+  wann.textContent = info.morgen ? 'Morgen' : 'Heute';
+  kasten.appendChild(wann);
   var zeile = document.createElement('div');
   zeile.className = 'plan-schule-zeile';
-  zeile.textContent = (info.morgen ? 'Morgen: ' : '') + info.zeile;
+  zeile.textContent = info.zeile;
   kasten.appendChild(zeile);
   if (info.faecher.length) {
     var faecher = document.createElement('div');

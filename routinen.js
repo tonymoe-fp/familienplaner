@@ -173,10 +173,10 @@ function zeichneTagesplan() {
     kopf.appendChild(sterne);
     if (gesamt) kopf.appendChild(balken);
     spalte.appendChild(kopf);
-    if (schulKasten) spalte.appendChild(schulKasten);   // Schule / Kita heute (stundenplan.js)
 
     var liste = document.createElement('div');
     liste.className = 'plan-liste';
+    if (schulKasten) liste.appendChild(schulKasten);    // Schule / Kita (stundenplan.js) – scrollt mit
 
     TAGESZEITEN.forEach(function (z) {
       var teil = meineRoutinen.filter(function (k) { return k.routine.tageszeit === z.wert; });

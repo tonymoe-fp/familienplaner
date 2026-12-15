@@ -2593,6 +2593,8 @@ input:focus {
 .plan-schule {
   display: block;
   width: 100%;
+  min-width: 0;
+  overflow: hidden;
   margin: 0 0 10px;
   padding: 10px 12px;
   border: none;
@@ -2620,12 +2622,27 @@ input:focus {
 }
 
 .fach-chip {
+  max-width: 100%;
   padding: 2px 8px;
   border-radius: 999px;
   background: #ffffff;
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;          /* lange Fächer bleiben in der Spalte */
+}
+
+.plan-faecher {
+  min-width: 0;
+}
+
+.plan-schule-wann {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-leise);
 }
 
 .plan-schule-termin {
@@ -2791,6 +2808,18 @@ input:focus {
 
 .vorfreude-streifen .mond-reihe {
   grid-column: 2;
+  font-size: 14px;
+  gap: 2px 8px;
+}
+
+.vorfreude-streifen {
+  min-height: 0;
+  padding: 6px 14px;
+  font-size: 16px;
+}
+
+.vorfreude-streifen .vorfreude-symbol {
+  font-size: 26px;
 }
 
 .vorfreude-text b {
