@@ -13,7 +13,7 @@
 //          Ausflüge und Veranstaltungstipps (tipps.js)
 // Etappe 3: Termine aus dem iCloud-Kalender (über die Supabase-Funktion "kalender")
 
-var APP_VERSION = '1.17.1';
+var APP_VERSION = '1.18.0';
 
 // Unerwartete Fehler in der Fußzeile anzeigen, damit man sie sieht (und per Screenshot melden kann)
 window.addEventListener('error', function (e) {
@@ -156,6 +156,7 @@ function nachAnmeldung() {
   ladeBereiche();
   ladeStundenplaene();
   ladeAusgeblendete();
+  ladeBelohnungen();
   ladeTipps(false);                     // für das Abzeichen „neue Tipps“
   pruefeSicherung();
   starteLiveAbgleich();
@@ -563,6 +564,10 @@ function starteLiveAbgleich() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'termine_ausgeblendet' }, function () {
       ladeAusgeblendete();
     })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'belohnungs_ziele' }, function () { ladeBelohnungen(); })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'belohnungs_haken' }, function () { ladeBelohnungen(); })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'belohnungs_verdient' }, function () { ladeBelohnungen(); })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'belohnungs_auszahlungen' }, function () { ladeBelohnungen(); })
     .subscribe();
 
   // 2. Sicherheitsnetz: jede Minute neu laden, falls eine Nachricht verloren ging
@@ -576,6 +581,7 @@ function starteLiveAbgleich() {
     ladeBereiche();
     ladeStundenplaene();
     ladeAusgeblendete();
+    ladeBelohnungen();
   }, 60 * 1000);
 
   // 3. Beim Zurückkehren in die App (z. B. iPhone) sofort neu laden
@@ -592,6 +598,7 @@ function starteLiveAbgleich() {
       ladeBereiche();
       ladeStundenplaene();
       ladeAusgeblendete();
+      ladeBelohnungen();
     }
   });
 
@@ -636,6 +643,7 @@ function start() {
   ladeBereicheAusSpeicher();
   ladeStundenplaeneAusSpeicher();
   ladeAusgeblendeteAusSpeicher();
+  ladeBelohnungenAusSpeicher();
   zeichneTermine();
 
   el('login-form').addEventListener('submit', anmelden);
@@ -656,6 +664,7 @@ function start() {
   richteBereicheEin();
   richteStundenplanEin();
   richteAusblendenEin();
+  richteBelohnungenEin();
   richteNavigationEin();
   richteMitteilungenEin();
   oeffneSeiteAusLink();               // aus einer Mitteilung geöffnet?

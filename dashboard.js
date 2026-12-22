@@ -31,7 +31,8 @@ function zeigeSeite(name) {
     else k.removeAttribute('aria-current');
   });
   window.scrollTo(0, 0);
-  if (name === 'tagesplan') zeichneTagesplan();       // Spaltenbreite erst bei sichtbarer Seite messbar
+  if (name === 'tagesplan') zeichneTagesplan();
+  if (name === 'sterne' && typeof zeichneSterne === 'function') zeichneSterne();       // Spaltenbreite erst bei sichtbarer Seite messbar
   if (name === 'heute') { heuteTermineOffen = false; heuteTermine(); }   // einpassen, auf dem Handy zugeklappt
   if (name === 'tipps' && typeof tippsGeoeffnet === 'function') tippsGeoeffnet();
   else if (typeof tippsAbzeichen === 'function') tippsAbzeichen();

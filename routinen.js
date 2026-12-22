@@ -138,7 +138,8 @@ function zeichneTagesplan() {
     });
     var gesamt = meineRoutinen.length + meineAufgaben.length;
     var schulKasten = typeof stundenplanKasten === 'function' ? stundenplanKasten(p) : null;
-    if (gesamt === 0 && !schulKasten) return;         // wer heute nichts hat, bekommt keine Spalte
+    var zielKasten = typeof belohnungsKasten === 'function' ? belohnungsKasten(p) : null;   // Wochenziele (belohnungen.js)
+    if (gesamt === 0 && !schulKasten && !zielKasten) return;         // wer heute nichts hat, bekommt keine Spalte
     spalten++;
 
     var geschafft = meineRoutinen.filter(function (k) { return k.erledigt; }).length
@@ -177,6 +178,7 @@ function zeichneTagesplan() {
     var liste = document.createElement('div');
     liste.className = 'plan-liste';
     if (schulKasten) liste.appendChild(schulKasten);    // Schule / Kita (stundenplan.js) – scrollt mit
+    if (zielKasten) liste.appendChild(zielKasten);
 
     TAGESZEITEN.forEach(function (z) {
       var teil = meineRoutinen.filter(function (k) { return k.routine.tageszeit === z.wert; });

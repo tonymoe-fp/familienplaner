@@ -3183,3 +3183,545 @@ input:focus {
     scrollbar-width: none;
   }
 }
+
+/* =====================================================================
+   Belohnungen (B1): Wochenziele, Sparschwein, Feier
+   ===================================================================== */
+
+/* Karte im Tagesplan */
+.bz-karte {
+  margin-bottom: 8px;
+  padding: 10px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 2px solid var(--senf-hell);
+  border: 2px solid color-mix(in srgb, var(--farbe, var(--senf)) 45%, transparent);
+  box-shadow: 0 2px 8px rgba(36, 48, 45, 0.06);
+}
+
+.bz-kopf {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.bz-symbol {
+  flex: none;
+  font-size: 30px;
+  line-height: 1;
+}
+
+.bz-titel {
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.bz-tage {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  margin: 8px 0 6px;
+}
+
+.bz-tag {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+  aspect-ratio: 1 / 1.15;
+  padding: 0;
+  border: 1.5px solid var(--linie);
+  border-radius: 9px;
+  background: var(--feld);
+  font: inherit;
+  color: var(--text-leise);
+}
+
+.bz-tag-stern {
+  height: 1.2em;
+  font-size: clamp(12px, 2.2vw, 20px);
+  line-height: 1.2;
+}
+
+.bz-tag-name {
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.bz-tag.an {
+  border-color: var(--senf);
+  background: var(--senf-hell);
+  color: var(--senf-dunkel);
+}
+
+.bz-tag.heute {
+  border-color: var(--farbe, var(--gruen));
+  border-width: 2.5px;
+}
+
+.bz-tag.zukunft {
+  opacity: 0.45;
+}
+
+button.bz-tag {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button.bz-tag:disabled {
+  cursor: default;
+}
+
+button.bz-tag.nachfragen {
+  border-color: var(--rot);
+  background: #fbe3e0;
+  animation: bz-wackeln 0.4s ease;
+}
+
+button.bz-tag.nachfragen .bz-tag-stern::after {
+  content: '✕';
+  color: var(--rot);
+}
+
+button.bz-tag.nachfragen .bz-tag-stern {
+  font-size: 0;
+}
+
+button.bz-tag.nachfragen .bz-tag-stern::after {
+  font-size: 16px;
+}
+
+@keyframes bz-wackeln {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+
+/* Fortschritt mit Stufen-Markierungen */
+.bz-balken {
+  position: relative;
+  height: 10px;
+  margin: 6px 14px 22px 0;
+  border-radius: 5px;
+  background: var(--gruen-hell);
+}
+
+.bz-fuellung {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--senf), #f2c14e);
+  transition: width 0.5s ease;
+}
+
+.bz-marke {
+  position: absolute;
+  top: 12px;
+  transform: translateX(-50%);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--text-leise);
+}
+
+.bz-marke::before {
+  content: '';
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 2px;
+  height: 14px;
+  margin-left: -1px;
+  background: rgba(36, 48, 45, 0.25);
+}
+
+.bz-marke.erreicht {
+  color: var(--senf-dunkel);
+}
+
+.bz-marke.erreicht::after {
+  content: ' ✓';
+}
+
+.bz-stand {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--text-leise);
+}
+
+.bz-heute {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 8px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 14px;
+  background: var(--senf);
+  color: #ffffff;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--senf-dunkel);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bz-heute:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--senf-dunkel);
+}
+
+.bz-heute.geschafft {
+  background: var(--gruen-hell);
+  color: var(--gruen);
+  box-shadow: none;
+  font-size: 15px;
+  cursor: default;
+}
+
+/* Seite "Sterne" */
+.karte-sterne {
+  overflow-y: auto;
+}
+
+.sterne-raster {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.sterne-kind {
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--feld);
+  box-shadow: inset 0 6px 0 var(--farbe, var(--senf));
+  padding-top: 20px;
+}
+
+.sterne-kopf {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sterne-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.sparschwein {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px 6px 8px;
+  border-radius: 999px;
+  background: var(--rose-hell);
+  color: var(--rose-dunkel);
+}
+
+.sparschwein-bild {
+  font-size: 30px;
+  line-height: 1;
+}
+
+.sparschwein-wert {
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.sterne-auszahlen {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.sterne-auszahlen.nachfragen {
+  border-color: var(--senf);
+  background: var(--senf-hell);
+  color: var(--senf-dunkel);
+}
+
+.sterne-ziel {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.sterne-ziel.pausiert {
+  opacity: 0.6;
+}
+
+.sterne-ziel-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sterne-ziel-titel {
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.sterne-ziel .bz-tag-stern {
+  font-size: 20px;
+}
+
+.sterne-ziel .bz-tag-name {
+  font-size: 12px;
+}
+
+.sterne-verlauf {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sterne-verlauf li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--linie);
+  font-size: 14px;
+}
+
+.sterne-verlauf li:last-child {
+  border-bottom: none;
+}
+
+.verlauf-betrag {
+  flex: none;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--senf-dunkel);
+}
+
+.verlauf-auszahlung .verlauf-betrag {
+  color: var(--text-leise);
+}
+
+/* Editor: Stufen */
+.bziel-stufen {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.bziel-stufe {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.bziel-stufe select,
+.bziel-betrag {
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid #dfe6e3;
+  border-radius: 12px;
+  background: var(--feld);
+  font: inherit;
+  font-size: 16px;
+  color: var(--text);
+}
+
+.bziel-betrag {
+  width: 84px;
+  text-align: right;
+}
+
+/* Feier */
+.belohnung-feier {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(36, 48, 45, 0.55);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.belohnung-feier[hidden] {
+  display: none;
+}
+
+.feier-konfetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.konfetti {
+  position: absolute;
+  top: -20px;
+  width: 10px;
+  height: 16px;
+  border-radius: 2px;
+  opacity: 0;
+}
+
+.belohnung-feier.laeuft .konfetti {
+  animation-name: konfetti-fall;
+  animation-timing-function: cubic-bezier(0.3, 0.6, 0.6, 1);
+  animation-fill-mode: forwards;
+}
+
+@keyframes konfetti-fall {
+  0%   { opacity: 1; transform: translate(0, 0) rotate(0); }
+  85%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--seite), 110vh) rotate(var(--drehung)); }
+}
+
+.feier-karte {
+  position: relative;
+  width: min(420px, 100%);
+  padding: 24px 24px 18px;
+  border-radius: 28px;
+  background: #ffffff;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+}
+
+.belohnung-feier.laeuft .feier-karte {
+  animation: feier-auf 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+@keyframes feier-auf {
+  from { transform: scale(0.6); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+.feier-buehne {
+  position: relative;
+  height: 170px;
+  perspective: 600px;
+}
+
+.feier-muenze {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 110px;
+  height: 110px;
+  margin-left: -55px;
+  border: 5px solid #c8951c;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3b8 0%, #f7d35c 35%, #e2ac2a 80%);
+  box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.35), 0 6px 14px rgba(124, 90, 18, 0.35);
+  color: #6b4a08;
+  font-size: 26px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.belohnung-feier.laeuft .feier-muenze {
+  animation: muenze 2.6s ease-in-out both;
+}
+
+@keyframes muenze {
+  0%   { transform: translateY(-160px) rotateY(0) scale(0.6); opacity: 0; }
+  20%  { transform: translateY(0) rotateY(360deg) scale(1.1); opacity: 1; }
+  30%  { transform: translateY(0) rotateY(360deg) scale(1); }
+  45%  { transform: translateY(0) rotateY(360deg) scale(1.08); }
+  60%  { transform: translateY(0) rotateY(360deg) scale(1); opacity: 1; }
+  100% { transform: translateY(78px) rotateY(360deg) scale(0.25); opacity: 0; }
+}
+
+.feier-schwein {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  margin-left: -36px;
+  font-size: 64px;
+  line-height: 1;
+}
+
+.belohnung-feier.laeuft .feier-schwein {
+  animation: schwein 2.9s ease both;
+}
+
+@keyframes schwein {
+  0%, 85% { transform: scale(1); }
+  92%     { transform: scale(1.25) rotate(-6deg); }
+  100%    { transform: scale(1); }
+}
+
+.feier-karte h2 {
+  margin: 6px 0 4px;
+  font-size: 30px;
+}
+
+.feier-text {
+  margin: 0;
+  font-size: 18px;
+  color: var(--text-leise);
+}
+
+.feier-betrag {
+  margin: 10px 0 0;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--senf-dunkel);
+}
+
+.feier-weiter {
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: var(--text-leise);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .belohnung-feier.laeuft .konfetti,
+  .belohnung-feier.laeuft .feier-muenze,
+  .belohnung-feier.laeuft .feier-schwein,
+  .belohnung-feier.laeuft .feier-karte {
+    animation: none;
+  }
+  .konfetti { display: none; }
+}
+
+@media (max-width: 700px) {
+  /* Handy: "Sterne" über den Knopf im Tagesplan statt eines 8. Menüpunkts */
+  .nav-sterne {
+    display: none;
+  }
+  .karte-tagesplan > .karte-kopf,
+  .karte-sterne > .karte-kopf {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  .karte-sterne > .karte-kopf h2 {
+    min-width: 0;
+  }
+  #sterne-woche {
+    display: block;
+    margin: 2px 0 0;
+  }
+  .sterne-raster {
+    grid-template-columns: 1fr;
+  }
+}

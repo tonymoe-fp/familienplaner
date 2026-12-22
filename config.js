@@ -3,5 +3,5 @@
 // Geschützt werden eure Daten durch die Anmeldung und die Zugriffsregeln in Supabase.
 // NIEMALS hier eintragen: Datenbank-Passwort, "secret"- oder "service_role"-Schlüssel.
 
-var SUPABASE_URL = 'https://fsdxjpykqqxvrnrvrcek.supabase.co';
-var SUPABASE_KEY = 'sb_publishable_-sluIx1olvPTUldxrjjcrQ_KyQrAmk5';
+var SUPABASE_URL = 'HIER_PROJECT_URL_EINFUEGEN';
+var SUPABASE_KEY = 'HIER_PUBLISHABLE_KEY_EINFUEGEN';

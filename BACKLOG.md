@@ -1,6 +1,6 @@
 # Familienplaner – Backlog
 
-Stand: 20. Dezember 2026 · App-Version 1.17.1 · Familientest läuft bis Anfang Januar
+Stand: 20. Dezember 2026 · App-Version 1.18.0 · Familientest läuft bis Anfang Januar
 
 Priorisierung erfolgt **nach dem Familientest** anhand der Beobachtungen.
 Aufwand: S = klein (ein Abend), M = mittel (2–3 Etappen), L = groß.
@@ -65,7 +65,7 @@ Grundsatz: Vorschläge stehen nur auf der Seite „Tipps“. Im Kalender erschei
 |---|---|---|---|---|
 | A0 | ✅ **Schultermine ausblenden** (v1.17.0) | hoch | S | Antippen → nur diesen / alle mit diesem Titel; Wiedereinblenden in den Einstellungen; gilt auch für die Abend-Vorschau. |
 | A0b | ✅ **Einkauf: Zuordnung für alle Schreibweisen merken** (v1.17.1) | mittel | S | Mengen, Einheiten, Klammern und Mehrzahl werden beim Merken ignoriert. |
-| B1 | 🔜 **Belohnungssystem (sehr kurzfristig, als Nächstes)** | hoch | M | Wöchentliche Ziele pro Kind mit Stufen, z. B. Lotte: „Lesen“ 5×/Woche → 50 ct, 7× → 1 €; Freda: „Im Haushalt helfen“. Kinder haken selbst ab (Tagesplan, große Bildkarten), Fortschritt als Sterne/Kästchen, Belohnung erreicht → hübsche Animation (Konfetti, Münze). Ersetzt R2. **Entschieden (20.12.):** Abhaken im Tagesplan **und** Übersicht auf eigener Seite; Sparschwein (Guthaben sammelt sich, Eltern markieren „ausgezahlt“); Kinder haken frei ab, Eltern können Haken zurücknehmen. Offen: Woche Mo–So, max. 1× pro Tag? |
+| B1 | ✅ **Belohnungssystem** (v1.18.0) | hoch | M | Wöchentliche Ziele pro Kind mit Stufen, z. B. Lotte: „Lesen“ 5×/Woche → 50 ct, 7× → 1 €; Freda: „Im Haushalt helfen“. Kinder haken selbst ab (Tagesplan, große Bildkarten), Fortschritt als Sterne/Kästchen, Belohnung erreicht → hübsche Animation (Konfetti, Münze). Ersetzt R2. **Entschieden (20.12.):** Abhaken im Tagesplan **und** Übersicht auf eigener Seite; Sparschwein (Guthaben sammelt sich, Eltern markieren „ausgezahlt“); Kinder haken frei ab, Eltern können Haken zurücknehmen. Woche Mo–So, höchstens 1× pro Tag. Umsetzung: Wochenziel-Karte im Tagesplan, Seite „Sterne“ (iPad: Menü, iPhone: Knopf im Tagesplan), Feier mit Konfetti/Münze/Sparschwein, abgeschlossene Wochen werden festgeschrieben. |
 | A1 | **Kategorien für Aufgaben** | mittel | S–M | Aufgaben frei wählbaren Kategorien zuordnen (z. B. „Weihnachten“, „Geburtstag Kuno“). Offen: Filter/Gruppierung auf der Aufgabenseite, Farbe/Symbol je Kategorie, Kategorie erledigt → archivieren? Berührt W4 (Listen ohne Datum). |
 | A2 | ✅ **Bug: Personen-Filter abwählen** (v1.17.1) | hoch | S | Erneuter Klick auf einen Namen in der Filterzeile der Aufgabenseite hebt den Filter wieder auf. (Im Aufgaben-Editor funktionierte das Abwählen bereits.) |
 

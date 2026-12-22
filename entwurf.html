@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Familienplaner – Design-Entwurf</title>
+  <link rel="stylesheet" href="style-neu.css">
+  <style>
+    /* Nur für den Entwurf: Werkzeugleiste unten */
+    .werkzeug {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      z-index: 50;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      padding: 6px;
+      background: rgba(42, 35, 64, 0.82);
+      border-radius: 999px;
+      color: #fff;
+      font-size: 15px;
+    }
+    .werkzeug button {
+      height: 36px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 15px;
+    }
+    .werkzeug button.an { background: #ffffff; color: #2a2340; font-weight: 600; }
+    .werkzeug .fps { padding: 0 10px; font-variant-numeric: tabular-nums; min-width: 70px; text-align: center; }
+  </style>
+</head>
+<body class="hg-pastell">
+
+  <header class="kopf">
+    <div id="uhr" class="uhr">07:42</div>
+    <div class="kopf-rechts">
+      <div id="datum" class="datum">Donnerstag, 3. Dezember</div>
+      <div class="wetter">
+        <span class="wetter-jetzt">🌧️ 3°</span>
+        <span>2° / 6° · 💧 70 % ab 14 Uhr</span>
+        <span class="wetter-morgen">Morgen ❄️ −3° / 1° · 💧 30 %</span>
+      </div>
+      <div class="wetter-tipp">Heute: Mütze &amp; Handschuhe · Regenjacke &amp; Matschhose</div>
+    </div>
+  </header>
+
+  <main class="raster">
+    <section class="karte karte-termine">
+      <div class="karte-kopf">
+        <h2><span class="karten-symbol">📅</span>Termine</h2>
+        <span class="stand">Stand 07:40</span>
+      </div>
+      <ul id="termine-liste" class="liste">
+        <li class="tag tag-heute">
+          <div class="tag-titel">Heute</div>
+          <div class="termin"><span class="termin-zeit termin-zeit-ganztags">ganztägig</span><span class="termin-titel">Spendenaktion Leipziger Tafel<span class="etikett etikett-schule">Schule</span></span></div>
+          <div class="termin termin-vorbei"><span class="termin-zeit">07:00</span><span class="termin-titel">Frühdienst Kita</span></div>
+          <div class="termin"><span class="termin-zeit">16:30</span><span class="termin-titel">Kinderturnen</span></div>
+          <div class="termin"><span class="termin-zeit">19:30</span><span class="termin-titel">Elternabend Klasse 1b</span></div>
+        </li>
+        <li class="tag">
+          <div class="tag-titel">Morgen</div>
+          <div class="termin"><span class="termin-zeit">10:00</span><span class="termin-titel">U7-Untersuchung</span></div>
+          <div class="termin"><span class="termin-zeit">15:00</span><span class="termin-titel">Weihnachtsfeier Kita</span></div>
+        </li>
+        <li class="tag">
+          <div class="tag-titel">Sa, 5. Dez.</div>
+          <div class="termin"><span class="termin-zeit termin-zeit-ganztags">ganztägig</span><span class="termin-titel">Oma &amp; Opa zu Besuch</span></div>
+          <div class="termin"><span class="termin-zeit">11:00</span><span class="termin-titel">Weihnachtsmarkt</span></div>
+        </li>
+        <li class="tag">
+          <div class="tag-titel">Di, 8. Dez.</div>
+          <div class="termin"><span class="termin-zeit">17:00</span><span class="termin-titel">Weihnachtssingen<span class="etikett etikett-schule">Schule</span></span></div>
+        </li>
+        <li class="tag">
+          <div class="tag-titel">Fr, 25. Dez.</div>
+          <div class="termin"><span class="termin-zeit termin-zeit-ganztags">ganztägig</span><span class="termin-titel">1. Weihnachtstag<span class="etikett etikett-feiertag">Feiertag</span></span></div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="karte karte-einkauf">
+      <div class="karte-kopf">
+        <h2><span class="karten-symbol">🛒</span>Einkauf</h2>
+        <button class="knopf-leise" type="button">Abgehakte löschen</button>
+      </div>
+      <form class="eingabe" onsubmit="return false">
+        <input type="text" placeholder="Was fehlt?">
+        <button type="button" class="knopf-plus" aria-label="Hinzufügen">+</button>
+      </form>
+      <div class="haeufig">
+        <button class="knopf-symbol" type="button" aria-label="Bearbeiten">✎</button>
+        <button class="chip" type="button">+ Bananen</button>
+        <button class="chip" type="button">+ Joghurt</button>
+        <button class="chip" type="button">+ Butter</button>
+      </div>
+      <ul class="liste">
+        <li><button class="eintrag" type="button">Milch</button></li>
+        <li><button class="eintrag" type="button">Windeln Gr. 4</button></li>
+        <li><button class="eintrag" type="button">Haferflocken</button></li>
+        <li><button class="eintrag erledigt" type="button">Brot</button></li>
+      </ul>
+    </section>
+
+    <section class="karte karte-essen">
+      <div class="karte-kopf">
+        <h2><span class="karten-symbol">🍝</span>Wochenende <span class="titel-zusatz">5.–6. Dez.</span></h2>
+        <button class="knopf-leise" type="button">Lücken füllen</button>
+      </div>
+      <ul id="essen-liste" class="liste">
+        <li><button class="mahlzeit" type="button"><span class="mahlzeit-wann">Sa Mittag</span><span class="mahlzeit-was">Pfannkuchen</span></button></li>
+        <li><button class="mahlzeit" type="button"><span class="mahlzeit-wann">Sa Abend</span><span class="mahlzeit-was">Brotzeit</span></button></li>
+        <li><button class="mahlzeit" type="button"><span class="mahlzeit-wann">So Mittag</span><span class="mahlzeit-was">Gemüselasagne</span></button></li>
+        <li><button class="mahlzeit mahlzeit-leer" type="button" onclick="editor(true)"><span class="mahlzeit-wann">So Abend</span><span class="mahlzeit-was">+ eintragen</span></button></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="fuss">
+    <span>Design-Entwurf</span>
+    <span>Aktuell · 07:42 · Wetter: Open-Meteo.com (CC BY 4.0)</span>
+    <span>Einstellungen</span>
+  </footer>
+
+  <!-- Beispiel für ein Fenster -->
+  <div id="editor" class="overlay" hidden onclick="if (event.target === this) editor(false)">
+    <div class="editor-box">
+      <div class="karte-kopf">
+        <h2>Sonntag, 6. Dez. · Abend</h2>
+        <button class="knopf-leise" type="button" onclick="editor(false)">Schließen</button>
+      </div>
+      <form class="eingabe" onsubmit="return false">
+        <input type="text" placeholder="Was gibt's?">
+        <button type="button" class="knopf-plus" aria-label="Übernehmen">✓</button>
+      </form>
+      <div class="editor-aktionen">
+        <button class="knopf-zweit" type="button">🎲 Würfeln</button>
+      </div>
+      <h3>Lieblingsgerichte</h3>
+      <div class="chips">
+        <button class="chip" type="button">Spaghetti Bolognese</button>
+        <button class="chip" type="button">Fischstäbchen mit Kartoffelpüree</button>
+        <button class="chip" type="button">Kartoffelsuppe</button>
+        <button class="chip" type="button">Pizza selbst belegt</button>
+        <button class="chip" type="button">Kaiserschmarrn</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Werkzeugleiste: nur im Entwurf -->
+  <div class="werkzeug">
+    <button type="button" data-hg="hg-pastell" class="an">Pastell</button>
+    <button type="button" data-hg="hg-abendrot">Abendrot</button>
+    <button type="button" data-hg="hg-mint">Mint</button>
+    <button type="button" id="glas" class="an">Glas an</button>
+    <button type="button" onclick="editor(true)">Fenster</button>
+    <span class="fps" id="fps">– fps</span>
+  </div>
+
+  <script>
+    // Uhr live
+    function uhr() {
+      var j = new Date();
+      document.getElementById('uhr').textContent =
+        j.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('datum').textContent =
+        j.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+    }
+    uhr();
+    setInterval(uhr, 1000);
+
+    // Hintergrund wechseln
+    Array.prototype.forEach.call(document.querySelectorAll('[data-hg]'), function (k) {
+      k.addEventListener('click', function () {
+        document.body.classList.remove('hg-pastell', 'hg-abendrot', 'hg-mint');
+        document.body.classList.add(k.getAttribute('data-hg'));
+        Array.prototype.forEach.call(document.querySelectorAll('[data-hg]'), function (x) { x.classList.remove('an'); });
+        k.classList.add('an');
+      });
+    });
+
+    // Glas-Effekt an/aus (zum Vergleich der Flüssigkeit auf dem alten iPad)
+    document.getElementById('glas').addEventListener('click', function () {
+      var aus = document.body.classList.toggle('ohne-glas');
+      this.textContent = aus ? 'Glas aus' : 'Glas an';
+      this.classList.toggle('an', !aus);
+    });
+
+    // Fenster zeigen/verbergen
+    function editor(zeigen) {
+      document.getElementById('editor').hidden = !zeigen;
+    }
+
+    // Abhaken zum Ausprobieren
+    Array.prototype.forEach.call(document.querySelectorAll('.eintrag'), function (e) {
+      e.addEventListener('click', function () { e.classList.toggle('erledigt'); });
+    });
+
+    // Bilder pro Sekunde messen: 60 = flüssig, unter 40 = ruckelt spürbar
+    var bilder = 0, start = performance.now();
+    function zaehle(t) {
+      bilder++;
+      if (t - start >= 1000) {
+        document.getElementById('fps').textContent = Math.round(bilder * 1000 / (t - start)) + ' fps';
+        bilder = 0;
+        start = t;
+      }
+      requestAnimationFrame(zaehle);
+    }
+    requestAnimationFrame(zaehle);
+  </script>
+</body>
+</html>

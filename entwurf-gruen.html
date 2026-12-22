@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Familienplaner – Entwurf „Waldgrün & Senf“</title>
+  <style>
+    /* Entwurf B "Waldgrün & Senf" – inspiriert vom Flug-Dashboard:
+       dunkelgrüne Seitenleiste mit Uhr, Navigation und Familie,
+       Kennzahl-Kacheln oben, weiße Karten, Senfgelb als Akzent, Fortschrittsring. */
+    :root {
+      --hg: #e7edea;
+      --gruen: #3d524c;
+      --gruen-hell: #57706a;
+      --senf: #d3a43a;
+      --senf-hell: #f4e6c4;
+      --karte: #ffffff;
+      --text: #24302d;
+      --leise: #7b8784;
+      --linie: rgba(36, 48, 45, 0.08);
+      --rot: #c4463a;
+      --schatten: 0 6px 20px rgba(36, 48, 45, 0.08);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      display: flex; height: 100vh; padding: 16px; gap: 16px;
+      background: var(--hg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      font-size: 19px; -webkit-user-select: none; user-select: none;
+    }
+    svg.ikon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+    /* Seitenleiste */
+    .leiste { flex: none; width: 214px; display: flex; flex-direction: column; padding: 22px 0 18px; background: var(--gruen); border-radius: 28px; color: #e8efec; }
+    .uhr { padding: 0 22px; font-size: 54px; font-weight: 300; letter-spacing: -1px; font-variant-numeric: tabular-nums; color: #fff; }
+    .datum { padding: 0 22px; margin-top: 2px; font-size: 16px; color: #b9c8c3; }
+    .wetter { margin: 14px 22px 18px; padding: 10px 12px; border-radius: 16px; background: rgba(255, 255, 255, 0.08); font-size: 15px; line-height: 1.4; color: #d6e1dd; }
+    .wetter b { font-size: 22px; color: #fff; font-weight: 600; }
+    .nav { display: flex; flex-direction: column; gap: 2px; }
+    .nav button { position: relative; display: flex; align-items: center; gap: 14px; height: 50px; margin-left: 14px; padding: 0 16px; border: none; border-radius: 25px 0 0 25px; background: none; color: #d6e1dd; font-size: 15px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; text-align: left; }
+    .nav button.aktiv { background: var(--hg); color: var(--gruen); }
+    .abz { margin-left: auto; margin-right: 6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--senf); color: #fff; font-size: 12px; line-height: 22px; text-align: center; letter-spacing: 0; }
+    .abz.rot { background: var(--rot); }
+    .familie { margin-top: auto; padding: 0 22px; }
+    .familie-titel { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--senf); margin-bottom: 10px; }
+    .avatare { display: flex; }
+    .avatar { width: 40px; height: 40px; margin-right: -8px; border: 3px solid var(--gruen); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; }
+
+    /* Hauptbereich */
+    .haupt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+    .kacheln { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .kachel { position: relative; overflow: hidden; padding: 14px 18px; border-radius: 22px; background: var(--gruen-hell); color: #fff; box-shadow: var(--schatten); }
+    .kachel.senf { background: var(--senf); }
+    .kachel.dunkel { background: var(--gruen); }
+    .kachel.hell { background: var(--karte); color: var(--text); }
+    .kachel-zahl { font-size: 34px; font-weight: 700; line-height: 1.1; }
+    .kachel-text { font-size: 15px; opacity: 0.9; }
+    .kachel-deko { position: absolute; right: -6px; bottom: -10px; font-size: 54px; opacity: 0.25; }
+
+    .raster { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.1fr 1fr; grid-template-rows: 1.65fr 1fr; gap: 16px; }
+    .karte { display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: 18px 22px; background: var(--karte); border-radius: 24px; box-shadow: var(--schatten); }
+    .karte-kopf { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .karte h2 { margin: 0; font-size: 21px; font-weight: 700; }
+    .unter { font-size: 14px; color: var(--leise); }
+    .knopf { border: none; background: none; color: var(--gruen-hell); font-size: 16px; font-weight: 700; }
+
+    /* Termine */
+    .tag-titel { font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--leise); margin: 8px 0 2px; }
+    .termin { display: flex; align-items: center; gap: 14px; padding: 6px 0; border-bottom: 1px solid var(--linie); }
+    .zeit { flex: none; width: 64px; height: 34px; border-radius: 17px; background: var(--senf-hell); color: #7c5a12; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+    .zeit.ganz { background: #e3ebe8; color: var(--gruen); font-size: 12px; }
+    .vorbei { opacity: 0.4; }
+    .etikett { margin-left: 8px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #e3ebe8; color: var(--gruen); }
+    .vorschau { padding: 6px 12px; border-radius: 12px; background: var(--senf-hell); color: #7c5a12; font-size: 15px; font-weight: 600; }
+
+    /* Aufgaben mit Fortschrittsring */
+    .aufgaben-innen { flex: 1; min-height: 0; display: flex; gap: 16px; }
+    .aufgaben-liste { flex: 1; min-width: 0; }
+    .aufgabe { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--linie); }
+    .kasten { flex: none; width: 24px; height: 24px; border: 2px solid var(--gruen-hell); border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; }
+    .erledigt .kasten { background: var(--gruen-hell); }
+    .erledigt .titel { color: var(--leise); text-decoration: line-through; }
+    .titel { flex: 1; min-width: 0; }
+    .f { font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #eef2f0; color: var(--leise); }
+    .f.rot { background: var(--rot); color: #fff; }
+    .f.heute { background: var(--senf-hell); color: #7c5a12; }
+    .kachel-ring { display: flex; align-items: center; justify-content: space-between; }
+    .ring { flex: none; width: 58px; height: 58px; border-radius: 50%; background: conic-gradient(var(--senf) 0 40%, rgba(255,255,255,0.2) 40% 100%); display: flex; align-items: center; justify-content: center; }
+    .ring-innen { width: 40px; height: 40px; border-radius: 50%; background: var(--gruen); }
+    .ring-zahl { font-size: 24px; font-weight: 700; }
+    .ring-text { font-size: 11px; color: var(--leise); }
+
+    /* Einkauf, Essen */
+    .eingabe { display: flex; gap: 10px; margin-bottom: 10px; }
+    .eingabe input { flex: 1; min-width: 0; height: 48px; padding: 0 16px; border: 1px solid #dfe6e3; border-radius: 14px; background: #f5f8f7; font: inherit; color: var(--text); }
+    .plus { width: 48px; height: 48px; border: none; border-radius: 14px; background: var(--gruen); color: #fff; font-size: 26px; }
+    .kurz { font-size: 18px; line-height: 1.5; }
+    .essen { display: flex; gap: 12px; align-items: center; padding: 6px 0; }
+    .essen-tag { width: 40px; height: 30px; border-radius: 10px; background: var(--gruen); color: #fff; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+    .offen { color: var(--leise); font-style: italic; }
+    .fuss { position: fixed; right: 24px; bottom: 4px; font-size: 12px; color: var(--leise); }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute">
+    <symbol id="i-haus" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
+    <symbol id="i-kal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-auf" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/></symbol>
+    <symbol id="i-korb" viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h11l2.1-8H6.4"/><circle cx="9.5" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></symbol>
+    <symbol id="i-essen" viewBox="0 0 24 24"><path d="M6 3v7a2 2 0 0 0 4 0V3M8 12v9M17 21V3c-2.2 0-3.5 2.5-3.5 6s1.3 4.5 3.5 4.5"/></symbol>
+  </svg>
+
+  <aside class="leiste">
+    <div class="uhr" id="uhr">16:42</div>
+    <div class="datum">Dienstag, 8. Dezember</div>
+    <div class="wetter"><b>🌧 3°</b> &nbsp;2° / 6°<br>💧 60 % ab 14 Uhr<br>Morgen ❄ −3° / 1°<br><span style="color:var(--senf)">Mütze &amp; Schneehose</span></div>
+    <nav class="nav">
+      <button class="aktiv" type="button"><svg class="ikon"><use href="#i-haus"/></svg>Heute</button>
+      <button type="button"><svg class="ikon"><use href="#i-kal"/></svg>Termine</button>
+      <button type="button"><svg class="ikon"><use href="#i-auf"/></svg>Aufgaben<span class="abz rot">5</span></button>
+      <button type="button"><svg class="ikon"><use href="#i-korb"/></svg>Einkauf<span class="abz">3</span></button>
+      <button type="button"><svg class="ikon"><use href="#i-essen"/></svg>Essen</button>
+    </nav>
+    <div class="familie">
+      <div class="familie-titel">Familie</div>
+      <div class="avatare">
+        <span class="avatar" style="background:#3d7bfd">👨</span>
+        <span class="avatar" style="background:#8b5cf6">👩</span>
+        <span class="avatar" style="background:#ec4899">🦊</span>
+        <span class="avatar" style="background:#14b8a6">🐻</span>
+        <span class="avatar" style="background:#eab308">🐣</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="haupt">
+    <div class="kacheln">
+      <div class="kachel senf"><div class="kachel-zahl">3</div><div class="kachel-text">Termine heute</div><span class="kachel-deko">📅</span></div>
+      <div class="kachel dunkel kachel-ring"><div><div class="kachel-zahl">2/5</div><div class="kachel-text">heute geschafft</div></div><div class="ring"><div class="ring-innen"></div></div></div>
+      <div class="kachel dunkel"><div class="kachel-zahl">3</div><div class="kachel-text">Dinge einkaufen</div><span class="kachel-deko">🛒</span></div>
+      <div class="kachel hell"><div class="kachel-zahl">12</div><div class="kachel-text">Tage bis Omas 75.</div><span class="kachel-deko">🎂</span></div>
+    </div>
+
+    <main class="raster">
+      <section class="karte">
+        <div class="karte-kopf"><h2>Termine</h2><span class="unter">Stand 16:42</span></div>
+        <div class="tag-titel">Heute</div>
+        <div class="termin vorbei"><span class="zeit">07:00</span><span>Frühdienst Kita</span></div>
+        <div class="termin"><span class="zeit">16:30</span><span>Kinderturnen</span></div>
+        <div class="termin"><span class="zeit">17:00</span><span>Weihnachtssingen<span class="etikett">Schule</span></span></div>
+        <div class="tag-titel">Morgen</div>
+        <div class="termin"><span class="zeit">10:00</span><span>U7-Untersuchung</span></div>
+        <div class="termin"><span class="zeit ganz">ganztags</span><span>🎂 Lea wird 8</span></div>
+      </section>
+
+      <section class="karte">
+        <div class="karte-kopf"><h2>Aufgaben</h2><button class="knopf" type="button">+ Neu</button></div>
+        <div class="aufgaben-innen">
+          <div class="aufgaben-liste">
+            <div class="aufgabe"><span class="kasten"></span><span class="titel">Kita-Formular abgeben</span><span class="f rot">seit So</span></div>
+            <div class="aufgabe"><span class="kasten"></span><span class="titel">Geschenk für Oma</span><span class="f heute">heute</span></div>
+            <div class="aufgabe"><span class="kasten"></span><span class="titel">Turnbeutel waschen</span><span class="f">morgen</span></div>
+            <div class="aufgabe erledigt"><span class="kasten">✓</span><span class="titel">Elternbrief</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="karte">
+        <div class="karte-kopf"><h2>Einkauf</h2><button class="knopf" type="button">Liste →</button></div>
+        <div class="eingabe"><input placeholder="Was fehlt?"><button class="plus" type="button">+</button></div>
+        <div class="kurz">Milch · Windeln Gr. 4 · Äpfel</div>
+      </section>
+
+      <section class="karte">
+        <div class="karte-kopf"><h2>Wochenende</h2><span class="unter">12.–13. Dez.</span></div>
+        <div class="essen"><span class="essen-tag">Sa</span><span>Pfannkuchen · Brotzeit</span></div>
+        <div class="essen"><span class="essen-tag">So</span><span>Gemüselasagne · <span class="offen">noch offen</span></span></div>
+      </section>
+    </main>
+  </div>
+  <div class="fuss">Entwurf B · <a href="entwurf-warm.html" style="color:inherit">→ Entwurf A ansehen</a> · <span id="fps">– fps</span></div>
+
+  <script>
+    function uhr() { var j = new Date(); document.getElementById('uhr').textContent = j.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); }
+    uhr(); setInterval(uhr, 1000);
+    var bilder = 0, start = performance.now();
+    (function zaehle(t) { bilder++; if (t - start >= 1000) { document.getElementById('fps').textContent = Math.round(bilder * 1000 / (t - start)) + ' fps'; bilder = 0; start = t; } requestAnimationFrame(zaehle); })(performance.now());
+  </script>
+</body>
+</html>
