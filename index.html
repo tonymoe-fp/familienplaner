@@ -17,7 +17,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icon-v2-192.png">
   <link rel="manifest" href="manifest.json">
 
-  <link rel="stylesheet" href="style.css?v=1.16.0">
+  <link rel="stylesheet" href="style.css?v=1.17.1">
 </head>
 <body>
 
@@ -630,6 +630,23 @@
     </div>
   </div>
 
+  <!-- Schultermin ausblenden -->
+  <div id="termin-ausblenden" class="overlay" hidden>
+    <div class="editor-box">
+      <div class="karte-kopf">
+        <h2 id="ausblenden-titel" class="titel-umbruch">Termin</h2>
+        <button id="ausblenden-abbrechen" class="knopf-leise" type="button">Abbrechen</button>
+      </div>
+      <p id="ausblenden-wann" class="einstellung-info"></p>
+      <p class="einstellung-info">Betrifft euch nicht? Ausgeblendete Termine verschwinden auf allen Geräten und aus der Abend-Vorschau. Wieder einblenden könnt ihr sie in den Einstellungen.</p>
+      <p id="ausblenden-hinweis" class="hinweis"></p>
+      <div class="ausblenden-knoepfe">
+        <button id="ausblenden-nur-dieser" class="knopf-zweit" type="button">Nur diesen Termin ausblenden</button>
+        <button id="ausblenden-alle" class="knopf-zweit" type="button" hidden>Alle ausblenden</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Vorfreude: alle Countdowns -->
   <div id="vorfreude" class="overlay" hidden>
     <div class="editor-box">
@@ -724,6 +741,10 @@
       </div>
       <p id="push-hinweis" class="hinweis" aria-live="polite"></p>
 
+      <h3>Ausgeblendete Schultermine <span class="einstellung-info">· für alle Geräte</span></h3>
+      <p id="ausgeblendet-leer" class="einstellung-info">Keine. Schultermine, die euch nicht betreffen, könnt ihr antippen und ausblenden.</p>
+      <div id="ausgeblendet-liste" class="ausgeblendet-liste"></div>
+
       <h3>Datensicherung</h3>
       <p id="sicherung-stand" class="einstellung-info"></p>
       <div class="editor-aktionen">
@@ -758,23 +779,24 @@
 
   <!-- Supabase-Bibliothek, danach unsere Dateien -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-  <script src="config.js?v=1.16.0"></script>
-  <script src="essen.js?v=1.16.0"></script>
-  <script src="nacht.js?v=1.16.0"></script>
-  <script src="wetter.js?v=1.16.0"></script>
-  <script src="haeufig.js?v=1.16.0"></script>
-  <script src="sicherung.js?v=1.16.0"></script>
-  <script src="aufgaben.js?v=1.16.0"></script>
-  <script src="personen.js?v=1.16.0"></script>
-  <script src="dashboard.js?v=1.16.0"></script>
-  <script src="routinen.js?v=1.16.0"></script>
-  <script src="woche.js?v=1.16.0"></script>
-  <script src="zutaten.js?v=1.16.0"></script>
-  <script src="tipps.js?v=1.16.0"></script>
-  <script src="countdown.js?v=1.16.0"></script>
-  <script src="stundenplan.js?v=1.16.0"></script>
-  <script src="einkauf-bereiche.js?v=1.16.0"></script>
-  <script src="mitteilungen.js?v=1.16.0"></script>
-  <script src="app.js?v=1.16.0"></script>
+  <script src="config.js?v=1.17.1"></script>
+  <script src="essen.js?v=1.17.1"></script>
+  <script src="nacht.js?v=1.17.1"></script>
+  <script src="wetter.js?v=1.17.1"></script>
+  <script src="haeufig.js?v=1.17.1"></script>
+  <script src="sicherung.js?v=1.17.1"></script>
+  <script src="aufgaben.js?v=1.17.1"></script>
+  <script src="personen.js?v=1.17.1"></script>
+  <script src="dashboard.js?v=1.17.1"></script>
+  <script src="routinen.js?v=1.17.1"></script>
+  <script src="woche.js?v=1.17.1"></script>
+  <script src="zutaten.js?v=1.17.1"></script>
+  <script src="tipps.js?v=1.17.1"></script>
+  <script src="countdown.js?v=1.17.1"></script>
+  <script src="stundenplan.js?v=1.17.1"></script>
+  <script src="ausblenden.js?v=1.17.1"></script>
+  <script src="einkauf-bereiche.js?v=1.17.1"></script>
+  <script src="mitteilungen.js?v=1.17.1"></script>
+  <script src="app.js?v=1.17.1"></script>
 </body>
 </html>

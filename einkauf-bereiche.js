@@ -42,6 +42,57 @@ function artikelSchluessel(text) {
   return text.trim().toLowerCase();
 }
 
+// Für gemerkte Zuordnungen: Mengen, Einheiten und Klammern weg
+// ("2x Hafermilch (1,5 l)" -> "hafermilch", "Kasten Wasser" -> "wasser")
+var EINHEITEN = '%|x|×|g|gr|kg|mg|ml|cl|l|ltr|liter|st|stk|stck|stück|pck|pkg|pack|packung|packungen|packerl|' +
+                'fl|flasche|flaschen|dose|dosen|glas|gläser|becher|beutel|bund|netz|netze|tüte|tüten|' +
+                'kasten|kästen|kiste|kisten|rolle|rollen|tafel|tafeln|schale|schalen|tube|tuben|portion|portionen';
+var MENGE_RE = new RegExp('(^|\\s)\\d+(?:[.,/]\\d+)?\\s*(?:(?:' + EINHEITEN + ')(?=\\s|$|\\.))?\\.?', 'g');
+var VORNE_RE = new RegExp('^(?:(?:' + EINHEITEN + ')\\.?\\s+)+');
+
+function ohneMengen(text) {
+  var t = artikelSchluessel(text).replace(/\([^)]*\)/g, ' ');
+  t = t.replace(/(\d)\s*[x×](?=\s|$)/g, '$1');          // "2x", "2 x"
+  t = t.replace(/(^|\s)[x×]\s*(?=\d)/g, ' ');            // "x2"
+  t = t.replace(MENGE_RE, ' ').replace(/(^|\s)[^a-zäöüß0-9\s]+(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
+  var ohneVorne = t.replace(VORNE_RE, '');              // "Kasten Wasser" -> "wasser"
+  if (ohneVorne) t = ohneVorne;
+  t = t.replace(/^(?:à|a|je|ca\.?)\s+/, '').trim();
+  return t || artikelSchluessel(text);
+}
+
+// Grober Wortstamm für Mehrzahl und Beugung: "tomaten"/"tomate" -> "tomat"
+function wortStamm(text) {
+  return ohneMengen(text).split(' ').map(function (w) {
+    // zweimal kürzen, damit "kekse" und "keks" gleich enden
+    for (var runde = 0; runde < 2; runde++) w = ohneEndung(w);
+    return w;
+  }).join(' ');
+}
+
+function ohneEndung(w) {
+  var endungen = ['ern', 'en', 'er', 'e', 'n', 's'];
+  for (var i = 0; i < endungen.length; i++) {
+    var e = endungen[i];
+    if (w.length - e.length >= 3 && w.slice(-e.length) === e) return w.slice(0, -e.length);
+  }
+  return w;
+}
+
+// gemerkte Zuordnungen: genau (ohne Mengen) und nach Wortstamm
+var bereichGelerntStamm = {};
+function baueGelernteIndizes(roh) {
+  var genau = {}, stamm = {};
+  Object.keys(roh).forEach(function (k) {
+    genau[ohneMengen(k)] = roh[k];
+    stamm[wortStamm(k)] = roh[k];
+  });
+  bereichGelernt = roh;
+  bereichGelerntGenau = genau;
+  bereichGelerntStamm = stamm;
+}
+var bereichGelerntGenau = {};
+
 // Bereich nach Regeln: erst ganze Wörter, dann Wortenden (Hauptwort bei zusammengesetzten
 // Wörtern: "Vollkornbrot"), dann Wortanfänge ("Bananen")
 function bereichNachRegel(text) {
@@ -81,7 +132,8 @@ function bereichNachRegel(text) {
 }
 
 function bereichFuer(text) {
-  return bereichGelernt[artikelSchluessel(text)] || bereichNachRegel(text);
+  return bereichGelernt[artikelSchluessel(text)] || bereichGelerntGenau[ohneMengen(text)] ||
+         bereichGelerntStamm[wortStamm(text)] || bereichNachRegel(text);
 }
 
 // Offene Einträge in Ladenreihenfolge: [{ bereich, eintraege: [...] }]
@@ -109,7 +161,7 @@ function einkaufSortiert(eintraege) {
 function ladeBereicheAusSpeicher() {
   try {
     var g = JSON.parse(localStorage.getItem('einkauf-bereiche-cache') || 'null');
-    if (g) { bereichGelernt = g.gelernt || {}; bereichReihenfolge = g.reihenfolge || null; }
+    if (g) { baueGelernteIndizes(g.gelernt || {}); bereichReihenfolge = g.reihenfolge || null; }
   } catch (_) { /* egal */ }
 }
 
@@ -123,7 +175,7 @@ async function ladeBereiche() {
     if (r[1].error) throw r[1].error;
     var gelernt = {};
     r[0].data.forEach(function (z) { gelernt[z.schluessel] = z.bereich; });
-    bereichGelernt = gelernt;
+    baueGelernteIndizes(gelernt);
     bereichReihenfolge = r[1].data.length ? r[1].data[0].wert.split(',') : null;
     try {
       localStorage.setItem('einkauf-bereiche-cache', JSON.stringify({ gelernt: bereichGelernt, reihenfolge: bereichReihenfolge }));
@@ -135,15 +187,24 @@ async function ladeBereiche() {
 }
 
 async function bereichSetzen(eintrag, id) {
-  var schluessel = artikelSchluessel(eintrag.text);
-  var vorher = bereichGelernt[schluessel];
-  bereichGelernt[schluessel] = id;
+  // gemerkt wird der Artikel ohne Mengen; ältere Schreibweisen desselben Artikels werden ersetzt
+  var schluessel = ohneMengen(eintrag.text).slice(0, 100);
+  var stamm = wortStamm(schluessel);
+  var vorher = Object.assign({}, bereichGelernt);
+  var alte = Object.keys(bereichGelernt).filter(function (k) { return k !== schluessel && wortStamm(k) === stamm; });
+  var neu = Object.assign({}, bereichGelernt);
+  alte.forEach(function (k) { delete neu[k]; });
+  neu[schluessel] = id;
+  baueGelernteIndizes(neu);
   zeichneEinkauf();
   var geklappt = await speichere(function () {
     return db.from('einkauf_bereiche').upsert({ schluessel: schluessel, bereich: id }, { onConflict: 'schluessel' });
   });
+  if (geklappt && alte.length) {
+    await speichere(function () { return db.from('einkauf_bereiche').delete().in('schluessel', alte); });
+  }
   if (!geklappt) {
-    if (vorher) bereichGelernt[schluessel] = vorher; else delete bereichGelernt[schluessel];
+    baueGelernteIndizes(vorher);
     zeichneEinkauf();
     zeigeHinweis('Nicht gespeichert – keine Internetverbindung?', 'fehler', 'einkauf-hinweis');
   }

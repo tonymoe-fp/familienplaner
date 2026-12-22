@@ -1,6 +1,6 @@
 # Familienplaner – Backlog
 
-Stand: 11. Dezember 2026 · App-Version 1.16.0 · Familientest läuft bis ca. 17. Dezember
+Stand: 20. Dezember 2026 · App-Version 1.17.1 · Familientest läuft bis Anfang Januar
 
 Priorisierung erfolgt **nach dem Familientest** anhand der Beobachtungen.
 Aufwand: S = klein (ein Abend), M = mittel (2–3 Etappen), L = groß.
@@ -22,7 +22,7 @@ Aufwand: S = klein (ein Abend), M = mittel (2–3 Etappen), L = groß.
 | F3 | ✅ **Aufgaben mit Zuständigkeit** (v1.5.0) | hoch | S–M | Auswahl Person(en) aus F1; Farbe/Symbol an der Aufgabe; Filter „meine Aufgaben". |
 | F4 | ✅ **Kinder-Visualisierung** (v1.6.0, Seite „Tagesplan“) | hoch | M | Große Symbole/Bilder statt Text für die Kinder (4 + 7 Jahre), pro Kind eine eigene Spalte „Heute habe ich …". Kinder dürfen abhaken. Ersetzt die frühere „Kinderansicht" aus Paket B. |
 | R1 | ✅ **Wöchentliche Routinen mit Zuständigkeit** (v1.6.0) | hoch | M | Z. B. „Mo/Mi/Fr: Spülmaschine ausräumen – Max". Setzen sich selbst zurück. Morgen-/Abendroutinen für Kinder als Bildkarten. |
-| R2 | **Kleine Belohnungen (optional)** | mittel | M | Sterne/Punkte für erledigte Routinen; abschaltbar. Erst nach Test von R1 entscheiden. |
+| R2 | **Belohnungen für die Kinder** → siehe **B1** (Abschnitt „Aus dem Familientest“) | hoch | M | Am 20.12. konkretisiert und vorgezogen. |
 
 ## Kalender
 
@@ -30,7 +30,7 @@ Aufwand: S = klein (ein Abend), M = mittel (2–3 Etappen), L = groß.
 |---|---|---|---|---|
 | K1 | **Kalender pro Familienmitglied** | später | M | **Zurückgestellt (8.12.):** derzeit laufen alle Termine über den gemeinsamen Kalender. Wird relevant, wenn die Kinder eigene Termine haben. Dann: je Person ein eigener iCloud-Kalender, per Link eingebunden, in der Farbe der Person. |
 | K2 | ✅ **Wochenübersicht** (v1.7.0) | hoch | M | Spalten = Tage, Farben = Personen. Als Untermenü (N1). |
-| K3 | **Stundenplan & Kita-Schließtage pro Kind** | mittel | M | Idee aus NestPlan; inkl. A/B-Wochen. Schulferien kommen bereits über den Schulkalender. |
+| K3 | ✅ **Stundenplan & Kita-Schließtage pro Kind** (v1.13.0) | mittel | M | Idee aus NestPlan; inkl. A/B-Wochen. Schulferien kommen bereits über den Schulkalender. |
 | K4 | ✅ **Countdown für besondere Tage** (v1.11.0) | mittel | S | Eigene Tage (einmalig, mehrtägig, jährlich) + Geburtstage; Kachel, Fenster „Vorfreude“, Streifen im Tagesplan mit Monden zum Abzählen. |
 
 ## Essen (bisher Paket B)
@@ -58,6 +58,16 @@ Grundsatz: Vorschläge stehen nur auf der Seite „Tipps“. Im Kalender erschei
 |---|---|---|---|---|
 | D1 | ✅ **Dashboard überarbeiten** (v1.14.0, v1.15.0: Kennzahl-Kacheln entfernt, Countdown unter den Terminen), Kalender-Karte nutzt den Platz besser | hoch | M | Heute leer → trotzdem die nächsten Termine zeigen. |
 | W7 | ✅ **Auto-Vervollständigung** (v1.14.0) in der Einkaufsliste | mittel | S | Vorschläge aus früheren Einträgen beim Tippen. |
+
+## Aus dem Familientest (ab 19.12.)
+
+| # | Feature | Nutzen | Aufwand | Notizen |
+|---|---|---|---|---|
+| A0 | ✅ **Schultermine ausblenden** (v1.17.0) | hoch | S | Antippen → nur diesen / alle mit diesem Titel; Wiedereinblenden in den Einstellungen; gilt auch für die Abend-Vorschau. |
+| A0b | ✅ **Einkauf: Zuordnung für alle Schreibweisen merken** (v1.17.1) | mittel | S | Mengen, Einheiten, Klammern und Mehrzahl werden beim Merken ignoriert. |
+| B1 | 🔜 **Belohnungssystem (sehr kurzfristig, als Nächstes)** | hoch | M | Wöchentliche Ziele pro Kind mit Stufen, z. B. Lotte: „Lesen“ 5×/Woche → 50 ct, 7× → 1 €; Freda: „Im Haushalt helfen“. Kinder haken selbst ab (Tagesplan, große Bildkarten), Fortschritt als Sterne/Kästchen, Belohnung erreicht → hübsche Animation (Konfetti, Münze). Ersetzt R2. **Entschieden (20.12.):** Abhaken im Tagesplan **und** Übersicht auf eigener Seite; Sparschwein (Guthaben sammelt sich, Eltern markieren „ausgezahlt“); Kinder haken frei ab, Eltern können Haken zurücknehmen. Offen: Woche Mo–So, max. 1× pro Tag? |
+| A1 | **Kategorien für Aufgaben** | mittel | S–M | Aufgaben frei wählbaren Kategorien zuordnen (z. B. „Weihnachten“, „Geburtstag Kuno“). Offen: Filter/Gruppierung auf der Aufgabenseite, Farbe/Symbol je Kategorie, Kategorie erledigt → archivieren? Berührt W4 (Listen ohne Datum). |
+| A2 | ✅ **Bug: Personen-Filter abwählen** (v1.17.1) | hoch | S | Erneuter Klick auf einen Namen in der Filterzeile der Aufgabenseite hebt den Filter wieder auf. (Im Aufgaben-Editor funktionierte das Abwählen bereits.) |
 
 ## Weitere Ideen (aus Wettbewerbsanalyse, zu bewerten)
 

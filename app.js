@@ -13,7 +13,7 @@
 //          Ausflüge und Veranstaltungstipps (tipps.js)
 // Etappe 3: Termine aus dem iCloud-Kalender (über die Supabase-Funktion "kalender")
 
-var APP_VERSION = '1.16.0';
+var APP_VERSION = '1.17.1';
 
 // Unerwartete Fehler in der Fußzeile anzeigen, damit man sie sieht (und per Screenshot melden kann)
 window.addEventListener('error', function (e) {
@@ -155,6 +155,7 @@ function nachAnmeldung() {
   ladeBesondereTage();
   ladeBereiche();
   ladeStundenplaene();
+  ladeAusgeblendete();
   ladeTipps(false);                     // für das Abzeichen „neue Tipps“
   pruefeSicherung();
   starteLiveAbgleich();
@@ -495,6 +496,11 @@ function terminZeile(t, tagBeginn, istHeute, jetzt) {
     zeile.className += ' termin-klickbar';
     zeile.setAttribute('role', 'button');
     zeile.addEventListener('click', function () { oeffneAusflug(null, t.ausflug); });
+  } else if (typeof ausblendbar === 'function' && ausblendbar(t)) {
+    // Schultermine lassen sich antippen und ausblenden (ausblenden.js)
+    zeile.className += ' termin-klickbar';
+    zeile.setAttribute('role', 'button');
+    zeile.addEventListener('click', function () { oeffneTerminAusblenden(t); });
   }
   return zeile;
 }
@@ -554,6 +560,9 @@ function starteLiveAbgleich() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'kita_termine' }, function () {
       ladeStundenplaene();
     })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'termine_ausgeblendet' }, function () {
+      ladeAusgeblendete();
+    })
     .subscribe();
 
   // 2. Sicherheitsnetz: jede Minute neu laden, falls eine Nachricht verloren ging
@@ -566,6 +575,7 @@ function starteLiveAbgleich() {
     ladeBesondereTage();
     ladeBereiche();
     ladeStundenplaene();
+    ladeAusgeblendete();
   }, 60 * 1000);
 
   // 3. Beim Zurückkehren in die App (z. B. iPhone) sofort neu laden
@@ -581,6 +591,7 @@ function starteLiveAbgleich() {
       ladeBesondereTage();
       ladeBereiche();
       ladeStundenplaene();
+      ladeAusgeblendete();
     }
   });
 
@@ -624,6 +635,7 @@ function start() {
   ladeBesondereTageAusSpeicher();
   ladeBereicheAusSpeicher();
   ladeStundenplaeneAusSpeicher();
+  ladeAusgeblendeteAusSpeicher();
   zeichneTermine();
 
   el('login-form').addEventListener('submit', anmelden);
@@ -643,6 +655,7 @@ function start() {
   richteCountdownEin();
   richteBereicheEin();
   richteStundenplanEin();
+  richteAusblendenEin();
   richteNavigationEin();
   richteMitteilungenEin();
   oeffneSeiteAusLink();               // aus einer Mitteilung geöffnet?

@@ -296,6 +296,7 @@ function zeichneAusflugKalender() {
 
 // Termine aus dem Familienkalender, die einem Ausflug entsprechen, nicht doppelt zeigen
 function ohneAusflugDoppel(liste) {
+  if (typeof ohneAusgeblendete === 'function') liste = ohneAusgeblendete(liste);   // ausgeblendete Schultermine (ausblenden.js)
   if (!ausfluege.length) return liste;
   return liste.filter(function (t) {
     if (t.quelle && t.quelle !== 'familie') return true;

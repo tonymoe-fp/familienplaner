@@ -2590,6 +2590,42 @@ input:focus {
   flex-wrap: wrap;
 }
 
+/* Schultermine ausblenden */
+.ausblenden-knoepfe {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.ausblenden-knoepfe button {
+  min-height: 48px;
+  white-space: normal;
+  text-align: center;
+}
+
+.ausgeblendet-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ausgeblendet-zeile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--feld);
+}
+
+.ausgeblendet-text {
+  min-width: 0;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
 /* =====================================================================
    Stundenplan & Kita (K3)
    ===================================================================== */

@@ -375,14 +375,15 @@ function zeichneAufgabenFilter() {
       k.appendChild(a);
     }
     k.appendChild(document.createTextNode(inhalt));
-    k.addEventListener('click', function () { setzeAufgabenFilter(id); });
+    k.addEventListener('click', function () { setzeAufgabenFilter(id, true); });
     box.appendChild(k);
   }
   knopf(null, 'Alle');
   leute.forEach(function (p) { knopf(p.id, p.name, p); });
 }
 
-function setzeAufgabenFilter(id) {
-  aufgabenFilter = id;
+function setzeAufgabenFilter(id, umschalten) {
+  // in der Filterzeile hebt ein erneuter Klick auf dieselbe Person den Filter wieder auf ("Alle")
+  aufgabenFilter = (umschalten && id && id === aufgabenFilter) ? null : id;
   zeichneAufgaben();
 }

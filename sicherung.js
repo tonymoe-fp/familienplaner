@@ -5,7 +5,7 @@
 
 var SICHERUNG_TABELLEN = ['einkauf', 'gerichte', 'essensplan', 'artikel', 'aufgaben', 'personen', 'routinen', 'routinen_erledigt', 'essenstage',
                           'ausflugsziele', 'ausfluege', 'tipps_status', 'besondere_tage', 'einkauf_bereiche',
-                          'stundenplaene', 'kita_termine'];
+                          'stundenplaene', 'kita_termine', 'termine_ausgeblendet'];
 var SICHERUNG_FAELLIG_TAGE = 30;
 
 var sicherungDatei = null;       // vorbereitete Datei (zwischen Schritt 1 und 2)
@@ -173,6 +173,7 @@ async function sicherungEinspielen() {
   if (t.routinen && t.routinen.length) schritte.push(function () { return db.from('routinen').upsert(t.routinen, { onConflict: 'id' }); });
   if (t.routinen_erledigt && t.routinen_erledigt.length) schritte.push(function () { return db.from('routinen_erledigt').upsert(t.routinen_erledigt, { onConflict: 'routine_id,datum,person' }); });
   if (t.aufgaben && t.aufgaben.length) schritte.push(function () { return db.from('aufgaben').upsert(t.aufgaben, { onConflict: 'id' }); });
+  if (t.termine_ausgeblendet && t.termine_ausgeblendet.length) schritte.push(function () { return db.from('termine_ausgeblendet').upsert(t.termine_ausgeblendet, { onConflict: 'id' }); });
   if (t.stundenplaene && t.stundenplaene.length) schritte.push(function () { return db.from('stundenplaene').upsert(t.stundenplaene, { onConflict: 'person' }); });
   if (t.kita_termine && t.kita_termine.length) schritte.push(function () { return db.from('kita_termine').upsert(t.kita_termine, { onConflict: 'id' }); });
   if (t.einkauf_bereiche && t.einkauf_bereiche.length) schritte.push(function () { return db.from('einkauf_bereiche').upsert(t.einkauf_bereiche, { onConflict: 'schluessel' }); });
@@ -198,6 +199,7 @@ async function sicherungEinspielen() {
   ladeAufgaben();
   ladeAusfluege();
   ladeBesondereTage();
+  ladeAusgeblendete();
 }
 
 // ---------------------------------------------------------------------

@@ -674,9 +674,13 @@ function tagTitel(ms) {
 async function abendVorschau(morgenB) {
   const morgen = datumTextB(morgenB);
   const zeilen = [];
-  const { termine } = await kalenderTermine(morgenB, morgenB + TAG);
-  const schulfrei = termine.some((t) => t.quelle === 'feiertag' ||
-    (t.quelle === 'schule' && t.ganztags && /ferien|unterrichtsfrei|schließ/i.test(t.titel)));
+  // Termine für die ganze kommende Schulwoche laden (für den Sport-Hinweis am Sonntag)
+  const { termine } = await kalenderTermine(morgenB, morgenB + 5 * TAG);
+  const schulfreiAm = (tagB) => {
+    const tag = datumTextB(tagB);
+    return termine.some((t) => t.start.slice(0, 10) <= tag && t.ende.slice(0, 10) > tag &&
+      (t.quelle === 'feiertag' || (t.quelle === 'schule' && t.ganztags && /ferien|unterrichtsfrei|schließ/i.test(t.titel))));
+  };
 
   // Termine aus Familien- und Schulkalender (ganztägige zuerst)
   const amTag = termine.filter((t) => t.start.slice(0, 10) <= morgen && (t.ganztags ? t.ende.slice(0, 10) > morgen : t.start.slice(0, 10) === morgen));
@@ -701,11 +705,17 @@ async function abendVorschau(morgenB) {
     if (!kinder.length) continue;
     zeilen.push('• ' + (k.schliesstag ? '🔒 Kita zu: ' : '🧸 Kita: ') + k.titel + (k.fuer !== 'alle' ? ' (' + kinder.join(', ') + ')' : '') + (k.hinweis ? ' – ' + k.hinweis : ''));
   }
-  // Schule (nur an Schultagen)
-  if (wt <= 5 && !schulfrei) {
+  // Schule: Sportsachen bleiben die Woche über in der Schule – daher nur sonntags
+  // (Vorschau auf Montag) erinnern, wenn in der kommenden Woche an einem Schultag Sport ist
+  if (wt === 1) {
     for (const s of plaene.filter((s) => s.art === 'schule')) {
-      const faecher = ((s.plan.faecher || {})[wt] || []).filter((f) => (f || '').trim());
-      if (faecher.some((f) => /sport|schwimm/i.test(f))) zeilen.push('• 🏃 ' + name(s.person) + ' hat Sport – Sportsachen einpacken');
+      let sportTage = 0;
+      for (let i = 0; i < 5; i++) {
+        if (schulfreiAm(morgenB + i * TAG)) continue;
+        const faecher = ((s.plan.faecher || {})[i + 1] || []).filter((f) => (f || '').trim());
+        if (faecher.some((f) => /sport|schwimm/i.test(f))) sportTage++;
+      }
+      if (sportTage) zeilen.push('• 🏃 Sportsachen für ' + name(s.person) + ' einpacken (diese Woche ' + sportTage + '× Sport)');
     }
   }
   for (const a of ausfluege) zeilen.push('• 🧭 Ausflug: ' + a.titel + (a.start_zeit ? ' ' + a.start_zeit : ''));

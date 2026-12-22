@@ -144,6 +144,10 @@ function zeichneWoche() {
       if (t.ausflug) {
         block.setAttribute('role', 'button');
         block.addEventListener('click', function () { oeffneAusflug(null, t.ausflug); });
+      } else if (typeof ausblendbar === 'function' && ausblendbar(t)) {
+        block.setAttribute('role', 'button');
+        block.style.cursor = 'pointer';
+        block.addEventListener('click', function () { oeffneTerminAusblenden(t); });
       }
       inhalt.appendChild(block);
     });
