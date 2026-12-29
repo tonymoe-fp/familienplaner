@@ -1,5 +1,6 @@
-// Familienplaner – Schultermine ausblenden, die die Familie nicht betreffen
-// Antippen eines Schultermins → "Nur diesen" oder "Alle mit diesem Titel" ausblenden.
+// Familienplaner – Kalendertermine ausblenden, die die Familie nicht betreffen
+// Antippen eines Termins aus Familien-, Schulkalender oder Feiertagen → "Nur diesen" oder "Alle mit diesem Titel".
+// (Kita-Termine und Ausflüge werden in ihren eigenen Editoren gelöscht, Geburtstage kommen aus "Familie".)
 // Gespeichert in Supabase (Tabelle termine_ausgeblendet), gilt auf allen Geräten
 // und auch für die Abend-Vorschau. Wieder einblenden: in den Einstellungen.
 // Benutzt Helfer aus app.js (el, db, speichere, mitZeitlimit, zeigeHinweis, termine, zeichneTermine)
@@ -12,7 +13,7 @@ function titelSchluessel(titel) {
 }
 
 function istAusgeblendet(t) {
-  if (t.quelle !== 'schule') return false;
+  if (!ausblendbar(t)) return false;
   var titel = titelSchluessel(t.titel);
   var tag = t.start.slice(0, 10);
   return ausgeblendeteTermine.some(function (a) {
@@ -25,9 +26,10 @@ function ohneAusgeblendete(liste) {
   return liste.filter(function (t) { return !istAusgeblendet(t); });
 }
 
-// Schultermine lassen sich antippen (wird von app.js und woche.js aufgerufen)
+// Diese Termine lassen sich antippen (wird von app.js und woche.js aufgerufen)
+var AUSBLEND_QUELLEN = { familie: 'Familienkalender', schule: 'Schulkalender', feiertag: 'Feiertag' };
 function ausblendbar(t) {
-  return t.quelle === 'schule';
+  return !t.ausflug && AUSBLEND_QUELLEN.hasOwnProperty(t.quelle);
 }
 
 // =====================================================================
@@ -71,7 +73,8 @@ function oeffneTerminAusblenden(t) {
   terminZumAusblenden = t;
   el('ausblenden-titel').textContent = t.titel;
   var tag = textZuDatum(t.start);
-  el('ausblenden-wann').textContent = tagLangText(tag) + (t.ganztags ? ' · ganztägig' : ' · ' + t.start.slice(11, 16) + ' Uhr') + ' · Schulkalender';
+  el('ausblenden-wann').textContent = tagLangText(tag) + (t.ganztags ? ' · ganztägig' : ' · ' + t.start.slice(11, 16) + ' Uhr') + ' · ' + AUSBLEND_QUELLEN[t.quelle];
+  el('ausblenden-icloud').hidden = t.quelle !== 'familie';
   var anzahl = gleicheTermineAnzahl(t);
   var alle = el('ausblenden-alle');
   alle.hidden = anzahl < 2;
@@ -117,7 +120,7 @@ function zeichneAusgeblendete() {
     } else {
       wann = ' · alle';
     }
-    text.textContent = a.titel + wann;
+    text.textContent = a.titel + wann + (a.quelle !== 'schule' && AUSBLEND_QUELLEN[a.quelle] ? ' · ' + AUSBLEND_QUELLEN[a.quelle] : '');
     var knopf = document.createElement('button');
     knopf.type = 'button';
     knopf.className = 'knopf-leise';

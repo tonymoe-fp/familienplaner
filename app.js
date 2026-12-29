@@ -13,7 +13,7 @@
 //          Ausflüge und Veranstaltungstipps (tipps.js)
 // Etappe 3: Termine aus dem iCloud-Kalender (über die Supabase-Funktion "kalender")
 
-var APP_VERSION = '1.18.0';
+var APP_VERSION = '1.18.1';
 
 // Unerwartete Fehler in der Fußzeile anzeigen, damit man sie sieht (und per Screenshot melden kann)
 window.addEventListener('error', function (e) {
@@ -498,7 +498,7 @@ function terminZeile(t, tagBeginn, istHeute, jetzt) {
     zeile.setAttribute('role', 'button');
     zeile.addEventListener('click', function () { oeffneAusflug(null, t.ausflug); });
   } else if (typeof ausblendbar === 'function' && ausblendbar(t)) {
-    // Schultermine lassen sich antippen und ausblenden (ausblenden.js)
+    // Kalendertermine lassen sich antippen und ausblenden (ausblenden.js)
     zeile.className += ' termin-klickbar';
     zeile.setAttribute('role', 'button');
     zeile.addEventListener('click', function () { oeffneTerminAusblenden(t); });
