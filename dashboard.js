@@ -33,7 +33,7 @@ function zeigeSeite(name) {
   window.scrollTo(0, 0);
   if (name === 'tagesplan') zeichneTagesplan();
   if (name === 'sterne' && typeof zeichneSterne === 'function') zeichneSterne();       // Spaltenbreite erst bei sichtbarer Seite messbar
-  if (name === 'heute') { heuteTermineOffen = false; heuteTermine(); }   // einpassen, auf dem Handy zugeklappt
+  if (name === 'heute') { heuteTermineOffen = false; heuteTermine(); heuteAufgaben(); }   // einpassen, auf dem Handy zugeklappt
   if (name === 'tipps' && typeof tippsGeoeffnet === 'function') tippsGeoeffnet();
   else if (typeof tippsAbzeichen === 'function') tippsAbzeichen();
   bedienung();
@@ -207,7 +207,7 @@ function heuteTermine() {
 var heuteTermineTimer = null;
 window.addEventListener('resize', function () {
   clearTimeout(heuteTermineTimer);
-  heuteTermineTimer = setTimeout(heuteTermine, 200);
+  heuteTermineTimer = setTimeout(function () { heuteTermine(); heuteAufgaben(); }, 200);
 });
 
 // =====================================================================
@@ -234,24 +234,50 @@ function heuteAufgaben() {
   if (faellig.length === 0 && erledigt.length === 0) {
     var leer = document.createElement('li');
     leer.className = 'leer';
-    leer.textContent = offen.length ? 'Heute und morgen nichts fällig 🎉' : 'Nichts zu tun 🎉';
+    leer.textContent = offen.length ? 'Bis morgen nichts fällig 🎉' : 'Nichts zu tun 🎉';
     liste.appendChild(leer);
   }
 
-  faellig.slice(0, HEUTE_MAX_AUFGABEN).concat(erledigt).forEach(function (a) {
+  var gezeigt = faellig.slice(0, HEUTE_MAX_AUFGABEN);
+  gezeigt.concat(erledigt).forEach(function (a) {
     liste.appendChild(aufgabeZeile(a));
   });
 
-  var rest = offen.length - Math.min(faellig.length, HEUTE_MAX_AUFGABEN);
-  if (rest > 0) {
-    var mehr = document.createElement('li');
-    var knopf = document.createElement('button');
-    knopf.type = 'button';
-    knopf.className = 'mehr-knopf';
+  // Freie Plätze mit den nächsten Aufgaben füllen (mit Datum zuerst, dann ohne)
+  var frei = HEUTE_MAX_AUFGABEN - gezeigt.length - erledigt.length;
+  var demnaechst = offen.filter(function (a) { return gezeigt.indexOf(a) === -1; }).sort(aufgabenSortieren).slice(0, Math.max(0, frei));
+  var kopf = null;
+  var demnaechstZeilen = [];
+  if (demnaechst.length) {
+    kopf = document.createElement('li');
+    kopf.className = 'aufgaben-demnaechst';
+    kopf.textContent = 'Demnächst';
+    liste.appendChild(kopf);
+    demnaechst.forEach(function (a) { var z = aufgabeZeile(a); demnaechstZeilen.push(z); liste.appendChild(z); });
+  }
+
+  var rest = offen.length - gezeigt.length - demnaechst.length;
+  var mehr = document.createElement('li');
+  var knopf = document.createElement('button');
+  knopf.type = 'button';
+  knopf.className = 'mehr-knopf';
+  knopf.addEventListener('click', function () { zeigeSeite('aufgaben'); });
+  mehr.appendChild(knopf);
+  function mehrText() {
     knopf.textContent = rest + (rest === 1 ? ' weitere Aufgabe' : ' weitere Aufgaben') + ' →';
-    knopf.addEventListener('click', function () { zeigeSeite('aufgaben'); });
-    mehr.appendChild(knopf);
-    liste.appendChild(mehr);
+    mehr.hidden = rest <= 0;
+  }
+  mehrText();
+  liste.appendChild(mehr);
+
+  // "Demnächst" nur so weit zeigen, wie Platz in der Karte ist (nicht auf dem Handy – dort wächst die Karte)
+  if (!istHandy()) {
+    while (demnaechstZeilen.length && liste.clientHeight > 0 && liste.scrollHeight > liste.clientHeight + 1) {
+      liste.removeChild(demnaechstZeilen.pop());
+      rest++;
+      mehrText();
+    }
+    if (kopf && !demnaechstZeilen.length) liste.removeChild(kopf);
   }
 }
 
@@ -300,10 +326,13 @@ function heuteEssen() {
     var istHeute = datumText(tag) === datumText(tagPlus(0));
     wann.textContent = istHeute ? 'Heute' : WOCHENTAG_KURZ[tag.getDay()] + ' ' + tag.getDate() + '.';
     var was = document.createElement('span');
-    was.textContent = ['mittag', 'abend'].map(function (m) {
-      var e = planEintrag(datumText(tag), m);
-      return e ? e.gericht : '–';
-    }).join(' · ');
+    var mahlzeiten = ['mittag', 'abend'].map(function (m) { return planEintrag(datumText(tag), m); });
+    if (!mahlzeiten[0] && !mahlzeiten[1]) {
+      was.className = 'leer';
+      was.textContent = 'noch nichts geplant';
+    } else {
+      was.textContent = mahlzeiten.map(function (e) { return e ? e.gericht : '–'; }).join(' · ');
+    }
     zeile.appendChild(wann);
     zeile.appendChild(was);
     box.appendChild(zeile);

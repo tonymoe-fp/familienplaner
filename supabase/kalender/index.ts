@@ -682,8 +682,13 @@ async function abendVorschau(morgenB) {
       (t.quelle === 'feiertag' || (t.quelle === 'schule' && t.ganztags && /ferien|unterrichtsfrei|schließ/i.test(t.titel))));
   };
 
+  // Von der Familie ausgeblendete Termine (Tabelle termine_ausgeblendet)
+  const ausgeblendet = await db('termine_ausgeblendet?select=quelle,titel,datum');
+  const istAusgeblendet = (t) => ausgeblendet.some((a) => a.quelle === t.quelle &&
+    a.titel.trim().toLowerCase() === t.titel.trim().toLowerCase() && (!a.datum || a.datum === t.start.slice(0, 10)));
+
   // Termine aus Familien- und Schulkalender (ganztägige zuerst)
-  const amTag = termine.filter((t) => t.start.slice(0, 10) <= morgen && (t.ganztags ? t.ende.slice(0, 10) > morgen : t.start.slice(0, 10) === morgen));
+  const amTag = termine.filter((t) => !istAusgeblendet(t) && t.start.slice(0, 10) <= morgen && (t.ganztags ? t.ende.slice(0, 10) > morgen : t.start.slice(0, 10) === morgen));
   amTag.sort((a, b) => (a.ganztags === b.ganztags ? (a.start < b.start ? -1 : 1) : a.ganztags ? -1 : 1));
   for (const t of amTag.slice(0, 6)) zeilen.push('• ' + (t.ganztags ? '' : t.start.slice(11, 16) + ' ') + t.titel);
   if (amTag.length > 6) zeilen.push('• … und ' + (amTag.length - 6) + ' weitere Termine');
@@ -703,6 +708,10 @@ async function abendVorschau(morgenB) {
   for (const k of kita.filter((k) => (k.bis || k.datum) >= morgen)) {
     const kinder = gruppen.filter((s) => k.fuer === 'alle' || s.gruppe === k.fuer).map((s) => name(s.person)).filter(Boolean);
     if (!kinder.length) continue;
+    const kitaTitel = (k.schliesstag ? 'Kita zu: ' : 'Kita: ') + k.titel;
+    const kitaVersteckt = ausgeblendet.some((a) => a.quelle === 'kita' && (!a.datum || a.datum === k.datum) &&
+      [kitaTitel, kitaTitel + (k.fuer !== 'alle' ? ' (' + kinder.join(', ') + ')' : '')].some((t) => t.toLowerCase() === a.titel.trim().toLowerCase()));
+    if (kitaVersteckt) continue;
     zeilen.push('• ' + (k.schliesstag ? '🔒 Kita zu: ' : '🧸 Kita: ') + k.titel + (k.fuer !== 'alle' ? ' (' + kinder.join(', ') + ')' : '') + (k.hinweis ? ' – ' + k.hinweis : ''));
   }
   // Schule: Sportsachen bleiben die Woche über in der Schule – daher nur sonntags

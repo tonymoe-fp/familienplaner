@@ -86,7 +86,7 @@ function kitaTerminTitel(k) {
   return titel;
 }
 
-function kitaTermine() {
+function kitaTermine(ungefiltert) {
   var liste = [];
   kitaTermineListe.forEach(function (k) {
     if (!kinderDerGruppe(k.fuer).length) return;      // betrifft kein Kind im Haushalt
@@ -100,6 +100,8 @@ function kitaTermine() {
       quelle: 'kita'
     });
   });
+  // ausgeblendete Kita-Termine nur in den Terminlisten weglassen – der Tagesplan zeigt "Kita zu" weiter
+  if (!ungefiltert && typeof ohneAusgeblendete === 'function') liste = ohneAusgeblendete(liste);
   return liste;
 }
 

@@ -1,6 +1,7 @@
 // Familienplaner – Kalendertermine ausblenden, die die Familie nicht betreffen
-// Antippen eines Termins aus Familien-, Schulkalender oder Feiertagen → "Nur diesen" oder "Alle mit diesem Titel".
-// (Kita-Termine und Ausflüge werden in ihren eigenen Editoren gelöscht, Geburtstage kommen aus "Familie".)
+// Antippen eines Termins aus Familien-, Schulkalender, Feiertagen oder Kita → "Nur diesen" oder "Alle mit diesem Titel".
+// Ausgeblendete Kita-Termine verschwinden nur aus den Terminlisten; der Tagesplan zeigt "Kita zu" weiterhin.
+// (Ausflüge werden in ihrem eigenen Editor gelöscht, Geburtstage kommen aus "Familie".)
 // Gespeichert in Supabase (Tabelle termine_ausgeblendet), gilt auf allen Geräten
 // und auch für die Abend-Vorschau. Wieder einblenden: in den Einstellungen.
 // Benutzt Helfer aus app.js (el, db, speichere, mitZeitlimit, zeigeHinweis, termine, zeichneTermine)
@@ -27,7 +28,7 @@ function ohneAusgeblendete(liste) {
 }
 
 // Diese Termine lassen sich antippen (wird von app.js und woche.js aufgerufen)
-var AUSBLEND_QUELLEN = { familie: 'Familienkalender', schule: 'Schulkalender', feiertag: 'Feiertag' };
+var AUSBLEND_QUELLEN = { familie: 'Familienkalender', schule: 'Schulkalender', feiertag: 'Feiertag', kita: 'Kita-Kalender' };
 function ausblendbar(t) {
   return !t.ausflug && AUSBLEND_QUELLEN.hasOwnProperty(t.quelle);
 }
@@ -63,7 +64,8 @@ async function ladeAusgeblendete() {
 function gleicheTermineAnzahl(t) {
   var titel = titelSchluessel(t.titel);
   var tage = {};
-  termine.forEach(function (x) {
+  var alle = termine.concat(typeof kitaTermine === 'function' ? kitaTermine(true) : []);
+  alle.forEach(function (x) {
     if (x.quelle === t.quelle && titelSchluessel(x.titel) === titel) tage[x.start.slice(0, 10)] = true;
   });
   return Object.keys(tage).length;

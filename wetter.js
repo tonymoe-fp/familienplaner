@@ -136,14 +136,17 @@ function zeichneWetter() {
   var aktuell = wetter.current ? Math.round(wetter.current.temperature_2m) : null;
 
   // Symbole kommen als feste SVG-Bausteine; alle Zahlen werden vorher gerundet
-  el('wetter-heute').innerHTML = '<svg class="ikon wetter-ikon"><use href="#' + heute.ikon + '"/></svg>'
-    + '<span class="wetter-grad">' + (aktuell !== null ? aktuell + '°' : '') + '</span>'
-    + '<span class="wetter-text">' + heute.text + '</span>';
+  // Große aktuelle Temperatur (von Weitem lesbar), daneben Wetter und Tageswerte
+  el('wetter-heute').innerHTML = '<span class="wetter-grad">' + (aktuell !== null ? aktuell + '°' : '') + '</span>'
+    + '<span class="wetter-stapel">'
+    + '<span class="wetter-text"><svg class="ikon wetter-ikon"><use href="#' + heute.ikon + '"/></svg>' + heute.text + '</span>'
+    + '<span>' + Math.round(d.temperature_2m_min[0]) + '°/' + Math.round(d.temperature_2m_max[0]) + '°'
+    + ' · ' + Math.round(d.precipitation_probability_max[0]) + '\u00a0%</span>'
+    + '</span>';
 
   var ab = regenAb();
-  el('wetter-heute-details').textContent =
-    Math.round(d.temperature_2m_min[0]) + '° / ' + Math.round(d.temperature_2m_max[0]) + '°'
-    + ' · ' + Math.round(d.precipitation_probability_max[0]) + '\u00a0% Regen' + (ab ? '\n' + ab : '');
+  el('wetter-heute-details').textContent = ab || '';
+  el('wetter-heute-details').hidden = !ab;
   el('wetter-morgen').innerHTML = 'Morgen <svg class="ikon ikon-klein"><use href="#' + morgen.ikon + '"/></svg> '
     + Math.round(d.temperature_2m_min[1]) + '°/' + Math.round(d.temperature_2m_max[1]) + '°'
     + ' · ' + Math.round(d.precipitation_probability_max[1]) + '\u00a0%';

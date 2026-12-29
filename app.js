@@ -13,7 +13,7 @@
 //          Ausflüge und Veranstaltungstipps (tipps.js)
 // Etappe 3: Termine aus dem iCloud-Kalender (über die Supabase-Funktion "kalender")
 
-var APP_VERSION = '1.19.0';
+var APP_VERSION = '1.19.1';
 
 // Unerwartete Fehler in der Fußzeile anzeigen, damit man sie sieht (und per Screenshot melden kann)
 window.addEventListener('error', function (e) {
@@ -474,7 +474,13 @@ function terminZeile(t, tagBeginn, istHeute, jetzt) {
   zeit.className = 'termin-zeit' + (t.ganztags ? ' termin-zeit-ganztags' : '');
   if (t.ganztags) zeit.textContent = 'ganztägig';
   else if (start >= tagBeginn) zeit.textContent = zweistellig(start.getHours()) + ':' + zweistellig(start.getMinutes());
-  else zeit.textContent = 'bis ' + zweistellig(ende.getHours()) + ':' + zweistellig(ende.getMinutes());
+  else {
+    var bis = document.createElement('span');
+    bis.className = 'termin-zeit-bis';
+    bis.textContent = 'bis';
+    zeit.appendChild(bis);
+    zeit.appendChild(document.createTextNode(zweistellig(ende.getHours()) + ':' + zweistellig(ende.getMinutes())));
+  }
 
   var titel = document.createElement('span');
   titel.className = 'termin-titel';

@@ -1,6 +1,6 @@
 # Familienplaner – Backlog
 
-Stand: 20. Dezember 2026 · App-Version 1.19.0 · Familientest läuft bis Anfang Januar
+Stand: 29. Dezember 2026 · App-Version 1.19.1 · Familientest läuft bis Anfang Januar
 
 Priorisierung erfolgt **nach dem Familientest** anhand der Beobachtungen.
 Aufwand: S = klein (ein Abend), M = mittel (2–3 Etappen), L = groß.
@@ -68,9 +68,19 @@ Grundsatz: Vorschläge stehen nur auf der Seite „Tipps“. Im Kalender erschei
 | B1 | ✅ **Belohnungssystem** (v1.18.0) | hoch | M | Wöchentliche Ziele pro Kind mit Stufen, z. B. Lotte: „Lesen“ 5×/Woche → 50 ct, 7× → 1 €; Freda: „Im Haushalt helfen“. Kinder haken selbst ab (Tagesplan, große Bildkarten), Fortschritt als Sterne/Kästchen, Belohnung erreicht → hübsche Animation (Konfetti, Münze). Ersetzt R2. **Entschieden (20.12.):** Abhaken im Tagesplan **und** Übersicht auf eigener Seite; Sparschwein (Guthaben sammelt sich, Eltern markieren „ausgezahlt“); Kinder haken frei ab, Eltern können Haken zurücknehmen. Woche Mo–So, höchstens 1× pro Tag. Umsetzung: Wochenziel-Karte im Tagesplan, Seite „Sterne“ (iPad: Menü, iPhone: Knopf im Tagesplan), Feier mit Konfetti/Münze/Sparschwein, abgeschlossene Wochen werden festgeschrieben. |
 | A3 | ✅ **Alle Kalendertermine ausblenden** (v1.18.1) | hoch | S | Erweiterung von A0 auf Familienkalender und Feiertage. Kita-Termine/Ausflüge werden in ihren Editoren gelöscht. Im iCloud-Kalender bleibt alles unverändert. |
 | J1 | **Jahreskalender: Urlaube & Schulferien** (nahe Zukunft) | hoch | M | Jahresübersicht (12 Monate) mit Schulferien Sachsen, Feiertagen, Kita-Schließtagen und Familienurlauben – zum Planen von Urlaub und Betreuung. Offen: Woher kommen Urlaube (Einträge im iCloud-Kalender mit „Urlaub“ im Titel, eigene Einträge im Planer, oder beides)? Ferien aus Schulkalender oder fest hinterlegt (Sachsen 2026/27)? Ansicht: eigene Seite oder Umschalter unter „Termine“ (Liste · Woche · Jahr)? Auf dem iPhone eher als Monatsliste. |
+| L1 | ✅ **iPad-Feinschliff** (v1.19.1) | hoch | S | Wochenziel-Karte in schmalen Spalten, Schulkasten nicht mehr abgeschnitten, Termin-Badges, Titel auf 2 Zeilen, Aufgaben „Demnächst“, große Temperatur, Leiste passt bis „Einstellungen“, Kita-Termine ausblendbar. |
 | E5 | ✅ **Essensplan: Gerichte per Ziehen verschieben** (v1.19.0) | mittel | S | Gedrückt halten (Finger) bzw. ziehen (Maus); freier Platz → verschieben, belegter → tauschen. |
 | A1 | **Kategorien für Aufgaben** | mittel | S–M | Aufgaben frei wählbaren Kategorien zuordnen (z. B. „Weihnachten“, „Geburtstag Kuno“). Offen: Filter/Gruppierung auf der Aufgabenseite, Farbe/Symbol je Kategorie, Kategorie erledigt → archivieren? Berührt W4 (Listen ohne Datum). |
 | A2 | ✅ **Bug: Personen-Filter abwählen** (v1.17.1) | hoch | S | Erneuter Klick auf einen Namen in der Filterzeile der Aufgabenseite hebt den Filter wieder auf. (Im Aufgaben-Editor funktionierte das Abwählen bereits.) |
+
+## Aus dem Yuvomi-Abgleich (29.12.)
+
+| # | Feature | Nutzen | Aufwand | Notizen |
+|---|---|---|---|---|
+| Y1 | **Rezepte → Einkauf** (Ausbau von E2) | mittel | M | Gerichte haben schon Zutaten, die auf die Einkaufsliste wandern. Neu: Mengen pro Zutat, Portionen umrechnen (z. B. 4 → 6 Personen), Zubereitung bzw. Link zum Rezept, Rezept beim Kochen auf dem iPad anzeigen (Bildschirm bleibt an). |
+| Y2 | **Fotos auf dem iPad** | mittel | S–M | Bilderrahmen auf dem Wand-iPad: nachts statt Nachtbildschirm und/oder nach X Minuten ohne Benutzung; Antippen → zurück zum Planer. Offen: Quelle (geteiltes iCloud-Album als öffentlicher Link vs. Upload in Supabase Storage – Fotos der Kinder, daher Datenschutz klären), Wechsel-Intervall. |
+| Y3 | **Belohnungskatalog** (Ausbau von B1) | mittel | M | Wünsche wie „Eis essen“, „Kinoabend“, „Länger aufbleiben“ mit Sternpreis; Kinder lösen Sterne ein, Eltern geben frei. Offen: Sterne zusätzlich zum Geld oder alternativ pro Ziel? Bilder für die Wünsche (Kinder können noch nicht/kaum lesen). |
+| Y4 | **Aufgaben mit Unteraufgaben und Schlagworten** (zusammen mit A1) | mittel | M | Unteraufgaben als Checkliste in einer Aufgabe („Kunos Geburtstag“: Einladungen, Kuchen, Geschenk), Fortschritt „2/5“; Schlagworte bzw. Kategorien zum Filtern. Mit A1 gemeinsam umsetzen. |
 
 ## Weitere Ideen (aus Wettbewerbsanalyse, zu bewerten)
 
@@ -100,4 +110,5 @@ Eigene Logins pro Person – erhöht Aufwand und Pflege stark; „wer" wird stat
 6. ✅ **E1–E2 Essen** (v1.8.0) · **E3 KI-Vorschläge** zurückgestellt
 7. ✅ **T1–T2 Ausflüge & Tipps** (v1.9.0) · ✅ **T4** (v1.10.0) · T3 zurückgestellt
 8. ✅ **Neues App-Icon** (v1.10.1): Kalender mit Familie und Einhorn auf Senf-Gelb
-9. Weitere Ideen je nach Testergebnis
+9. ✅ **B1 Belohnungen** (v1.18.0) · ✅ A0/A3 Ausblenden · ✅ E5 Essen ziehen (v1.19.0)
+10. Als Nächstes zur Wahl: **J1 Jahreskalender**, **A1 + Y4 Aufgaben-Kategorien & Unteraufgaben**, **Y1 Rezepte**, **Y3 Belohnungskatalog**, **Y2 Fotos**, W1 Pinnwand
