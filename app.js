@@ -13,7 +13,7 @@
 //          Ausflüge und Veranstaltungstipps (tipps.js)
 // Etappe 3: Termine aus dem iCloud-Kalender (über die Supabase-Funktion "kalender")
 
-var APP_VERSION = '1.18.1';
+var APP_VERSION = '1.19.0';
 
 // Unerwartete Fehler in der Fußzeile anzeigen, damit man sie sieht (und per Screenshot melden kann)
 window.addEventListener('error', function (e) {

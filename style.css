@@ -3725,3 +3725,60 @@ button.bz-tag.nachfragen .bz-tag-stern::after {
     grid-template-columns: 1fr;
   }
 }
+
+/* =====================================================================
+   Essensplan: Gerichte per Ziehen verschieben
+   ===================================================================== */
+
+.mahlzeit-ziehbar {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+
+body.zieht,
+body.zieht * {
+  cursor: grabbing !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
+.mahlzeit-gezogen {
+  opacity: 0.35;
+  border-style: dashed;
+}
+
+.mahlzeit-geist {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 300;
+  margin: 0;
+  pointer-events: none;
+  background: #ffffff;
+  border: 2px solid var(--senf);
+  box-shadow: 0 14px 34px rgba(36, 48, 45, 0.28);
+  opacity: 0.95;
+  transition: none;
+}
+
+.mahlzeit-ziel {
+  border: 2px solid var(--senf) !important;
+  background: var(--senf-hell) !important;
+  box-shadow: 0 0 0 4px rgba(211, 164, 58, 0.25);
+}
+
+.mahlzeit-gelandet {
+  animation: mahlzeit-landen 0.6s ease;
+}
+
+@keyframes mahlzeit-landen {
+  0%   { transform: scale(0.94); background: var(--senf-hell); }
+  60%  { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+.essen-ziehen-tipp {
+  margin-top: 4px;
+}

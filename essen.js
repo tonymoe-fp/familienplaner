@@ -163,7 +163,16 @@ function zeichneEssen() {
       was.textContent = eintrag ? eintrag.gericht : '+ eintragen';
       knopf.appendChild(wann);
       knopf.appendChild(was);
-      knopf.addEventListener('click', function () { oeffneEditor(datumText(tag), mahlzeit, tag); });
+      knopf.dataset.datum = datumText(tag);
+      knopf.dataset.mahlzeit = mahlzeit;
+      knopf.addEventListener('click', function () {
+        if (typeof ziehenKlickSperre !== 'undefined' && ziehenKlickSperre) return;   // gerade gezogen
+        oeffneEditor(datumText(tag), mahlzeit, tag);
+      });
+      if (eintrag && typeof ziehbarMachen === 'function') {
+        knopf.classList.add('mahlzeit-ziehbar');
+        ziehbarMachen(knopf);                 // per Ziehen verschieben (essen-ziehen.js)
+      }
       zeile.appendChild(knopf);
     });
 

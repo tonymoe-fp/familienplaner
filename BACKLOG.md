@@ -1,6 +1,6 @@
 # Familienplaner – Backlog
 
-Stand: 20. Dezember 2026 · App-Version 1.18.1 · Familientest läuft bis Anfang Januar
+Stand: 20. Dezember 2026 · App-Version 1.19.0 · Familientest läuft bis Anfang Januar
 
 Priorisierung erfolgt **nach dem Familientest** anhand der Beobachtungen.
 Aufwand: S = klein (ein Abend), M = mittel (2–3 Etappen), L = groß.
@@ -68,6 +68,7 @@ Grundsatz: Vorschläge stehen nur auf der Seite „Tipps“. Im Kalender erschei
 | B1 | ✅ **Belohnungssystem** (v1.18.0) | hoch | M | Wöchentliche Ziele pro Kind mit Stufen, z. B. Lotte: „Lesen“ 5×/Woche → 50 ct, 7× → 1 €; Freda: „Im Haushalt helfen“. Kinder haken selbst ab (Tagesplan, große Bildkarten), Fortschritt als Sterne/Kästchen, Belohnung erreicht → hübsche Animation (Konfetti, Münze). Ersetzt R2. **Entschieden (20.12.):** Abhaken im Tagesplan **und** Übersicht auf eigener Seite; Sparschwein (Guthaben sammelt sich, Eltern markieren „ausgezahlt“); Kinder haken frei ab, Eltern können Haken zurücknehmen. Woche Mo–So, höchstens 1× pro Tag. Umsetzung: Wochenziel-Karte im Tagesplan, Seite „Sterne“ (iPad: Menü, iPhone: Knopf im Tagesplan), Feier mit Konfetti/Münze/Sparschwein, abgeschlossene Wochen werden festgeschrieben. |
 | A3 | ✅ **Alle Kalendertermine ausblenden** (v1.18.1) | hoch | S | Erweiterung von A0 auf Familienkalender und Feiertage. Kita-Termine/Ausflüge werden in ihren Editoren gelöscht. Im iCloud-Kalender bleibt alles unverändert. |
 | J1 | **Jahreskalender: Urlaube & Schulferien** (nahe Zukunft) | hoch | M | Jahresübersicht (12 Monate) mit Schulferien Sachsen, Feiertagen, Kita-Schließtagen und Familienurlauben – zum Planen von Urlaub und Betreuung. Offen: Woher kommen Urlaube (Einträge im iCloud-Kalender mit „Urlaub“ im Titel, eigene Einträge im Planer, oder beides)? Ferien aus Schulkalender oder fest hinterlegt (Sachsen 2026/27)? Ansicht: eigene Seite oder Umschalter unter „Termine“ (Liste · Woche · Jahr)? Auf dem iPhone eher als Monatsliste. |
+| E5 | ✅ **Essensplan: Gerichte per Ziehen verschieben** (v1.19.0) | mittel | S | Gedrückt halten (Finger) bzw. ziehen (Maus); freier Platz → verschieben, belegter → tauschen. |
 | A1 | **Kategorien für Aufgaben** | mittel | S–M | Aufgaben frei wählbaren Kategorien zuordnen (z. B. „Weihnachten“, „Geburtstag Kuno“). Offen: Filter/Gruppierung auf der Aufgabenseite, Farbe/Symbol je Kategorie, Kategorie erledigt → archivieren? Berührt W4 (Listen ohne Datum). |
 | A2 | ✅ **Bug: Personen-Filter abwählen** (v1.17.1) | hoch | S | Erneuter Klick auf einen Namen in der Filterzeile der Aufgabenseite hebt den Filter wieder auf. (Im Aufgaben-Editor funktionierte das Abwählen bereits.) |
 
